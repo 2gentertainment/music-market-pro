@@ -360,11 +360,26 @@ export default function CreateAdLandingPage() {
           Music Market Is Your <span className="text-[#ff8c00]">Bridge</span>
         </h1>
 
-        <p className="text-[#aaa] text-[15px] md:text-[17px] max-w-[680px] mb-8 leading-relaxed">
+        <p className="text-[#aaa] text-[15px] md:text-[17px] max-w-[680px] mb-6 leading-relaxed">
           {isLoggedIn
             ? `Welcome back to your workspace. Manage your ${userTier === 'label' ? 'artist roster and store hub' : 'catalog and direct payouts'} or copy your storefront link below.`
             : 'Turn social media clicks into streaming traffic, direct sales, and owned fan data all in one place. Stop sending fans away!'}
         </p>
+
+        <div className="w-full max-w-[760px] mb-7 bg-[#161616] border border-[#262626] rounded-[18px] p-2.5 sm:p-3 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+          <div className="aspect-video w-full rounded-[12px] overflow-hidden bg-black border border-[#222]">
+            <video
+              src="https://www.weebly.com/uploads/b/27593217-482041110881488807/music_market_-_promo_video_562.mp4"
+              poster="https://27593217-482041110881488807.preview.editmysite.com/uploads/2/7/5/9/27593217/youtube-banner-music-market-01-artboard-2_orig.jpg"
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover"
+            >
+              Your browser does not support the video tag.
+            </video>
+          </div>
+        </div>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center w-full sm:w-auto">
           {isLoggedIn ? (
@@ -405,41 +420,6 @@ export default function CreateAdLandingPage() {
             $0.00 due today · Automatic 30-day free trial applied · Cancel or downgrade to Free anytime
           </p>
         )}
-      </section>
-
-      <section className="w-full max-w-[860px] mx-auto px-6 pb-14">
-        <div className="bg-[#161616] border border-[#262626] rounded-[20px] p-3 sm:p-4 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
-          <div className="aspect-video w-full rounded-[14px] overflow-hidden bg-black border border-[#222]">
-            <video
-              src="https://www.weebly.com/uploads/b/27593217-482041110881488807/music_market_-_promo_video_562.mp4"
-              controls
-              playsInline
-              preload="metadata"
-              className="w-full h-full object-cover"
-            >
-              Your browser does not support the video tag.
-            </video>
-          </div>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-3 px-1 text-left">
-            <div>
-              <p className="text-[13px] font-bold text-white">
-                See How Music Market Works for Artists &amp; Labels
-              </p>
-              <p className="text-[12px] text-[#888]">
-                The problem, the solution, and how to turn clicks into streams, direct sales, and owned fans.
-              </p>
-            </div>
-            {!isLoggedIn && (
-              <button
-                type="button"
-                onClick={() => openTrialModal('artist')}
-                className="text-[12px] font-bold text-[#ff8c00] hover:text-[#e07b00] whitespace-nowrap cursor-pointer"
-              >
-                Start Free Trial →
-              </button>
-            )}
-          </div>
-        </div>
       </section>
 
       {!isLoggedIn && (
