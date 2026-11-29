@@ -407,6 +407,41 @@ export default function CreateAdLandingPage() {
         )}
       </section>
 
+      <section className="w-full max-w-[860px] mx-auto px-6 pb-14">
+        <div className="bg-[#161616] border border-[#262626] rounded-[20px] p-3 sm:p-4 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
+          <div className="aspect-video w-full rounded-[14px] overflow-hidden bg-black border border-[#222]">
+            <video
+              src="https://www.weebly.com/uploads/b/27593217-482041110881488807/music_market_-_promo_video_562.mp4"
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover"
+            >
+              Your browser does not support the video tag.
+            </video>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-3 px-1 text-left">
+            <div>
+              <p className="text-[13px] font-bold text-white">
+                See How Music Market Works for Artists &amp; Labels
+              </p>
+              <p className="text-[12px] text-[#888]">
+                The problem, the solution, and how to turn clicks into streams, direct sales, and owned fans.
+              </p>
+            </div>
+            {!isLoggedIn && (
+              <button
+                type="button"
+                onClick={() => openTrialModal('artist')}
+                className="text-[12px] font-bold text-[#ff8c00] hover:text-[#e07b00] whitespace-nowrap cursor-pointer"
+              >
+                Start Free Trial →
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
       {!isLoggedIn && (
         <section className="w-full max-w-[1100px] mx-auto px-6 py-14 border-t border-[#1f1f1f]">
           <div className="text-center mb-10">
