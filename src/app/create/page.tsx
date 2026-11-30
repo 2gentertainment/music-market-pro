@@ -341,17 +341,54 @@ export default function CreateAdLandingPage() {
             : 'Turn social media clicks into streaming traffic, direct sales, and owned fan data all in one place!'}
         </p>
 
+        <style>{`
+          @keyframes mmCtaPulseGlow {
+            0%, 100% {
+              transform: scale(1);
+              box-shadow: 0 0 22px rgba(255, 140, 0, 0.28);
+            }
+            50% {
+              transform: scale(1.018);
+              box-shadow: 0 0 34px rgba(255, 140, 0, 0.55);
+            }
+          }
+          @keyframes mmCtaSweep {
+            0%, 72% {
+              transform: translateX(-140%) skewX(-20deg);
+              opacity: 0;
+            }
+            82% {
+              opacity: 0.35;
+            }
+            100% {
+              transform: translateX(240%) skewX(-20deg);
+              opacity: 0;
+            }
+          }
+          .mm-cta-animated {
+            animation: mmCtaPulseGlow 2.4s ease-in-out infinite;
+          }
+          .mm-cta-animated:hover {
+            animation-play-state: paused;
+          }
+          .mm-cta-shimmer {
+            position: absolute;
+            inset: 0;
+            width: 45%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+            animation: mmCtaSweep 3.4s ease-in-out infinite;
+            pointer-events: none;
+          }
+        `}</style>
+
         <div className="w-full max-w-[760px] mb-7 bg-[#161616] border border-[#262626] rounded-[18px] p-2.5 sm:p-3 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
           <div className="aspect-video w-full rounded-[12px] overflow-hidden bg-black border border-[#222]">
             <video
               src="https://www.weebly.com/uploads/b/27593217-482041110881488807/music_market_-_promo_video_562.mp4"
               poster="https://27593217-482041110881488807.preview.editmysite.com/uploads/2/7/5/9/27593217/youtube-banner-music-market-01-artboard-2_orig.jpg"
-              autoPlay
-              muted
-              loop
               controls
               playsInline
-              preload="auto"
+              preload="metadata"
               className="w-full h-full object-cover"
             >
               Your browser does not support the video tag.
@@ -379,9 +416,10 @@ export default function CreateAdLandingPage() {
             <>
               <button
                 onClick={() => openTrialModal('artist')}
-                className="w-full sm:w-auto bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all cursor-pointer shadow-[0_0_24px_rgba(255,140,0,0.3)]"
+                className="mm-cta-animated relative overflow-hidden w-full sm:w-auto bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-8 py-4 rounded-[12px] text-[15px] transition-colors cursor-pointer"
               >
-                Create Your Account →
+                <span className="mm-cta-shimmer" aria-hidden="true" />
+                <span className="relative z-10">Create Your Account →</span>
               </button>
               <Link
                 href="/market"
