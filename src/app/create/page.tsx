@@ -320,30 +320,17 @@ export default function CreateAdLandingPage() {
               Dashboard
             </Link>
           ) : (
-            <>
-              <Link
-                href="/auth"
-                className="text-[#aaa] hover:text-white text-[13px] font-bold px-3 py-2 transition-all"
-              >
-
-                Log In
-              </Link>
-              <button
-                onClick={() => openTrialModal('artist')}
-                className="bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-4 py-2 rounded-[10px] text-[13px] transition-all cursor-pointer"
-              >
-                Try Free
-              </button>
-            </>
+            <button
+              onClick={() => openTrialModal('artist')}
+              className="bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-4 py-2 rounded-[10px] text-[13px] transition-all cursor-pointer"
+            >
+              Try Free
+            </button>
           )}
         </div>
       </header>
 
       <section className="w-full max-w-[950px] mx-auto px-6 pt-4 pb-10 md:py-10 text-center flex flex-col items-center">
-        <div className="inline-flex items-center gap-2 bg-[#1b3a2b] border border-[#27ae60]/50 text-[#2ecc71] text-[12px] font-extrabold px-3.5 py-1 rounded-full mb-3 tracking-wide uppercase">
-          <span>● Limited Time Offer - First Month Free</span>
-        </div>
-
         <h1 className="text-[30px] md:text-[48px] font-extrabold tracking-tight mb-4 leading-tight">
           Music Market Is Your <span className="text-[#ff8c00]">Bridge</span>
         </h1>
@@ -359,9 +346,12 @@ export default function CreateAdLandingPage() {
             <video
               src="https://www.weebly.com/uploads/b/27593217-482041110881488807/music_market_-_promo_video_562.mp4"
               poster="https://27593217-482041110881488807.preview.editmysite.com/uploads/2/7/5/9/27593217/youtube-banner-music-market-01-artboard-2_orig.jpg"
+              autoPlay
+              muted
+              loop
               controls
               playsInline
-              preload="metadata"
+              preload="auto"
               className="w-full h-full object-cover"
             >
               Your browser does not support the video tag.
@@ -404,9 +394,9 @@ export default function CreateAdLandingPage() {
         </div>
 
         {!isLoggedIn && (
-          <p className="text-[12px] text-[#777] mt-4">
-            $0.00 due today · Automatic 30-day free trial applied · Cancel or downgrade to Free anytime
-          </p>
+          <div className="inline-flex items-center gap-2 bg-[#1b3a2b] border border-[#27ae60]/50 text-[#2ecc71] text-[12px] font-extrabold px-3.5 py-1 rounded-full mt-4 tracking-wide uppercase">
+            <span>● Limited Time Offer - First Month Free</span>
+          </div>
         )}
       </section>
 
