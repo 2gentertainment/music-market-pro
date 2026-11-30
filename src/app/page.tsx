@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Script from 'next/script';
 import { supabase as _supabase } from '@/utils/supabase';
 
 export default function HomePage() {
@@ -22,6 +23,15 @@ export default function HomePage() {
   const [userTier, setUserTier] = useState<string>('free');
   const [userHandle, setUserHandle] = useState<string | null>(null);
   const [copiedHeroLink, setCopiedHeroLink] = useState(false);
+  const [chatReady, setChatReady] = useState(false);
+
+  const handleOpenLiveChat = () => {
+    const api = (window as any).tidioChatApi;
+    if (api) {
+      api.show();
+      api.open();
+    }
+  };
 
   const isDevSuiteEnabled =
     process.env.NODE_ENV === 'development' &&
@@ -605,6 +615,54 @@ export default function HomePage() {
       <footer className="w-full border-t border-[#1f1f1f] py-6 text-center text-[12px] text-[#666]">
         &copy; {new Date().getFullYear()} Music Market. All rights reserved.
       </footer>
+
+      <Script
+        src="//code.tidio.co/eociixek6ty4gkxgazvgsz9kaiidyyxw.js"
+        strategy="afterInteractive"
+        onLoad={() => {
+          const onTidioReady = () => {
+            setChatReady(true);
+            const api = (window as any).tidioChatApi;
+            api?.hide();
+            document.addEventListener('tidioChat-close', () => {
+              api?.hide();
+            });
+          };
+          if ((window as any).tidioChatApi) {
+            onTidioReady();
+          } else {
+            document.addEventListener('tidioChat-ready', onTidioReady, { once: true });
+          }
+        }}
+      />
+
+      <button
+        type="button"
+        onClick={handleOpenLiveChat}
+        aria-label="Open Live Chat"
+        className="fixed bottom-5 right-5 z-40 flex items-center gap-2.5 bg-[#161616]/95 backdrop-blur-md border border-[#2e2e2e] hover:border-[#ff8c00] text-white px-4 py-3 rounded-full shadow-[0_8px_28px_rgba(0,0,0,0.75)] transition-all cursor-pointer group"
+      >
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2ecc71] opacity-75" />
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#2ecc71]" />
+        </span>
+        <svg
+          className="w-4 h-4 text-[#ff8c00] transition-transform group-hover:scale-110"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2.2}
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+          />
+        </svg>
+        <span className="text-[12px] font-bold tracking-wide">
+          {chatReady ? 'Live Chat' : 'Questions?'}
+        </span>
+      </button>
     </div>
   );
 }
