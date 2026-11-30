@@ -489,11 +489,11 @@ export default function CreateAdLandingPage() {
             </button>
 
             <div className="inline-block bg-[#1b3a2b] border border-[#27ae60]/40 text-[#2ecc71] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
-              30-Day Free Trial Automatically Applied
+              30-Day Free Trial
             </div>
             <h3 className="text-[22px] font-bold mb-1">Start Your First Month Free</h3>
             <p className="text-[#888] text-[13px] mb-5">
-              Choose Artist or Label below—$0.00 due today, no promo code required.
+              Try Music Market Free 30 Days, Cancel any time.
             </p>
 
             <div className="grid grid-cols-3 gap-2 mb-5">
