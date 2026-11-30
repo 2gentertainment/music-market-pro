@@ -339,20 +339,8 @@ export default function CreateAdLandingPage() {
         </div>
       </header>
 
-      <section className="w-full max-w-[950px] mx-auto px-6 py-14 text-center flex flex-col items-center">
-        <div className="w-[110px] h-[110px] mb-7 rounded-[20px] bg-black border border-[#262626] p-4 shadow-[0_8px_32px_rgba(0,0,0,0.8)] flex items-center justify-center">
-          <div className="flex items-end gap-1.5 h-12">
-            <span className="w-[3px] h-full bg-[#ff8c00] rounded-full"></span>
-            <span className="w-[3px] h-8 bg-[#ff8c00] rounded-full"></span>
-            <span className="w-[3px] h-6 bg-[#ff8c00] rounded-full"></span>
-            <span className="w-[3px] h-4 bg-[#ff8c00] rounded-full"></span>
-            <span className="w-[3px] h-6 bg-[#ff8c00] rounded-full"></span>
-            <span className="w-[3px] h-10 bg-[#2ecc71] rounded-full"></span>
-            <span className="w-[3px] h-full bg-[#ff8c00] rounded-full"></span>
-          </div>
-        </div>
-
-        <div className="inline-flex items-center gap-2 bg-[#1b3a2b] border border-[#27ae60]/50 text-[#2ecc71] text-[12px] font-extrabold px-3.5 py-1 rounded-full mb-4 tracking-wide uppercase">
+      <section className="w-full max-w-[950px] mx-auto px-6 pt-4 pb-10 md:py-10 text-center flex flex-col items-center">
+        <div className="inline-flex items-center gap-2 bg-[#1b3a2b] border border-[#27ae60]/50 text-[#2ecc71] text-[12px] font-extrabold px-3.5 py-1 rounded-full mb-3 tracking-wide uppercase">
           <span>● Limited Time Offer - First Month Free</span>
         </div>
 
@@ -403,7 +391,7 @@ export default function CreateAdLandingPage() {
                 onClick={() => openTrialModal('artist')}
                 className="w-full sm:w-auto bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all cursor-pointer shadow-[0_0_24px_rgba(255,140,0,0.3)]"
               >
-                Click Here to Try Free →
+                Create Your Account →
               </button>
               <Link
                 href="/market"
