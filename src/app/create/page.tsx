@@ -144,12 +144,6 @@ export default function CreateAdLandingPage() {
     e.preventDefault();
     setFormError('');
 
-    if (selectedTier === 'free') {
-      setSelectedTier('artist');
-      setFormError('Select Independent Artist or Imprint & Label to claim your 30-Day Free Trial ($0.00 due today).');
-      return;
-    }
-
     if (!email || !password || !confirmPassword || !fullName || !phoneNumber || !handleName) {
       setFormError('Please fill out all required fields.');
       return;
@@ -227,27 +221,48 @@ export default function CreateAdLandingPage() {
 
       const userId = authData?.user?.id;
 
-      const res = await fetch('/api/checkout/signup-trial', {
+      const endpoint = selectedTier === 'free' ? '/api/checkout/store' : '/api/checkout/signup-trial';
+      const bodyPayload =
+        selectedTier === 'free'
+          ? {
+              email,
+              tier: selectedTier,
+              handleName,
+              fullName,
+              phoneNumber,
+              userId,
+            }
+          : {
+              tier: selectedTier,
+              email,
+              handle: cleanHandle,
+              handleName,
+              fullName,
+              phoneNumber,
+              userId,
+              commissionRate: selectedTier === 'label' ? 0.05 : 0.1,
+            };
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tier: selectedTier,
-          email,
-          handle: cleanHandle,
-          handleName,
-          fullName,
-          phoneNumber,
-          userId,
-          commissionRate: selectedTier === 'label' ? 0.05 : 0.1,
-        }),
+        body: JSON.stringify(bodyPayload),
       });
 
       const data = await res.json();
       if (res.ok && (data.url || data.redirectTo)) {
+        if (selectedTier === 'free' && !data.url) {
+          await _supabase.auth.signInWithPassword({ email, password });
+        }
         window.location.href = data.url || data.redirectTo;
         return;
       } else {
-        setFormError(data.error || 'Failed to start your 30-day free trial checkout.');
+        setFormError(
+          data.error ||
+            (selectedTier === 'free'
+              ? 'Failed to set up your free workspace.'
+              : 'Failed to start your 30-day free trial checkout.')
+        );
       }
     } catch (err: any) {
       console.error('Trial signup error:', err);
@@ -259,15 +274,15 @@ export default function CreateAdLandingPage() {
 
   const tierDetails = {
     free: {
-      title: 'Free Tier (Downgrade Anytime)',
-      price: 'Free',
+      title: 'Free Hub',
+      price: '100% Free Setup',
       description:
-        'Start with an Artist or Label account free for 30 days. You can switch down to a fully Free Account anytime from your dashboard.',
+        'For Artists: Centralize your core catalog and link your payout rails to start selling directly with 15% platform split.',
       features: [
         '10-song centralized catalog hub for fans & A&Rs',
         'Stripe Express account linking for instant direct payouts',
-        'Direct track sales enabled (15% sales commission)',
-        'Available anytime if you downgrade after your 30-day trial',
+        'Direct track sales enabled (15% commission split)',
+        'Instant upgrade / downgrade anytime',
       ],
     },
     artist: {
@@ -500,35 +515,26 @@ export default function CreateAdLandingPage() {
             </p>
 
             <div className="grid grid-cols-3 gap-2 mb-5">
-              {(['free', 'artist', 'label'] as const).map((tier) => {
-                const isLockedFree = tier === 'free';
-                return (
-                  <button
-                    key={tier}
-                    type="button"
-                    onClick={() => {
-                      if (isLockedFree) {
-                        setSelectedTier('free');
-                        return;
-                      }
-                      setFormError('');
-                      setSelectedTier(tier);
-                    }}
-                    className={`py-3 px-2 rounded-[10px] text-[12px] font-bold border transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
-                      selectedTier === tier
-                        ? isLockedFree
-                          ? 'bg-[#1a1a1a] border-[#555] text-[#aaa]'
-                          : 'bg-[#222] border-[#ff8c00] text-[#ff8c00] shadow-[0_0_12px_rgba(255,140,0,0.15)]'
-                        : 'bg-[#111] border-[#222] text-[#888] hover:border-[#444]'
-                    }`}
-                  >
-                    <span>{tier === 'free' ? 'Free Tier' : tier === 'artist' ? 'Artist' : 'Label'}</span>
-                    <span className="text-[9px] font-semibold">
-                      {isLockedFree ? 'Downgrade Option' : '30 Days Free'}
-                    </span>
-                  </button>
-                );
-              })}
+              {(['free', 'artist', 'label'] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => {
+                    setFormError('');
+                    setSelectedTier(tier);
+                  }}
+                  className={`py-3 px-2 rounded-[10px] text-[12px] font-bold border transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
+                    selectedTier === tier
+                      ? 'bg-[#222] border-[#ff8c00] text-[#ff8c00] shadow-[0_0_12px_rgba(255,140,0,0.15)]'
+                      : 'bg-[#111] border-[#222] text-[#888] hover:border-[#444]'
+                  }`}
+                >
+                  <span>{tier === 'free' ? 'Free Hub' : tier === 'artist' ? 'Artist' : 'Label'}</span>
+                  <span className="text-[9px] font-semibold">
+                    {tier === 'free' ? 'Free Setup' : '30 Days Free'}
+                  </span>
+                </button>
+              ))}
             </div>
 
             <div className="bg-[#111] border border-[#262626] rounded-[14px] p-4 mb-6">
@@ -537,7 +543,7 @@ export default function CreateAdLandingPage() {
                 <span
                   className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                     selectedTier === 'free'
-                      ? 'text-[#aaa] bg-[#1c1c1c] border-[#333]'
+                      ? 'text-[#ff8c00] bg-[#2a1f12] border-[#ff8c00]/30'
                       : 'text-[#2ecc71] bg-[#1b3a2b] border-[#27ae60]/40'
                   }`}
                 >
@@ -557,31 +563,7 @@ export default function CreateAdLandingPage() {
               </div>
             </div>
 
-            {selectedTier === 'free' ? (
-              <div className="bg-[#1a140d] border border-[#ff8c00]/40 rounded-[14px] p-4 text-center space-y-3">
-                <p className="text-[12px] text-[#ddd] leading-relaxed">
-                  Get your{' '}
-                  <span className="text-[#ff8c00] font-bold">first 30 days of an Artist or Label account completely free</span>. You can switch to Free Tier anytime inside your dashboard.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTier('artist')}
-                    className="flex-1 bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold py-2.5 px-4 rounded-[10px] text-[12px] cursor-pointer"
-                  >
-                    Try Artist Free (30 Days)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedTier('label')}
-                    className="flex-1 bg-[#222] hover:bg-[#2c2c2c] border border-[#3a3a3a] text-white font-bold py-2.5 px-4 rounded-[10px] text-[12px] cursor-pointer"
-                  >
-                    Try Label Free (30 Days)
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <>
+            <>
                 {formError && (
                   <div className="p-3 mb-4 bg-red-500/10 border border-red-500 text-red-400 text-xs rounded-lg text-left">
                     {formError}
@@ -693,12 +675,15 @@ export default function CreateAdLandingPage() {
                     className="w-full bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-50 text-black font-bold py-3.5 rounded-[10px] text-[14px] transition-all cursor-pointer mt-2"
                   >
                     {submittingSignup
-                      ? 'Setting Up Your Free Month...'
+                      ? selectedTier === 'free'
+                        ? 'Setting Up Your Free Workspace...'
+                        : 'Setting Up Your Free Month...'
+                      : selectedTier === 'free'
+                      ? 'Create Free Workspace →'
                       : `Start ${selectedTier === 'artist' ? 'Artist' : 'Label'} 30-Day Free Trial →`}
                   </button>
                 </form>
               </>
-            )}
           </div>
         </div>
       )}
