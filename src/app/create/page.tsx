@@ -291,7 +291,7 @@ export default function CreateAdLandingPage() {
       description:
         'Unlock unlimited uploads, custom storefront branding, fan email capture, and a 10% platform commission.',
       features: [
-        'First 30 days completely free - no promo code needed',
+        'First 30 days completely free',
         'Unlimited catalog uploads & custom player branding',
         '10% platform commission split (keep 90% of direct sales)',
         'Built-in audience capture & subscriber fan lists',
@@ -303,7 +303,7 @@ export default function CreateAdLandingPage() {
       description:
         'Manage your entire artist roster, shared pipelines, and direct payouts at a 5% platform commission.',
       features: [
-        'First 30 days completely free, cancel anytime',
+        'First 30 days completely free',
         'Centralized management for full multi-artist rosters',
         '5% platform commission split (keep 95% across catalogs)',
         'Unified roster growth tracking & analytics',
