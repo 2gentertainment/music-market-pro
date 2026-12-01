@@ -289,7 +289,7 @@ export default function CreateAdLandingPage() {
       title: 'Artist Tier',
       price: '30 Days Free · Then $9.99 / mo',
       description:
-        'Unlock unlimited uploads, custom storefront branding, fan email capture, and a 10% platform commission—$0.00 due today.',
+        'Unlock unlimited uploads, custom storefront branding, fan email capture, and a 10% platform commission.',
       features: [
         'First 30 days completely free - no promo code needed',
         'Unlimited catalog uploads & custom player branding',
@@ -301,7 +301,7 @@ export default function CreateAdLandingPage() {
       title: 'Label Tier',
       price: '30 Days Free · Then $29.99 / mo',
       description:
-        'Manage your entire artist roster, shared pipelines, and direct payouts at a 5% platform commission—$0.00 due today.',
+        'Manage your entire artist roster, shared pipelines, and direct payouts at a 5% platform commission.',
       features: [
         'First 30 days completely free, cancel anytime',
         'Centralized management for full multi-artist rosters',
@@ -509,7 +509,7 @@ export default function CreateAdLandingPage() {
             <div className="inline-block bg-[#1b3a2b] border border-[#27ae60]/40 text-[#2ecc71] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
               30-Day Free Trial
             </div>
-            <h3 className="text-[22px] font-bold mb-1">Start Your First Month Free</h3>
+            <h3 className="text-[22px] font-bold mb-1">Choose Your Account Tier</h3>
             <p className="text-[#888] text-[13px] mb-5">
               Choose Artist or Label below
             </p>
