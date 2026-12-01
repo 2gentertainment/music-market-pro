@@ -499,11 +499,11 @@ export default function CreateAdLandingPage() {
             </button>
 
             <div className="inline-block bg-[#1b3a2b] border border-[#27ae60]/40 text-[#2ecc71] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
-              30-Day Free Trial Automatically Applied
+              30-Day Free Trial
             </div>
             <h3 className="text-[22px] font-bold mb-1">Start Your First Month Free</h3>
             <p className="text-[#888] text-[13px] mb-5">
-              Choose Artist or Label below—$0.00 due today, no promo code required.
+              Choose Artist or Label below
             </p>
 
             <div className="grid grid-cols-3 gap-2 mb-5">
@@ -567,8 +567,8 @@ export default function CreateAdLandingPage() {
             {selectedTier === 'free' ? (
               <div className="bg-[#1a140d] border border-[#ff8c00]/40 rounded-[14px] p-4 text-center space-y-3">
                 <p className="text-[12px] text-[#ddd] leading-relaxed">
-                  Direct Free Hub signups are locked on this promo page so you can get your{' '}
-                  <span className="text-[#ff8c00] font-bold">first 30 days of Artist or Label completely free</span>. You can switch to Free anytime inside your dashboard.
+                  Get your{' '}
+                  <span className="text-[#ff8c00] font-bold">first 30 days of Artist or Label completely free</span>. You can switch to Free Tier anytime inside your dashboard.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <button
