@@ -356,7 +356,7 @@ export default function CreateAdLandingPage() {
         <p className="text-[#aaa] text-[15px] md:text-[17px] max-w-[680px] mb-6 leading-relaxed">
           {isLoggedIn
             ? `Welcome back to your workspace. Manage your ${userTier === 'label' ? 'artist roster and store hub' : 'catalog and direct payouts'} or copy your storefront link below.`
-            : 'Increase your streams, Direct music sales, & Fanbase all in one place!'}
+            : 'Increase your streams, Direct music sales, & Fanbase!'}
         </p>
 
         <style>{`
