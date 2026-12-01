@@ -14,7 +14,6 @@ export default function CreateAdLandingPage() {
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [handleName, setHandleName] = useState('');
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [formError, setFormError] = useState('');
   const [submittingSignup, setSubmittingSignup] = useState(false);
 
@@ -166,11 +165,6 @@ export default function CreateAdLandingPage() {
       return;
     }
 
-    if (!agreedToTerms) {
-      setFormError('You must warrant ownership/valid licenses of uploaded audio and agree to the terms to proceed.');
-      return;
-    }
-
     setSubmittingSignup(true);
     try {
       const cleanHandle = generateSlug(handleName);
@@ -218,7 +212,6 @@ export default function CreateAdLandingPage() {
           full_legal_name: fullName.trim(),
           phone_number: phoneNumber.trim(),
           tier: selectedTier,
-          terms_accepted_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         });
 
@@ -693,20 +686,6 @@ export default function CreateAdLandingPage() {
                   {passwordsMismatch && (
                     <p className="text-[11px] text-red-400 mt-[-2px]">Passwords do not match yet.</p>
                   )}
-
-                  <div className="flex items-start gap-3 mt-2 text-left">
-                    <input
-                      type="checkbox"
-                      id="createTerms"
-                      required
-                      checked={agreedToTerms}
-                      onChange={(e) => setAgreedToTerms(e.target.checked)}
-                      className="mt-1 w-4 h-4 rounded border-neutral-800 bg-neutral-900 text-[#ff8c00] focus:ring-[#ff8c00] cursor-pointer accent-[#ff8c00] flex-shrink-0"
-                    />
-                    <label htmlFor="createTerms" className="text-[11px] text-[#888] leading-relaxed cursor-pointer">
-                      I warrant that I own 100% of the rights or hold explicit, valid licenses (including beat leases/exclusive rights and sample clearances) for all audio uploaded. I agree to indemnify and hold harmless <span className="text-white font-medium">2G Entertainment</span> and <span className="text-white font-medium">Music Market</span> from any copyright infringement claims, damages, or liabilities. Violations will result in immediate account termination without refund.
-                    </label>
-                  </div>
 
                   <button
                     type="submit"
