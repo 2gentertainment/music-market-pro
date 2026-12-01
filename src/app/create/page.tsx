@@ -269,7 +269,7 @@ export default function CreateAdLandingPage() {
       title: 'Free Tier (Downgrade Anytime)',
       price: 'Free',
       description:
-        'Start with Artist or Label free for 30 days first you can switch down to a Free Account anytime from your dashboard.',
+        'Start with an Artist or Label account free for 30 days. You can switch down to a fully Free Account anytime from your dashboard.',
       features: [
         '10-song centralized catalog hub for fans & A&Rs',
         'Stripe Express account linking for instant direct payouts',
@@ -568,7 +568,7 @@ export default function CreateAdLandingPage() {
               <div className="bg-[#1a140d] border border-[#ff8c00]/40 rounded-[14px] p-4 text-center space-y-3">
                 <p className="text-[12px] text-[#ddd] leading-relaxed">
                   Get your{' '}
-                  <span className="text-[#ff8c00] font-bold">first 30 days of Artist or Label completely free</span>. You can switch to Free Tier anytime inside your dashboard.
+                  <span className="text-[#ff8c00] font-bold">first 30 days of an Artist or Label account completely free</span>. You can switch to Free Tier anytime inside your dashboard.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <button
