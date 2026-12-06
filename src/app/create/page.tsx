@@ -24,7 +24,7 @@ const CREATE_PAGE_FAQS = [
   },
   {
     q: 'Do I need to own 100% of my beats or samples?',
-    a: 'Yes. You must hold full rights or valid licenses/clearances for any audio and instrumentals you upload to Music Market.',
+    a: 'You must hold full rights or valid licenses/clearances for any audio and instrumentals you wish to sell on Music Market. Free music, such as freestyle or industry beats etc., must be placed a $0.00 and not be sold',
   },
   {
     q: 'Can I preview a storefront before signing up?',
