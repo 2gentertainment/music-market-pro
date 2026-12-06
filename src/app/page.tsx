@@ -6,7 +6,40 @@ import Script from 'next/script';
 import { supabase as _supabase } from '@/utils/supabase';
 
 export default function HomePage() {
+  const HOME_PAGE_FAQS = [
+    {
+      q: 'What is Music Market?',
+      a: 'Music Market is a direct-to-fan and direct-to-buyer hub built for a shifting music industry—giving independent artists, producers, labels, and audio creators more leverage over their own work. Instead of relying solely on pennies-per-stream payouts or fragmented links, you can route fans to DSPs, sell music directly with instant payouts, and build your own audience from one central storefront. It also gives creators making audio for film, TV, brand jingles, commercials, games, and other media projects a direct place to sell and monetize their audio assets—helping creatives maximize their return across every lane they already touch.',
+    },
+    {
+      q: 'How does the 30-day free trial work?',
+      a: 'Artist ($9.99/mo after trial) and Label ($29.99/mo after trial) tiers include your first 30 days free so you can set up your storefront, upload music, and test direct sales before your first monthly charge. You can cancel anytime before the trial ends without being charged.',
+    },
+    {
+      q: 'Do I have to pick a paid trial, or can I start for free?',
+      a: 'You can choose Free Hub (100% free setup, up to 10 tracks, 15% platform commission) or start a 30-day free trial on Artist or Label right inside the signup modal.',
+    },
+    {
+      q: 'How do direct sales and payouts work?',
+      a: 'Fans can buy singles and album bundles directly from your player and receive downloads, streaming links, and ringtones. You connect your payout account via Stripe Express and keep 90% on Artist or 95% on Label (85% on Free Hub).',
+    },
+    {
+      q: 'What happens if I downgrade or cancel later?',
+      a: 'Your account and uploaded catalog stay safe—if you move to the Free Hub tier, catalog limits and commission rates adjust to the free plan, and you can upgrade again anytime.',
+    },
+    {
+      q: 'Do I need to own 100% of my beats or samples?',
+      a: 'You must hold full rights or valid licenses/clearances for any audio and instrumentals you wish to sell on Music Market. Free music, such as freestyle or industry beats etc., must be placed a $0.00 and not be sold',
+    },
+    {
+      q: 'Why does Music Market take a commission on sales, and where does it go?',
+      a: 'That small cut (15% on Free Hub, 10% on Artist, or 5% on Label) is what keeps the platform running and independent—covering high-speed audio storage and streaming, checkout and payout infrastructure, ongoing updates, and support without relying on fake streams, bot traffic, or pay-to-play gimmicks. You still keep the vast majority of every sale (up to 90%–95%).',
+    },
+  ];
+
   const [showSignupModal, setShowSignupModal] = useState(false);
+  const [showFaqModal, setShowFaqModal] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [selectedTier, setSelectedTier] = useState<'free' | 'artist' | 'label'>('free');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -397,9 +430,36 @@ export default function HomePage() {
               <Link href="/market" className="w-full sm:w-auto bg-[#181818] hover:bg-[#222] border border-[#333] text-white font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all text-center">
                 Explore the Market
               </Link>
+              <button
+                type="button"
+                onClick={() => setShowFaqModal(true)}
+                className="w-full sm:w-auto bg-[#141414] hover:bg-[#1e1e1e] border border-[#2b2b2b] text-[#ccc] hover:text-white font-bold px-6 py-4 rounded-[12px] text-[14px] transition-all cursor-pointer"
+              >
+                FAQ
+              </button>
             </>
           )}
         </div>
+
+        <style>{`
+          @keyframes mmFaqPlusTapCue {
+            0%, 78%, 100% {
+              transform: scale(1);
+              text-shadow: 0 0 0 rgba(255, 140, 0, 0);
+            }
+            84% {
+              transform: scale(1.25);
+              text-shadow: 0 0 12px rgba(255, 140, 0, 0.7);
+            }
+            91% {
+              transform: scale(0.95);
+            }
+          }
+          .mm-faq-plus-cue {
+            display: inline-block;
+            animation: mmFaqPlusTapCue 3.2s ease-in-out infinite;
+          }
+        `}</style>
       </section>
 
       {!isLoggedIn && (
@@ -426,6 +486,81 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+      )}
+
+      {showFaqModal && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 touch-manipulation">
+          <div className="bg-[#161616] border border-[#2e2e2e] w-full max-w-[560px] rounded-[22px] p-6 sm:p-8 pb-10 scroll-pb-10 relative shadow-2xl max-h-[85dvh] overflow-y-auto touch-manipulation text-left">
+            <button
+              type="button"
+              onClick={() => setShowFaqModal(false)}
+              className="absolute top-4 right-4 text-[#888] hover:text-white text-[18px] font-bold cursor-pointer"
+            >
+              ✕
+            </button>
+
+            <div className="inline-block bg-[#2a1f12] border border-[#ff8c00]/30 text-[#ff8c00] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
+              Quick Answers
+            </div>
+            <h3 className="text-[22px] font-bold mb-1">Frequently Asked Questions</h3>
+            <p className="text-[#888] text-[13px] mb-5">
+              Tap any question below to expand the answer.
+            </p>
+
+            <div className="space-y-2.5 mb-6">
+              {HOME_PAGE_FAQS.map((item, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div
+                    key={item.q}
+                    className="bg-[#111] border border-[#242424] rounded-[14px] overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#151515] transition-colors group"
+                    >
+                      <span className="text-[13px] font-bold text-white leading-snug">{item.q}</span>
+                      <span
+                        style={{ animationDelay: `${idx * 0.25}s` }}
+                        className={`text-[#ff8c00] font-bold text-base flex-shrink-0 transition-transform duration-200 group-hover:scale-125 ${
+                          !isOpen ? 'mm-faq-plus-cue' : ''
+                        }`}
+                      >
+                        {isOpen ? '−' : '+'}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <div className="px-4 pb-3.5 pt-0.5 text-[12px] text-[#aaa] leading-relaxed border-t border-[#1c1c1c]">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-[#222]">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowFaqModal(false);
+                  setShowSignupModal(true);
+                }}
+                className="flex-1 bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold py-3 px-4 rounded-[10px] text-[13px] transition-all cursor-pointer text-center"
+              >
+                Create Your Account →
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowFaqModal(false)}
+                className="bg-[#202020] hover:bg-[#2a2a2a] text-white font-bold py-3 px-4 rounded-[10px] text-[13px] transition-all cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {showSignupModal && (
