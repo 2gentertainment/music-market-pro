@@ -28,7 +28,7 @@ const CREATE_PAGE_FAQS = [
   },
   {
     q: 'Why does Music Market take a commission on sales, and where does it go?',
-    a: 'That small cut (15% on Free Hub, 10% on Artist, or 5% on Label) is what keeps the platform running and independent—covering high-speed audio storage and streaming, checkout and payout infrastructure, ongoing updates, and support without relying on fake streams, bot traffic, or pay-to-play gimmicks. You still keep the vast majority of every sale (up to 90%–95%).',
+    a: 'That small cut (15% on Free Hub, 10% on Artist, or 5% on Label) is what keeps the platform running and independent—covering high-speed audio storage and streaming, checkout and payout infrastructure, ongoing updates, and support without relying on fake streams, bot traffic, or pay-to-play gimmicks. You still keep the vast majority of every sale as 100% of your streaming revenue with full control over your catalog.',
   },
 ];
 
