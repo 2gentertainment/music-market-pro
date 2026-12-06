@@ -39,7 +39,7 @@ const CREATE_PAGE_FAQS = [
 export default function CreateAdLandingPage() {
   const [showSignupModal, setShowSignupModal] = useState(false);
   const [showFaqModal, setShowFaqModal] = useState(false);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [selectedTier, setSelectedTier] = useState<'free' | 'artist' | 'label'>('artist');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -425,6 +425,19 @@ export default function CreateAdLandingPage() {
               opacity: 0;
             }
           }
+          @keyframes mmFaqPlusTapCue {
+            0%, 78%, 100% {
+              transform: scale(1);
+              text-shadow: 0 0 0 rgba(255, 140, 0, 0);
+            }
+            84% {
+              transform: scale(1.25);
+              text-shadow: 0 0 12px rgba(255, 140, 0, 0.7);
+            }
+            91% {
+              transform: scale(0.95);
+            }
+          }
           .mm-cta-animated {
             animation: mmCtaPulseGlow 2.4s ease-in-out infinite;
           }
@@ -438,6 +451,10 @@ export default function CreateAdLandingPage() {
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
             animation: mmCtaSweep 3.4s ease-in-out infinite;
             pointer-events: none;
+          }
+          .mm-faq-plus-cue {
+            display: inline-block;
+            animation: mmFaqPlusTapCue 3.2s ease-in-out infinite;
           }
         `}</style>
 
@@ -562,7 +579,7 @@ export default function CreateAdLandingPage() {
             </div>
             <h3 className="text-[22px] font-bold mb-1">Frequently Asked Questions</h3>
             <p className="text-[#888] text-[13px] mb-5">
-              Everything you need to know before launching your storefront.
+              Tap any question below to expand the answer.
             </p>
 
             <div className="space-y-2.5 mb-6">
@@ -576,10 +593,15 @@ export default function CreateAdLandingPage() {
                     <button
                       type="button"
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#151515] transition-colors"
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#151515] transition-colors group"
                     >
                       <span className="text-[13px] font-bold text-white leading-snug">{item.q}</span>
-                      <span className="text-[#ff8c00] font-bold text-base flex-shrink-0">
+                      <span
+                        style={{ animationDelay: `${idx * 0.25}s` }}
+                        className={`text-[#ff8c00] font-bold text-base flex-shrink-0 transition-transform duration-200 group-hover:scale-125 ${
+                          !isOpen ? 'mm-faq-plus-cue' : ''
+                        }`}
+                      >
                         {isOpen ? '−' : '+'}
                       </span>
                     </button>
