@@ -11,11 +11,12 @@ const PRESET_GENRES = [
   'Drill',
   'Soul',
   'Pop',
+  'Country',
   'Afrobeats',
   'Electronic / Dance',
   'Rock / Alternative',
   'Instrumental / Beat',
-  'Other'
+  'Other',
 ];
 
 interface UploadTrackModalProps {
@@ -28,6 +29,13 @@ interface UploadTrackModalProps {
   parentLabelId?: string;
   rosterArtists?: Array<any>;
   existingAlbums?: Array<string>;
+}
+
+function getDefaultScheduleInputValue() {
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  tomorrow.setMinutes(0, 0, 0);
+  const offsetMs = tomorrow.getTimezoneOffset() * 60 * 1000;
+  return new Date(tomorrow.getTime() - offsetMs).toISOString().slice(0, 16);
 }
 
 export default function UploadTrackModal({
@@ -44,7 +52,11 @@ export default function UploadTrackModal({
   const [title, setTitle] = useState('');
   const [genre, setGenre] = useState('Hip-Hop');
   const [price, setPrice] = useState('0.99');
-  
+
+  // Schedule release state (Artist & Label tiers)
+  const [scheduleRelease, setScheduleRelease] = useState(false);
+  const [releaseDateTime, setReleaseDateTime] = useState(getDefaultScheduleInputValue);
+
   // Album selection mode state
   const [albumMode, setAlbumMode] = useState<'none' | 'existing' | 'new'>('none');
   const [selectedExistingAlbum, setSelectedExistingAlbum] = useState('');
@@ -57,7 +69,6 @@ export default function UploadTrackModal({
   const [uploadProgressText, setUploadProgressText] = useState<string | null>(null);
   const [artworkFile, setArtworkFile] = useState<File | null>(null);
 
-
   // Streaming platform URLs
   const [spotifyUrl, setSpotifyUrl] = useState('');
   const [appleMusicUrl, setAppleMusicUrl] = useState('');
@@ -65,12 +76,14 @@ export default function UploadTrackModal({
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [pandoraUrl, setPandoraUrl] = useState('');
 
-    const [selectedArtistHandle, setSelectedArtistHandle] = useState<string>(artistHandle || '');
+  const [selectedArtistHandle, setSelectedArtistHandle] = useState<string>(artistHandle || '');
   const [agreedToCopyrightWarranty, setAgreedToCopyrightWarranty] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-    const normalizedRosterOptions = Array.from(
+  const canScheduleRelease = userTier === 'artist' || userTier === 'label';
+
+  const normalizedRosterOptions = Array.from(
     new Map(
       (rosterArtists || [])
         .map((artist) => {
@@ -96,7 +109,7 @@ export default function UploadTrackModal({
     ).values()
   );
 
-   const formatTitleFromFilename = (fileName: string) => {
+  const formatTitleFromFilename = (fileName: string) => {
     const withoutExt = fileName.replace(/\.[^/.]+$/, '');
     const cleaned = withoutExt
       .replace(/^[\d\s._-]+/, '')
@@ -106,7 +119,7 @@ export default function UploadTrackModal({
     return cleaned || withoutExt;
   };
 
-    const isMp3File = (file: File) =>
+  const isMp3File = (file: File) =>
     file.name.toLowerCase().endsWith('.mp3') ||
     file.type === 'audio/mpeg' ||
     file.type === 'audio/mp3';
@@ -156,7 +169,7 @@ export default function UploadTrackModal({
     setBatchItems((prev) => prev.filter((item) => item.id !== id));
   };
 
-    const artistStorageKey = parentLabelId
+  const artistStorageKey = parentLabelId
     ? `mm_upload_artist_${parentLabelId}`
     : 'mm_upload_artist_default';
 
@@ -193,25 +206,23 @@ export default function UploadTrackModal({
       if (userTier === 'free') {
         setUploadMode('single');
         setBatchItems([]);
+        setScheduleRelease(false);
       }
     }
   }, [isOpen, artistHandle, parentLabelId, rosterArtists, userTier]);
 
-
-
-
   if (!isOpen) return null;
 
+  const finalAlbumName =
+    albumMode === 'existing'
+      ? selectedExistingAlbum
+      : albumMode === 'new'
+      ? customAlbumName.trim()
+      : '';
 
-  const finalAlbumName = albumMode === 'existing' 
-    ? selectedExistingAlbum 
-    : albumMode === 'new' 
-    ? customAlbumName.trim() 
-    : '';
-
-    const handleUpload = async (e: React.FormEvent) => {
+  const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (userTier === 'free' && currentTrackCount >= 10) {
       alert('Free tier track limit reached (10 tracks max). Please upgrade to upload more.');
       return;
@@ -222,7 +233,7 @@ export default function UploadTrackModal({
       return;
     }
 
-        const isPaidBatch =
+    const isPaidBatch =
       (userTier === 'artist' || userTier === 'label') && uploadMode === 'batch';
 
     if (isPaidBatch) {
@@ -245,6 +256,26 @@ export default function UploadTrackModal({
       }
     }
 
+    let scheduledIso: string | null = null;
+    const isScheduledDrop = canScheduleRelease && scheduleRelease;
+
+    if (isScheduledDrop) {
+      if (!releaseDateTime) {
+        setErrorMsg('Please choose a release date and time for your scheduled drop.');
+        return;
+      }
+      const parsedDate = new Date(releaseDateTime);
+      if (Number.isNaN(parsedDate.getTime())) {
+        setErrorMsg('Please enter a valid scheduled release date and time.');
+        return;
+      }
+      if (parsedDate.getTime() <= Date.now()) {
+        setErrorMsg('Scheduled release time must be in the future.');
+        return;
+      }
+      scheduledIso = parsedDate.toISOString();
+    }
+
     if (!agreedToCopyrightWarranty) {
       setErrorMsg('You must warrant that you own or hold valid licenses for this audio and instrumental before publishing.');
       return;
@@ -258,7 +289,6 @@ export default function UploadTrackModal({
       const { data: { session } } = await _supabase.auth.getSession();
       const userId = session?.user?.id;
 
-      // Upload shared artwork file once to v2-cover-art bucket if provided
       let artworkPath = null;
       if (artworkFile) {
         const artworkFileName = `art-${Date.now()}-${artworkFile.name}`;
@@ -291,14 +321,13 @@ export default function UploadTrackModal({
 
       const publishedTitles: string[] = [];
 
-            for (let i = 0; i < itemsToPublish.length; i++) {
+      for (let i = 0; i < itemsToPublish.length; i++) {
         const entry = itemsToPublish[i];
         setUploadProgressText(
           itemsToPublish.length > 1
-            ? `Uploading ${i + 1} of ${itemsToPublish.length}: "${entry.trackTitle}"...`
-            : `Uploading "${entry.trackTitle}" to audio vault...`
+            ? `${isScheduledDrop ? 'Scheduling' : 'Uploading'} ${i + 1} of ${itemsToPublish.length}: "${entry.trackTitle}"...`
+            : `${isScheduledDrop ? 'Scheduling' : 'Uploading'} "${entry.trackTitle}" to audio vault...`
         );
-
 
         const audioFileName = `${Date.now()}-${i}-${entry.file.name}`;
         const { data: audioUpload, error: audioError } = await _supabase.storage
@@ -317,6 +346,8 @@ export default function UploadTrackModal({
           artist_handle: resolvedHandle,
           user_id: userId,
           copyright_warranted: true,
+          is_scheduled: isScheduledDrop,
+          release_at: scheduledIso,
           created_at: new Date().toISOString(),
         };
 
@@ -348,10 +379,25 @@ export default function UploadTrackModal({
         publishedTitles.push(entry.trackTitle);
       }
 
+      const formattedReleaseLabel = scheduledIso
+        ? new Date(scheduledIso).toLocaleString([], {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
+        : '';
+
       if (publishedTitles.length > 1) {
-        alert(`Success! Published ${publishedTitles.length} tracks to your catalogue.`);
+        alert(
+          isScheduledDrop
+            ? `Scheduled ${publishedTitles.length} tracks for ${formattedReleaseLabel}!`
+            : `Success! Published ${publishedTitles.length} tracks to your catalogue.`
+        );
       } else {
-        alert(`Success! "${publishedTitles[0]}" was published to your catalogue.`);
+        alert(
+          isScheduledDrop
+            ? `Scheduled "${publishedTitles[0]}" for ${formattedReleaseLabel}!`
+            : `Success! "${publishedTitles[0]}" was published to your catalogue.`
+        );
       }
 
       // Reset form
@@ -361,6 +407,8 @@ export default function UploadTrackModal({
       setUploadProgressText(null);
       setGenre('Hip-Hop');
       setPrice('0.99');
+      setScheduleRelease(false);
+      setReleaseDateTime(getDefaultScheduleInputValue());
       setAlbumMode('none');
       setSelectedExistingAlbum('');
       setCustomAlbumName('');
@@ -381,30 +429,26 @@ export default function UploadTrackModal({
       setUploading(false);
       setUploadProgressText(null);
     }
-
   };
 
-
-
-    return (
+  return (
     <div className="fixed inset-0 bg-neutral-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 touch-manipulation">
       <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg p-6 space-y-6 text-left shadow-2xl max-h-[90vh] overflow-y-auto touch-manipulation">
-
         <div className="flex justify-between items-center border-b border-neutral-800 pb-4">
           <div>
             <h3 className="font-extrabold text-xl text-white">Upload New Track</h3>
             <p className="text-xs text-neutral-400 mt-0.5">
               {userTier === 'free' && 'Free Tier: Core track upload and pricing.'}
-              {userTier === 'artist' && 'Artist Tier: Core upload + streaming links & project metadata.'}
-              {userTier === 'label' && 'Label Executive: Full suite + roster artist assignment.'}
+              {userTier === 'artist' && 'Artist Tier: Core upload + scheduled drops, streaming links & project metadata.'}
+              {userTier === 'label' && 'Label Executive: Full suite + scheduled drops & roster artist assignment.'}
             </p>
           </div>
           <button onClick={onClose} className="text-neutral-500 hover:text-white font-bold text-lg cursor-pointer">✕</button>
         </div>
 
-                {(userTier === 'artist' || userTier === 'label') && (
+        {(userTier === 'artist' || userTier === 'label') && (
           <div className="flex items-center gap-2 bg-neutral-950 p-1 rounded-xl border border-neutral-800">
-                        <button
+            <button
               type="button"
               onClick={() => {
                 setUploadMode('single');
@@ -422,7 +466,7 @@ export default function UploadTrackModal({
               Single Track
             </button>
 
-                        <button
+            <button
               type="button"
               onClick={() => {
                 setUploadMode('batch');
@@ -440,7 +484,6 @@ export default function UploadTrackModal({
               <span>Multi-Track Batch</span>
               <span className="text-[10px] uppercase px-1.5 py-0.2 rounded bg-black/20">Album</span>
             </button>
-
           </div>
         )}
 
@@ -457,42 +500,38 @@ export default function UploadTrackModal({
         )}
 
         <form onSubmit={handleUpload} className="space-y-4">
-
           {userTier === 'label' && (
             <div className="space-y-1.5 p-3 bg-neutral-950 border border-[#ff8c00]/30 rounded-xl">
               <label className="text-xs font-bold text-[#ff8c00] uppercase tracking-wider block">Assign Track To Roster Artist *</label>
               <select
-required
-value={selectedArtistHandle}
-onChange={(e) => {
-const nextHandle = e.target.value;
-setSelectedArtistHandle(nextHandle);
-try {
-if (nextHandle) {
-localStorage.setItem(artistStorageKey, nextHandle);
-} else {
-localStorage.removeItem(artistStorageKey);
-}
-} catch {
-// Ignore storage quota/private-mode errors
-}
-}}
-className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00]"
->
-                   <option value="">-- Select Roster Artist --</option>
+                required
+                value={selectedArtistHandle}
+                onChange={(e) => {
+                  const nextHandle = e.target.value;
+                  setSelectedArtistHandle(nextHandle);
+                  try {
+                    if (nextHandle) {
+                      localStorage.setItem(artistStorageKey, nextHandle);
+                    } else {
+                      localStorage.removeItem(artistStorageKey);
+                    }
+                  } catch {
+                    // Ignore storage quota/private-mode errors
+                  }
+                }}
+                className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00]"
+              >
+                <option value="">-- Select Roster Artist --</option>
                 {normalizedRosterOptions.map((opt) => (
                   <option key={opt.key} value={opt.value}>
                     {opt.label}
                   </option>
                 ))}
-
-
-
               </select>
             </div>
           )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {(userTier === 'artist' || userTier === 'label') && uploadMode === 'batch' ? (
               <div className="space-y-1.5 flex flex-col justify-center bg-neutral-950 border border-neutral-800 rounded-xl px-3.5 py-2">
                 <span className="text-xs font-bold text-[#ff8c00]">Batch Queue ({batchItems.length} tracks)</span>
@@ -503,7 +542,7 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
             ) : (
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-300">Track Title *</label>
-                                <input
+                <input
                   type="text"
                   required={uploadMode === 'single' || userTier === 'free'}
                   value={title}
@@ -511,20 +550,17 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
                   placeholder="e.g. Midnight Vibes"
                   className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00]"
                 />
-
               </div>
             )}
-            
+
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-neutral-300">Genre *</label>
-
-                            <select
+              <select
                 required
                 value={genre}
                 onChange={(e) => setGenre(e.target.value)}
                 className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00] cursor-pointer"
               >
-
                 {PRESET_GENRES.map((g) => (
                   <option key={g} value={g}>{g}</option>
                 ))}
@@ -543,10 +579,9 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
                 onChange={(e) => setPrice(e.target.value)}
                 className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00]"
               />
-
             </div>
-            
-            {(userTier === 'artist' || userTier === 'label') ? (
+
+            {userTier === 'artist' || userTier === 'label' ? (
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-300">Project / Album Assignment</label>
                 <select
@@ -554,7 +589,6 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
                   onChange={(e) => setAlbumMode(e.target.value as any)}
                   className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00] cursor-pointer"
                 >
-
                   <option value="none">-- Standalone Single (No Album) --</option>
                   {existingAlbums.length > 0 && <option value="existing">Add to Existing Album</option>}
                   <option value="new">+ Create New Album</option>
@@ -573,17 +607,85 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
             )}
           </div>
 
+          {/* Schedule Release Toggle & Date/Time Picker */}
+          {canScheduleRelease ? (
+            <div className="p-3.5 bg-neutral-950 border border-neutral-800 rounded-xl space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-xs font-bold text-white block">Schedule Release</span>
+                  <span className="text-[11px] text-neutral-400">
+                    {scheduleRelease
+                      ? 'Drop will stay queued until your chosen date and time.'
+                      : 'Publish immediately to your catalogue upon upload.'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={scheduleRelease}
+                  onClick={() => {
+                    setErrorMsg(null);
+                    setScheduleRelease((prev) => {
+                      const next = !prev;
+                      if (next && !releaseDateTime) {
+                        setReleaseDateTime(getDefaultScheduleInputValue());
+                      }
+                      return next;
+                    });
+                  }}
+                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                    scheduleRelease ? 'bg-[#ff8c00]' : 'bg-neutral-700'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-neutral-950 shadow transition ${
+                      scheduleRelease ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {scheduleRelease && (
+                <div className="space-y-1.5 pt-2 border-t border-neutral-800 animate-fadeIn">
+                  <label className="text-xs font-bold text-[#ff8c00] block">
+                    Release Date &amp; Time (Local) *
+                  </label>
+                  <input
+                    type="datetime-local"
+                    required={scheduleRelease}
+                    value={releaseDateTime}
+                    onChange={(e) => setReleaseDateTime(e.target.value)}
+                    className="w-full bg-neutral-900 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-4 py-2.5 text-base sm:text-sm text-white outline-none"
+                  />
+                  {uploadMode === 'batch' && (
+                    <p className="text-[11px] text-neutral-400">
+                      Applies this release date and time to all tracks in the batch.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="p-3 bg-neutral-950/60 border border-neutral-800/80 rounded-xl flex items-center justify-between gap-2 opacity-70">
+              <div>
+                <span className="text-xs font-bold text-neutral-400 block">Schedule Release (Artist+)</span>
+                <span className="text-[11px] text-neutral-500">
+                  Free tier tracks publish immediately; upgrade to Artist or Label to schedule drops.
+                </span>
+              </div>
+            </div>
+          )}
+
           {/* Conditional Album Sub-inputs */}
           {albumMode === 'existing' && (
             <div className="space-y-1.5 p-3 bg-neutral-950 border border-neutral-800 rounded-xl animate-fadeIn">
               <label className="text-xs font-bold text-[#ff8c00]">Select Existing Album</label>
-                            <select
+              <select
                 required
                 value={selectedExistingAlbum}
                 onChange={(e) => setSelectedExistingAlbum(e.target.value)}
                 className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00]"
               >
-
                 <option value="">-- Choose Album --</option>
                 {existingAlbums.map((alb) => (
                   <option key={alb} value={alb}>{alb}</option>
@@ -616,7 +718,6 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
                   placeholder="7.99"
                   className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00]"
                 />
-
               </div>
               <div className="sm:col-span-2 pt-1">
                 <p className="text-[10px] text-emerald-400 font-medium">
@@ -626,7 +727,7 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
             </div>
           )}
 
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {(userTier === 'artist' || userTier === 'label') && uploadMode === 'batch' ? (
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-neutral-300">Audio Master Files (.mp3) *</label>
@@ -649,7 +750,6 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
                 />
               </div>
             )}
-
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-neutral-300">
@@ -686,7 +786,6 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
                     placeholder="Track title"
                     className="flex-1 bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
                   />
-
                   <button
                     type="button"
                     onClick={() => removeBatchItem(item.id)}
@@ -700,8 +799,7 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
             </div>
           )}
 
-
-                    {(userTier === 'artist' || userTier === 'label') && (
+          {(userTier === 'artist' || userTier === 'label') && (
             <div className="border-t border-neutral-800 pt-4 space-y-3">
               <div className="space-y-1">
                 <span className="text-xs font-bold text-[#ff8c00] uppercase tracking-wider block">Streaming Platform Links</span>
@@ -712,7 +810,6 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
                 )}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
                 <input
                   type="url"
                   value={spotifyUrl}
@@ -748,7 +845,6 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
                   placeholder="Pandora URL"
                   className="bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-[#ff8c00]"
                 />
-
               </div>
             </div>
           )}
@@ -780,12 +876,17 @@ className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2.
               disabled={uploading}
               className="flex-1 bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-extrabold py-2.5 rounded-xl text-xs cursor-pointer disabled:opacity-50"
             >
-                            {uploading
-                ? 'Uploading...'
+              {uploading
+                ? scheduleRelease && canScheduleRelease
+                  ? 'Scheduling...'
+                  : 'Uploading...'
+                : scheduleRelease && canScheduleRelease
+                ? (userTier === 'artist' || userTier === 'label') && uploadMode === 'batch'
+                  ? `Schedule ${batchItems.length > 0 ? `${batchItems.length} Tracks` : 'Batch'}`
+                  : 'Schedule Release'
                 : (userTier === 'artist' || userTier === 'label') && uploadMode === 'batch'
                 ? `Publish ${batchItems.length > 0 ? `${batchItems.length} Tracks` : 'Batch'}`
                 : 'Publish Track'}
-
             </button>
           </div>
         </form>
