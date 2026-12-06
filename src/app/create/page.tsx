@@ -311,7 +311,7 @@ export default function CreateAdLandingPage() {
       title: 'Free Hub',
       price: '100% Free Setup',
       description:
-        'For Artists: Centralize your core catalog and link your payout rails to start selling directly with 15% platform split.',
+        'For Artists: Centralize your core catalog and link your payout rails to start selling directly.',
       features: [
         '10-song centralized catalog hub for fans & A&Rs',
         'Stripe Express account linking for instant direct payouts',
@@ -323,7 +323,7 @@ export default function CreateAdLandingPage() {
       title: 'Artist Tier',
       price: '30 Days Free · Then $9.99 / mo',
       description:
-        'Unlock unlimited uploads, custom storefront branding, fan email capture, and a 10% platform commission.',
+        'Unlock unlimited uploads, custom storefront branding, fan email capture.',
       features: [
         'First 30 days completely free',
         'Unlimited catalog uploads & custom player branding',
@@ -335,7 +335,7 @@ export default function CreateAdLandingPage() {
       title: 'Label Tier',
       price: '30 Days Free · Then $29.99 / mo',
       description:
-        'Manage your entire artist roster, shared pipelines, and direct payouts at a 5% platform commission.',
+        'Manage your entire artist roster, shared pipelines, and direct payouts at a 5%.',
       features: [
         'First 30 days completely free',
         'Centralized management for full multi-artist rosters',
