@@ -209,7 +209,7 @@ export default function HomePage() {
           full_name: handleName.trim(),
           full_legal_name: fullName.trim(),
           phone_number: phoneNumber.trim(),
-          tier: selectedTier,
+          tier: 'free',
           terms_accepted_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
         });
