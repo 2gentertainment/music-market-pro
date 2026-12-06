@@ -315,7 +315,7 @@ export default function CreateAdLandingPage() {
       features: [
         '10-song centralized catalog hub for fans & A&Rs',
         'Stripe Express account linking for instant direct payouts',
-        'Direct track sales enabled (15% commission split)',
+        'Direct single sales (15% commission split)',
         'Instant upgrade / downgrade anytime',
       ],
     },
