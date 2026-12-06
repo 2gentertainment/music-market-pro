@@ -544,7 +544,7 @@ export default function CreateAdLandingPage() {
       {/* FAQ Popup Modal */}
       {showFaqModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 touch-manipulation">
-          <div className="bg-[#161616] border border-[#2e2e2e] w-full max-w-[560px] rounded-[22px] p-6 sm:p-8 relative shadow-2xl max-h-[90vh] overflow-y-auto touch-manipulation text-left">
+          <div className="bg-[#161616] border border-[#2e2e2e] w-full max-w-[560px] rounded-[22px] p-6 sm:p-8 pb-10 scroll-pb-10 relative shadow-2xl max-h-[85dvh] overflow-y-auto touch-manipulation text-left">
             <button
               type="button"
               onClick={() => setShowFaqModal(false)}
@@ -611,7 +611,7 @@ export default function CreateAdLandingPage() {
 
       {showSignupModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 touch-manipulation">
-          <div className="bg-[#161616] border border-[#2e2e2e] w-full max-w-[540px] rounded-[22px] p-6 sm:p-8 relative shadow-2xl max-h-[90vh] overflow-y-auto touch-manipulation">
+          <div className="bg-[#161616] border border-[#2e2e2e] w-full max-w-[540px] rounded-[22px] p-5 sm:p-8 pb-10 scroll-pb-10 relative shadow-2xl max-h-[85dvh] overflow-y-auto touch-manipulation">
             <button
               onClick={() => setShowSignupModal(false)}
               className="absolute top-4 right-4 text-[#888] hover:text-white text-[18px] font-bold cursor-pointer"
@@ -623,11 +623,11 @@ export default function CreateAdLandingPage() {
               30-Day Free Trial
             </div>
             <h3 className="text-[22px] font-bold mb-1">Choose Your Account Tier</h3>
-            <p className="text-[#888] text-[13px] mb-5">
+            <p className="text-[#888] text-[13px] mb-4">
               Choose Artist or Label below
             </p>
 
-            <div className="grid grid-cols-3 gap-2 mb-5">
+            <div className="grid grid-cols-3 gap-2 mb-4">
               {(['free', 'artist', 'label'] as const).map((tier) => (
                 <button
                   key={tier}
@@ -636,7 +636,7 @@ export default function CreateAdLandingPage() {
                     setFormError('');
                     setSelectedTier(tier);
                   }}
-                  className={`py-3 px-2 rounded-[10px] text-[12px] font-bold border transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
+                  className={`py-2.5 px-2 rounded-[10px] text-[12px] font-bold border transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
                     selectedTier === tier
                       ? 'bg-[#222] border-[#ff8c00] text-[#ff8c00] shadow-[0_0_12px_rgba(255,140,0,0.15)]'
                       : 'bg-[#111] border-[#222] text-[#888] hover:border-[#444]'
@@ -650,9 +650,9 @@ export default function CreateAdLandingPage() {
               ))}
             </div>
 
-            <div className="bg-[#111] border border-[#262626] rounded-[14px] p-4 mb-6">
+            <div className="bg-[#111] border border-[#262626] rounded-[14px] p-3.5 mb-4">
               <div className="flex justify-between items-center gap-2 mb-1">
-                <h4 className="text-[15px] font-bold text-white">{tierDetails[selectedTier].title}</h4>
+                <h4 className="text-[14px] font-bold text-white">{tierDetails[selectedTier].title}</h4>
                 <span
                   className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
                     selectedTier === 'free'
@@ -663,10 +663,10 @@ export default function CreateAdLandingPage() {
                   {tierDetails[selectedTier].price}
                 </span>
               </div>
-              <p className="text-[12px] text-[#888] mb-3 leading-relaxed">
+              <p className="text-[12px] text-[#888] mb-2.5 leading-relaxed">
                 {tierDetails[selectedTier].description}
               </p>
-              <div className="space-y-1.5 border-t border-[#1e1e1e] pt-3">
+              <div className="space-y-1 border-t border-[#1e1e1e] pt-2.5">
                 {tierDetails[selectedTier].features.map((feature, idx) => (
                   <div key={idx} className="flex items-center gap-2 text-[12px] text-[#ccc]">
                     <span className="text-[#2ecc71] font-bold text-[13px]">✓</span>
@@ -677,126 +677,126 @@ export default function CreateAdLandingPage() {
             </div>
 
             <>
-                {formError && (
-                  <div className="p-3 mb-4 bg-red-500/10 border border-red-500 text-red-400 text-xs rounded-lg text-left">
-                    {formError}
+              {formError && (
+                <div className="p-3 mb-3 bg-red-500/10 border border-red-500 text-red-400 text-xs rounded-lg text-left">
+                  {formError}
+                </div>
+              )}
+
+              <form onSubmit={handleSignupSubmit} className="flex flex-col gap-2.5">
+                <div>
+                  <label className="block text-[12px] text-[#aaa] font-bold mb-1">Full Legal Name</label>
+                  <input
+                    type="text"
+                    name="fullName"
+                    autoComplete="name"
+                    placeholder="e.g. Johnathan Michael Doe"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-[16px] text-white outline-none"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[12px] text-[#aaa] font-bold mb-1">
+                    {selectedTier === 'label' ? 'Label Name' : 'Artist Stage Name'}
+                  </label>
+                  <input
+                    type="text"
+                    name="handleName"
+                    autoComplete="nickname"
+                    placeholder={selectedTier === 'label' ? 'Enter Record Label Name' : 'Enter Artist Stage Name'}
+                    value={handleName}
+                    onChange={(e) => setHandleName(e.target.value)}
+                    className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-[16px] text-white outline-none"
+                    required
+                  />
+                  {handleName.trim() && (
+                    <p className="text-[11px] text-[#888] mt-1 truncate">
+                      Storefront Link: <span className="text-[#ff8c00] font-semibold">/artist/{generateSlug(handleName)}</span>
+                    </p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[12px] text-[#aaa] font-bold mb-1">Email Address</label>
+                    <input
+                      type="email"
+                      name="email"
+                      autoComplete="email"
+                      placeholder="artist@domain.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-[16px] text-white outline-none"
+                      required
+                    />
                   </div>
+                  <div>
+                    <label className="block text-[12px] text-[#aaa] font-bold mb-1">Phone Number</label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      autoComplete="tel"
+                      placeholder="(555) 000-0000"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-[16px] text-white outline-none"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-[12px] text-[#aaa] font-bold mb-1">Create Password</label>
+                    <input
+                      type="password"
+                      name="password"
+                      autoComplete="new-password"
+                      placeholder="••••••••"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-[16px] text-white outline-none"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[12px] text-[#aaa] font-bold mb-1">Verify Password</label>
+                    <input
+                      type="password"
+                      name="confirmPassword"
+                      autoComplete="new-password"
+                      placeholder="••••••••"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className={`w-full bg-[#111] border px-4 py-2.5 rounded-[10px] text-[16px] text-white outline-none ${
+                        passwordsMismatch ? 'border-red-500 focus:border-red-500' : 'border-[#2e2e2e] focus:border-[#ff8c00]'
+                      }`}
+                      required
+                    />
+                  </div>
+                </div>
+                {passwordsMismatch && (
+                  <p className="text-[11px] text-red-400">Passwords do not match yet.</p>
                 )}
 
-                <form onSubmit={handleSignupSubmit} className="flex flex-col gap-3">
-                  <div>
-                    <label className="block text-[12px] text-[#aaa] font-bold mb-1">Full Legal Name</label>
-                    <input
-                      type="text"
-                      name="fullName"
-                      autoComplete="name"
-                      placeholder="e.g. Johnathan Michael Doe"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-[16px] text-white outline-none mb-3"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[12px] text-[#aaa] font-bold mb-1">
-                      {selectedTier === 'label' ? 'Label Name' : 'Artist Stage Name'}
-                    </label>
-                    <input
-                      type="text"
-                      name="handleName"
-                      autoComplete="nickname"
-                      placeholder={selectedTier === 'label' ? 'Enter Record Label Name' : 'Enter Artist Stage Name'}
-                      value={handleName}
-                      onChange={(e) => setHandleName(e.target.value)}
-                      className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-[16px] text-white outline-none mb-3"
-                      required
-                    />
-                    {handleName.trim() && (
-                      <p className="text-[11px] text-[#888] mt-[-6px] mb-3 truncate">
-                        Storefront Link: <span className="text-[#ff8c00] font-semibold">/artist/{generateSlug(handleName)}</span>
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                    <div>
-                      <label className="block text-[12px] text-[#aaa] font-bold mb-1">Email Address</label>
-                      <input
-                        type="email"
-                        name="email"
-                        autoComplete="email"
-                        placeholder="artist@domain.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-[16px] text-white outline-none"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[12px] text-[#aaa] font-bold mb-1">Phone Number</label>
-                      <input
-                        type="tel"
-                        name="phone"
-                        autoComplete="tel"
-                        placeholder="(555) 000-0000"
-                        value={phoneNumber}
-                        onChange={(e) => setPhoneNumber(e.target.value)}
-                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-[16px] text-white outline-none"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[12px] text-[#aaa] font-bold mb-1">Create Password</label>
-                      <input
-                        type="password"
-                        name="password"
-                        autoComplete="new-password"
-                        placeholder="••••••••"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-[16px] text-white outline-none"
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[12px] text-[#aaa] font-bold mb-1">Verify Password</label>
-                      <input
-                        type="password"
-                        name="confirmPassword"
-                        autoComplete="new-password"
-                        placeholder="••••••••"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className={`w-full bg-[#111] border px-4 py-3 rounded-[10px] text-[16px] text-white outline-none ${
-                          passwordsMismatch ? 'border-red-500 focus:border-red-500' : 'border-[#2e2e2e] focus:border-[#ff8c00]'
-                        }`}
-                        required
-                      />
-                    </div>
-                  </div>
-                  {passwordsMismatch && (
-                    <p className="text-[11px] text-red-400 mt-[-2px]">Passwords do not match yet.</p>
-                  )}
-
-                  <button
-                    type="submit"
-                    disabled={submittingSignup}
-                    className="w-full bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-50 text-black font-bold py-3.5 rounded-[10px] text-[14px] transition-all cursor-pointer mt-2"
-                  >
-                    {submittingSignup
-                      ? selectedTier === 'free'
-                        ? 'Setting Up Your Free Workspace...'
-                        : 'Setting Up Your Free Month...'
-                      : selectedTier === 'free'
-                      ? 'Create Free Workspace →'
-                      : `Start ${selectedTier === 'artist' ? 'Artist' : 'Label'} 30-Day Free Trial →`}
-                  </button>
-                </form>
-              </>
+                <button
+                  type="submit"
+                  disabled={submittingSignup}
+                  className="w-full bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-50 text-black font-bold py-3.5 rounded-[10px] text-[14px] transition-all cursor-pointer mt-1.5"
+                >
+                  {submittingSignup
+                    ? selectedTier === 'free'
+                      ? 'Setting Up Your Free Workspace...'
+                      : 'Setting Up Your Free Month...'
+                    : selectedTier === 'free'
+                    ? 'Create Free Workspace →'
+                    : `Start ${selectedTier === 'artist' ? 'Artist' : 'Label'} 30-Day Free Trial →`}
+                </button>
+              </form>
+            </>
           </div>
         </div>
       )}
