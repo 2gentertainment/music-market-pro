@@ -70,7 +70,10 @@ export async function POST(req: Request) {
       // CASE 1: Subscription Tier Upgrades & One-Time Coupon Lock
       // -------------------------------------------------------------
       if (session.mode === "subscription") {
-        const profileId = session.metadata?.profileId || session.metadata?.userId;
+        const profileId =
+          session.client_reference_id ||
+          session.metadata?.profileId ||
+          session.metadata?.userId;
         const tierFromMetadata = (
           session.metadata?.tierUpgrade ||
           session.metadata?.tierSignup ||
