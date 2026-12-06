@@ -28,7 +28,7 @@ const CREATE_PAGE_FAQS = [
   },
   {
     q: 'Why does Music Market take a commission on sales, and where does it go?',
-    a: 'That small cut (15% on Free Hub, 10% on Artist, or 5% on Label) is what keeps the platform running and independent—covering high-speed audio storage and streaming, checkout and payout infrastructure, ongoing updates, and support without relying on fake streams, bot traffic, or pay-to-play gimmicks. You still keep the vast majority of every sale as 100% of your streaming revenue with full control over your catalog.',
+    a: 'That small cut (15% on Free Hub, 10% on Artist, or 5% on Label) is what keeps the platform running and independent—covering high-speed audio storage and streaming, checkout and payout infrastructure, ongoing updates, and support without relying on fake streams, bot traffic, or pay-to-play gimmicks. You still keep the vast majority of every sale (up to 90%–95%).',
   },
 ];
 
@@ -441,7 +441,7 @@ export default function CreateAdLandingPage() {
           <div className="aspect-video w-full rounded-[12px] overflow-hidden bg-black border border-[#222]">
             <video
               src="https://www.weebly.com/uploads/b/27593217-482041110881488807/music_market_-_promo_video_562.mp4"
-              poster="https://27593217-482041110881488807.preview.editmysite.com/uploads/2/7/5/9/27593217/youtube-banner-music-market-01-artboard-2_orig.jpg"
+              poster="https://www.2g-ent.com/uploads/2/7/5/9/27593217/music-market-video-thumbnail_orig.jpg"
               controls
               playsInline
               preload="metadata"
