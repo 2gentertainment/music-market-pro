@@ -315,7 +315,7 @@ export default function HomePage() {
     free: {
       title: 'Free Hub',
       price: '100% Free Setup',
-      description: 'For Artists: Centralize your core catalog and link your payout rails to start selling directly with 15% platform split.',
+      description: 'For Artists: Centralize your core catalog and link your payout rails to start selling directly.',
       features: [
         '10-song centralized catalog hub for fans & A&Rs',
         'Stripe Express account linking for instant direct payouts',
@@ -326,7 +326,7 @@ export default function HomePage() {
     artist: {
       title: 'Independent Artist',
       price: '$9.99 / mo',
-      description: 'For Artists: Ready to bridge listeners, lower platform commission to 10%, and scale their independent movement.',
+      description: 'For Artists: Ready to bridge listeners, and scale their independent movement.',
       features: [
         'Unlimited catalog uploads & custom player branding',
         'Stripe Express account linking for direct payouts',
