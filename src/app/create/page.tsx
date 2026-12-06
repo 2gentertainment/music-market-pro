@@ -8,7 +8,7 @@ import { supabase as _supabase } from '@/utils/supabase';
 const CREATE_PAGE_FAQS = [
   {
     q: 'What is Music Market?',
-    a: 'Music Market is a direct-to-fan hub built for a shifting music industry—putting leverage and ownership back in the hands of independent artists and labels. Instead of relying solely on pennies-per-stream payouts or fragmented links, you can route fans to major DSPs, sell music directly with instant payouts, and build your own audience from one central storefront. Beyond streaming and direct fan sales, your audio and catalogs can also open doors across sync and media opportunities—like film soundtracks, TV placements, brand jingles, games, ads, and creators—helping creatives maximize the long-term return on their sound.',
+    a: 'Music Market is a direct-to-fan and direct-to-buyer hub built for a shifting music industry—giving independent artists, producers, labels, and audio creators more leverage over their own work. Instead of relying solely on pennies-per-stream payouts or fragmented links, you can route fans to DSPs, sell music directly with instant payouts, and build your own audience from one central storefront. It also gives creators making audio for film, TV, brand jingles, commercials, games, and other media projects a direct place to sell and monetize their audio assets—helping creatives maximize their return across every lane they already touch.',
   },
   {
     q: 'How does the 30-day free trial work?',
