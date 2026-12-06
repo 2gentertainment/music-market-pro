@@ -5,8 +5,37 @@ import Link from 'next/link';
 import Script from 'next/script';
 import { supabase as _supabase } from '@/utils/supabase';
 
+const CREATE_PAGE_FAQS = [
+  {
+    q: 'How does the 30-day free trial work?',
+    a: 'Artist ($9.99/mo after trial) and Label ($29.99/mo after trial) tiers include your first 30 days free so you can set up your storefront, upload music, and test direct sales before your first monthly charge. You can cancel anytime before the trial ends.',
+  },
+  {
+    q: 'Do I have to pick a paid trial, or can I start for free?',
+    a: 'You can choose Free Hub (100% free setup, up to 10 tracks, 15% platform commission) or start a 30-day free trial on Artist or Label right inside the signup modal.',
+  },
+  {
+    q: 'How do direct sales and payouts work?',
+    a: 'Fans can buy singles and album bundles directly from your player and receive downloads, streaming links, and ringtones. You connect your payout account via Stripe Express and keep 90% on Artist or 95% on Label (85% on Free Hub).',
+  },
+  {
+    q: 'What happens if I downgrade or cancel later?',
+    a: 'Your account and uploaded catalog stay safe—if you move to the Free Hub tier, catalog limits and commission rates adjust to the free plan, and you can upgrade again anytime.',
+  },
+  {
+    q: 'Do I need to own 100% of my beats or samples?',
+    a: 'Yes. You must hold full rights or valid licenses/clearances for any audio and instrumentals you upload to Music Market.',
+  },
+  {
+    q: 'Can I preview a storefront before signing up?',
+    a: 'Yes—click "Store Demo" next to the signup button to see how a live Music Market storefront and player looks for fans.',
+  },
+];
+
 export default function CreateAdLandingPage() {
   const [showSignupModal, setShowSignupModal] = useState(false);
+  const [showFaqModal, setShowFaqModal] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [selectedTier, setSelectedTier] = useState<'free' | 'artist' | 'label'>('artist');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -81,6 +110,7 @@ export default function CreateAdLandingPage() {
   }, []);
 
   const openTrialModal = (tier: 'artist' | 'label' = 'artist') => {
+    setShowFaqModal(false);
     setSelectedTier(tier);
     setFormError('');
     setShowSignupModal(true);
@@ -329,7 +359,15 @@ export default function CreateAdLandingPage() {
           <span className="font-bold tracking-[1px] text-[15px]">Music Market</span>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setShowFaqModal(true)}
+            className="bg-[#181818] hover:bg-[#222] border border-[#333] hover:border-[#ff8c00]/60 text-neutral-200 px-3.5 py-2 rounded-[10px] text-[13px] font-bold transition-all cursor-pointer"
+          >
+            FAQ
+          </button>
+
           {isLoggedIn ? (
             <Link
               href="/dashboard"
@@ -445,6 +483,13 @@ export default function CreateAdLandingPage() {
               >
                 Store Demo
               </Link>
+              <button
+                type="button"
+                onClick={() => setShowFaqModal(true)}
+                className="w-full sm:w-auto bg-[#141414] hover:bg-[#1e1e1e] border border-[#2b2b2b] text-[#ccc] hover:text-white font-bold px-6 py-4 rounded-[12px] text-[14px] transition-all cursor-pointer"
+              >
+                Quick FAQ
+              </button>
             </>
           )}
         </div>
@@ -494,6 +539,74 @@ export default function CreateAdLandingPage() {
             </div>
           </div>
         </section>
+      )}
+
+      {/* FAQ Popup Modal */}
+      {showFaqModal && (
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 touch-manipulation">
+          <div className="bg-[#161616] border border-[#2e2e2e] w-full max-w-[560px] rounded-[22px] p-6 sm:p-8 relative shadow-2xl max-h-[90vh] overflow-y-auto touch-manipulation text-left">
+            <button
+              type="button"
+              onClick={() => setShowFaqModal(false)}
+              className="absolute top-4 right-4 text-[#888] hover:text-white text-[18px] font-bold cursor-pointer"
+            >
+              ✕
+            </button>
+
+            <div className="inline-block bg-[#2a1f12] border border-[#ff8c00]/30 text-[#ff8c00] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
+              Quick Answers
+            </div>
+            <h3 className="text-[22px] font-bold mb-1">Frequently Asked Questions</h3>
+            <p className="text-[#888] text-[13px] mb-5">
+              Everything you need to know before launching your storefront.
+            </p>
+
+            <div className="space-y-2.5 mb-6">
+              {CREATE_PAGE_FAQS.map((item, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div
+                    key={item.q}
+                    className="bg-[#111] border border-[#242424] rounded-[14px] overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:bg-[#151515] transition-colors"
+                    >
+                      <span className="text-[13px] font-bold text-white leading-snug">{item.q}</span>
+                      <span className="text-[#ff8c00] font-bold text-base flex-shrink-0">
+                        {isOpen ? '−' : '+'}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <div className="px-4 pb-3.5 pt-0.5 text-[12px] text-[#aaa] leading-relaxed border-t border-[#1c1c1c]">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-[#222]">
+              <button
+                type="button"
+                onClick={() => openTrialModal('artist')}
+                className="flex-1 bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold py-3 px-4 rounded-[10px] text-[13px] transition-all cursor-pointer text-center"
+              >
+                Start 30-Day Free Trial →
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowFaqModal(false)}
+                className="bg-[#202020] hover:bg-[#2a2a2a] text-white font-bold py-3 px-4 rounded-[10px] text-[13px] transition-all cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {showSignupModal && (
