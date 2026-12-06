@@ -8,7 +8,7 @@ import { supabase as _supabase } from '@/utils/supabase';
 const CREATE_PAGE_FAQS = [
   {
     q: 'How does the 30-day free trial work?',
-    a: 'Artist ($9.99/mo after trial) and Label ($29.99/mo after trial) tiers include your first 30 days free so you can set up your storefront, upload music, and test direct sales before your first monthly charge. You can cancel anytime before the trial ends.',
+    a: 'Artist ($9.99/mo after trial) and Label ($29.99/mo after trial) tiers include your first 30 days free so you can set up your storefront, upload music, and test direct sales before your first monthly charge. You can cancel anytime before the trial ends without being charged.',
   },
   {
     q: 'Do I have to pick a paid trial, or can I start for free?',
