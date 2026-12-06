@@ -430,7 +430,7 @@ export default function HomePage() {
 
       {showSignupModal && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 touch-manipulation">
-          <div className="bg-[#161616] border border-[#2e2e2e] w-full max-w-[540px] rounded-[22px] p-6 sm:p-8 relative shadow-2xl max-h-[90vh] overflow-y-auto touch-manipulation">
+          <div className="bg-[#161616] border border-[#2e2e2e] w-full max-w-[540px] rounded-[22px] p-5 sm:p-8 pb-10 scroll-pb-10 relative shadow-2xl max-h-[85dvh] overflow-y-auto touch-manipulation">
             <button onClick={() => setShowSignupModal(false)} className="absolute top-4 right-4 text-[#888] hover:text-white text-[18px] font-bold cursor-pointer">
               ✕
             </button>
@@ -438,15 +438,15 @@ export default function HomePage() {
             {!submitted ? (
               <>
                 <h3 className="text-[22px] font-bold mb-1">Create Your Account</h3>
-                <p className="text-[#888] text-[13px] mb-5">Select a tier below and set up your payout rails.</p>
+                <p className="text-[#888] text-[13px] mb-4">Select a tier below and set up your payout rails.</p>
 
-                <div className="grid grid-cols-3 gap-2 mb-5">
+                <div className="grid grid-cols-3 gap-2 mb-4">
                   {(['free', 'artist', 'label'] as const).map((tier) => (
                     <button
                       key={tier}
                       type="button"
                       onClick={() => setSelectedTier(tier)}
-                      className={`py-3 px-2 rounded-[10px] text-[12px] font-bold border transition-all cursor-pointer capitalize ${
+                      className={`py-2.5 px-2 rounded-[10px] text-[12px] font-bold border transition-all cursor-pointer capitalize ${
                         selectedTier === tier
                           ? 'bg-[#222] border-[#ff8c00] text-[#ff8c00] shadow-[0_0_12px_rgba(255,140,0,0.15)]'
                           : 'bg-[#111] border-[#222] text-[#888] hover:border-[#444]'
@@ -457,15 +457,15 @@ export default function HomePage() {
                   ))}
                 </div>
 
-                <div className="bg-[#111] border border-[#262626] rounded-[14px] p-4 mb-6">
+                <div className="bg-[#111] border border-[#262626] rounded-[14px] p-3.5 mb-4">
                   <div className="flex justify-between items-center mb-1">
-                    <h4 className="text-[15px] font-bold text-white">{tierDetails[selectedTier].title}</h4>
+                    <h4 className="text-[14px] font-bold text-white">{tierDetails[selectedTier].title}</h4>
                     <span className="text-[11px] font-bold text-[#ff8c00] bg-[#2a1f12] px-2 py-0.5 rounded-full border border-[#ff8c00]/30">
                       {tierDetails[selectedTier].price}
                     </span>
                   </div>
-                  <p className="text-[12px] text-[#888] mb-3 leading-relaxed">{tierDetails[selectedTier].description}</p>
-                  <div className="space-y-1.5 border-t border-[#1e1e1e] pt-3">
+                  <p className="text-[12px] text-[#888] mb-2.5 leading-relaxed">{tierDetails[selectedTier].description}</p>
+                  <div className="space-y-1 border-t border-[#1e1e1e] pt-2.5">
                     {tierDetails[selectedTier].features.map((feature, idx) => (
                       <div key={idx} className="flex items-center gap-2 text-[12px] text-[#ccc]">
                         <span className="text-[#2ecc71] font-bold text-[13px]">✓</span>
@@ -476,12 +476,12 @@ export default function HomePage() {
                 </div>
 
                 {formError && (
-                  <div className="p-3 mb-4 bg-red-500/10 border border-red-500 text-red-400 text-xs rounded-lg text-left">
+                  <div className="p-3 mb-3 bg-red-500/10 border border-red-500 text-red-400 text-xs rounded-lg text-left">
                     {formError}
                   </div>
                 )}
 
-                <form onSubmit={handleSignupSubmit} className="flex flex-col gap-3">
+                <form onSubmit={handleSignupSubmit} className="flex flex-col gap-2.5">
                   <div>
                     <label className="block text-[12px] text-[#aaa] font-bold mb-1">Full Legal Name</label>
                     <input
@@ -491,7 +491,7 @@ export default function HomePage() {
                       placeholder="e.g. Johnathan Michael Doe"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-base sm:text-[14px] text-white outline-none mb-3"
+                      className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-base sm:text-[14px] text-white outline-none"
                       required
                     />
                   </div>
@@ -507,17 +507,17 @@ export default function HomePage() {
                       placeholder={selectedTier === 'label' ? 'Enter Record Label Name' : 'Enter Artist Stage Name'}
                       value={handleName}
                       onChange={(e) => setHandleName(e.target.value)}
-                      className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-base sm:text-[14px] text-white outline-none mb-3"
+                      className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-base sm:text-[14px] text-white outline-none"
                       required
                     />
                     {handleName.trim() && (
-                      <p className="text-[11px] text-[#888] mt-[-6px] mb-3 truncate">
+                      <p className="text-[11px] text-[#888] mt-1 truncate">
                         Storefront Link: <span className="text-[#ff8c00] font-semibold">/artist/{generateSlug(handleName)}</span>
                       </p>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-[12px] text-[#aaa] font-bold mb-1">Email Address</label>
                       <input
@@ -527,7 +527,7 @@ export default function HomePage() {
                         placeholder="artist@domain.com"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-base sm:text-[14px] text-white outline-none"
+                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-base sm:text-[14px] text-white outline-none"
                         required
                       />
                     </div>
@@ -540,13 +540,13 @@ export default function HomePage() {
                         placeholder="(555) 000-0000"
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
-                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-base sm:text-[14px] text-white outline-none"
+                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-base sm:text-[14px] text-white outline-none"
                         required
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-[12px] text-[#aaa] font-bold mb-1">Create Password</label>
                       <input
@@ -556,7 +556,7 @@ export default function HomePage() {
                         placeholder="••••••••"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-base sm:text-[14px] text-white outline-none"
+                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-base sm:text-[14px] text-white outline-none"
                         required
                       />
                     </div>
@@ -569,7 +569,7 @@ export default function HomePage() {
                         placeholder="••••••••"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
-                        className={`w-full bg-[#111] border px-4 py-3 rounded-[10px] text-base sm:text-[14px] text-white outline-none ${
+                        className={`w-full bg-[#111] border px-4 py-2.5 rounded-[10px] text-base sm:text-[14px] text-white outline-none ${
                           passwordsMismatch ? 'border-red-500 focus:border-red-500' : 'border-[#2e2e2e] focus:border-[#ff8c00]'
                         }`}
                         required
@@ -577,10 +577,10 @@ export default function HomePage() {
                     </div>
                   </div>
                   {passwordsMismatch && (
-                    <p className="text-[11px] text-red-400 mt-[-2px]">Passwords do not match yet.</p>
+                    <p className="text-[11px] text-red-400">Passwords do not match yet.</p>
                   )}
 
-                  <div className="flex items-start gap-3 mt-2 text-left">
+                  <div className="flex items-start gap-3 mt-1 text-left">
                     <input
                       type="checkbox"
                       id="homeTerms"
@@ -597,7 +597,7 @@ export default function HomePage() {
                   <button
                     type="submit"
                     disabled={submittingSignup}
-                    className="w-full bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-50 text-black font-bold py-3.5 rounded-[10px] text-[14px] transition-all cursor-pointer mt-2"
+                    className="w-full bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-50 text-black font-bold py-3.5 rounded-[10px] text-[14px] transition-all cursor-pointer mt-1.5"
                   >
                     {submittingSignup
                       ? 'Checking & Setting Up...'
