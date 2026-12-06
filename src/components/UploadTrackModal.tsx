@@ -646,17 +646,19 @@ export default function UploadTrackModal({
               </div>
 
               {scheduleRelease && (
-                <div className="space-y-1.5 pt-2 border-t border-neutral-800 animate-fadeIn">
+                <div className="space-y-1.5 pt-2 border-t border-neutral-800 min-w-0 animate-fadeIn">
                   <label className="text-xs font-bold text-[#ff8c00] block">
                     Release Date &amp; Time (Local) *
                   </label>
-                  <input
-                    type="datetime-local"
-                    required={scheduleRelease}
-                    value={releaseDateTime}
-                    onChange={(e) => setReleaseDateTime(e.target.value)}
-                    className="w-full bg-neutral-900 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-4 py-2.5 text-base sm:text-sm text-white outline-none"
-                  />
+                  <div className="w-full max-w-full min-w-0 overflow-hidden rounded-xl">
+                    <input
+                      type="datetime-local"
+                      required={scheduleRelease}
+                      value={releaseDateTime}
+                      onChange={(e) => setReleaseDateTime(e.target.value)}
+                      className="block w-full max-w-full min-w-0 appearance-none bg-neutral-900 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-3 py-2.5 text-sm text-white outline-none"
+                    />
+                  </div>
                   {uploadMode === 'batch' && (
                     <p className="text-[11px] text-neutral-400">
                       Applies this release date and time to all tracks in the batch.
