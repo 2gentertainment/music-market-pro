@@ -205,7 +205,7 @@ export default function CreateAdLandingPage() {
           full_name: handleName.trim(),
           full_legal_name: fullName.trim(),
           phone_number: phoneNumber.trim(),
-          tier: selectedTier,
+          tier: 'free',
           updated_at: new Date().toISOString(),
         });
 
