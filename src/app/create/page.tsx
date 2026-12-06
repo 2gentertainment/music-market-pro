@@ -27,8 +27,8 @@ const CREATE_PAGE_FAQS = [
     a: 'You must hold full rights or valid licenses/clearances for any audio and instrumentals you wish to sell on Music Market. Free music, such as freestyle or industry beats etc., must be placed a $0.00 and not be sold',
   },
   {
-    q: 'Can I preview a storefront before signing up?',
-    a: 'Yes—click "Store Demo" next to the signup button to see how a live Music Market storefront and player looks for fans.',
+    q: 'Why does Music Market take a commission on sales, and where does it go?',
+    a: 'That small cut (15% on Free Hub, 10% on Artist, or 5% on Label) is what keeps the platform running and independent—covering high-speed audio storage and streaming, checkout and payout infrastructure, ongoing updates, and support without relying on fake streams, bot traffic, or pay-to-play gimmicks. You still keep the vast majority of every sale (up to 90%–95%).',
   },
 ];
 
