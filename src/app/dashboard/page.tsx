@@ -272,19 +272,7 @@ function DashboardContent() {
 
       const { data: profileRecord } = await profileQuery.maybeSingle();
 
-      if (returnedTier && profileRecord) {
-        await _supabase
-          .from('profiles')
-          .update({ tier: returnedTier, updated_at: new Date().toISOString() })
-          .eq('id', profileRecord.id);
-
-        if (returnedTier === 'free' && typeof window !== 'undefined') {
-          localStorage.removeItem('mm_dev_tier');
-        }
-      }
-
       const resolvedTier =
-        returnedTier ||
         (isDevSuiteEnabled && devTier && devTier !== 'logged_out' ? devTier : null) ||
         profileRecord?.tier ||
         'free';
