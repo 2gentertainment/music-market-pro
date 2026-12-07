@@ -11,28 +11,24 @@ const CREATE_PAGE_FAQS = [
     a: 'Music Market is a direct-to-fan and direct-to-buyer hub built for a shifting music industry—giving independent artists, producers, labels, and audio creators more leverage over their own work. Instead of relying solely on pennies-per-stream payouts or fragmented links, you can route fans to DSPs, sell music directly with instant payouts, and build your own audience from one central storefront. It also gives creators making audio for film, TV, brand jingles, commercials, games, and other media projects a direct place to sell and monetize their audio assets—helping creatives maximize their return across every lane they already touch.',
   },
   {
-    q: 'How does the 30-day free trial work?',
-    a: 'Artist ($9.99/mo after trial) and Label ($29.99/mo after trial) tiers include your first 30 days free so you can set up your storefront, upload music, and test direct sales before your first monthly charge. You can cancel anytime before the trial ends without being charged.',
-  },
-  {
-    q: 'Do I have to pick a paid trial, or can I start for free?',
-    a: 'You can choose Free Hub (100% free setup, up to 10 tracks, 15% platform commission) or start a 30-day free trial on Artist or Label right inside the signup modal.',
+    q: 'How does the 30-day trial work?',
+    a: 'Choose Artist or Label to experience the workspace for 30 days. Once the 30-day trial period wraps up, accounts roll back to the Free tier automatically while keeping your existing catalog safely stored.',
   },
   {
     q: 'How do direct sales and payouts work?',
-    a: 'Fans can buy singles and album bundles directly from your player and receive downloads, streaming links, and ringtones. You connect your payout account via Stripe Express and keep 90% on Artist or 95% on Label (85% on Free Hub).',
+    a: 'Fans can buy singles and album bundles directly from your player and receive downloads, streaming links, and ringtones. You connect your payout account via Stripe Express and receive payouts directly to your connected account.',
   },
   {
-    q: 'What happens if I downgrade or cancel later?',
-    a: 'Your account and uploaded catalog stay safe—if you move to the Free Hub tier, catalog limits and commission rates adjust to the free plan, and you can upgrade again anytime.',
+    q: 'What happens when a 30-day trial ends?',
+    a: 'Your account and uploaded catalog stay safe—when a trial period ends, your workspace moves back to the Free tier limits so you can keep going or choose a plan later on your own terms.',
   },
   {
     q: 'Do I need to own 100% of my beats or samples?',
-    a: 'You must hold full rights or valid licenses/clearances for any audio and instrumentals you wish to sell on Music Market. Free music, such as freestyle or industry beats etc., must be placed a $0.00 and not be sold',
+    a: 'You must hold full rights or valid licenses/clearances for any audio and instrumentals you wish to sell on Music Market. Promotional or non-commercial tracks should be marked free rather than sold.',
   },
   {
-    q: 'Why does Music Market take a commission on sales, and where does it go?',
-    a: 'That small cut (15% on Free Hub, 10% on Artist, or 5% on Label) is what keeps the platform running and independent—covering high-speed audio storage and streaming, checkout and payout infrastructure, ongoing updates, and support without relying on fake streams, bot traffic, or pay-to-play gimmicks. You still keep the vast majority of every sale (up to 90%–95%).',
+    q: 'How does Music Market fund and maintain the platform?',
+    a: 'Platform revenue supports high-speed audio storage and streaming, checkout and payout infrastructure, ongoing updates, and support without relying on fake streams, bot traffic, or pay-to-play gimmicks.',
   },
 ];
 
@@ -40,7 +36,7 @@ export default function CreateAdLandingPage() {
   const [showSignupModal, setShowSignupModal] = useState(false);
   const [showFaqModal, setShowFaqModal] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
-  const [selectedTier, setSelectedTier] = useState<'free' | 'artist' | 'label'>('artist');
+  const [selectedTier, setSelectedTier] = useState<'artist' | 'label'>('artist');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -227,6 +223,8 @@ export default function CreateAdLandingPage() {
         return;
       }
 
+      const trialEndsAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+
       if (authData?.user) {
         const { error: dbError } = await _supabase.from('profiles').upsert({
           id: authData.user.id,
@@ -239,7 +237,8 @@ export default function CreateAdLandingPage() {
           full_name: handleName.trim(),
           full_legal_name: fullName.trim(),
           phone_number: phoneNumber.trim(),
-          tier: 'free',
+          tier: selectedTier,
+          trial_ends_at: trialEndsAt,
           updated_at: new Date().toISOString(),
         });
 
@@ -255,49 +254,35 @@ export default function CreateAdLandingPage() {
 
       const userId = authData?.user?.id;
 
-      const endpoint = selectedTier === 'free' ? '/api/checkout/store' : '/api/checkout/signup-trial';
-      const bodyPayload =
-        selectedTier === 'free'
-          ? {
-              email,
-              tier: selectedTier,
-              handleName,
-              fullName,
-              phoneNumber,
-              userId,
-            }
-          : {
-              tier: selectedTier,
-              email,
-              handle: cleanHandle,
-              handleName,
-              fullName,
-              phoneNumber,
-              userId,
-              commissionRate: selectedTier === 'label' ? 0.05 : 0.1,
-            };
-
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bodyPayload),
-      });
-
-      const data = await res.json();
-      if (res.ok && (data.url || data.redirectTo)) {
-        if (selectedTier === 'free' && !data.url) {
-          await _supabase.auth.signInWithPassword({ email, password });
-        }
-        window.location.href = data.url || data.redirectTo;
-        return;
-      } else {
-        setFormError(
-          data.error ||
-            (selectedTier === 'free'
-              ? 'Failed to set up your free workspace.'
-              : 'Failed to start your 30-day free trial checkout.')
-        );
+      // Keep AWeber sync running without blocking or sending to Stripe card checkout
+      try {
+        await fetch('/api/trial/onboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tier: selectedTier,
+            email,
+            handle: cleanHandle,
+            handleName,
+            fullName,
+            phoneNumber,
+            userId,
+            trialEndsAt,
+          }),
+        });
+      } catch (onboardErr) {
+        console.warn('Trial onboard sync skipped:', onboardErr);
       }
+
+      if (!authData?.session) {
+        await _supabase.auth.signInWithPassword({ email, password });
+      }
+
+      const welcomeUrl = `/welcome?success=true&trial=true&tier=${selectedTier}${
+        userId ? `&profile_id=${encodeURIComponent(userId)}` : ''
+      }`;
+      window.location.href = welcomeUrl;
+      return;
     } catch (err: any) {
       console.error('Trial signup error:', err);
       setFormError(err.message || 'An unexpected error occurred.');
@@ -676,15 +661,15 @@ export default function CreateAdLandingPage() {
             </button>
 
             <div className="inline-block bg-[#1b3a2b] border border-[#27ae60]/40 text-[#2ecc71] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
-              30-Day Free Trial
+              30-Day Trial
             </div>
-            <h3 className="text-[22px] font-bold mb-1">Choose Your Account Tier</h3>
+            <h3 className="text-[22px] font-bold mb-1">Choose Your Workspace</h3>
             <p className="text-[#888] text-[13px] mb-4">
-              Choose Artist or Label below
+              Select Artist or Label to get started for 30 days
             </p>
 
-            <div className="grid grid-cols-3 gap-2 mb-4">
-              {(['free', 'artist', 'label'] as const).map((tier) => (
+            <div className="grid grid-cols-2 gap-2.5 mb-4">
+              {(['artist', 'label'] as const).map((tier) => (
                 <button
                   key={tier}
                   type="button"
@@ -692,16 +677,14 @@ export default function CreateAdLandingPage() {
                     setFormError('');
                     setSelectedTier(tier);
                   }}
-                  className={`py-2.5 px-2 rounded-[10px] text-[12px] font-bold border transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
+                  className={`py-2.5 px-3 rounded-[10px] text-[12px] font-bold border transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
                     selectedTier === tier
                       ? 'bg-[#222] border-[#ff8c00] text-[#ff8c00] shadow-[0_0_12px_rgba(255,140,0,0.15)]'
                       : 'bg-[#111] border-[#222] text-[#888] hover:border-[#444]'
                   }`}
                 >
-                  <span>{tier === 'free' ? 'Free Hub' : tier === 'artist' ? 'Artist' : 'Label'}</span>
-                  <span className="text-[9px] font-semibold">
-                    {tier === 'free' ? 'Free Setup' : '30 Days Free'}
-                  </span>
+                  <span>{tier === 'artist' ? 'Artist' : 'Label'}</span>
+                  <span className="text-[9px] font-semibold">30-Day Trial</span>
                 </button>
               ))}
             </div>
@@ -709,14 +692,8 @@ export default function CreateAdLandingPage() {
             <div className="bg-[#111] border border-[#262626] rounded-[14px] p-3.5 mb-4">
               <div className="flex justify-between items-center gap-2 mb-1">
                 <h4 className="text-[14px] font-bold text-white">{tierDetails[selectedTier].title}</h4>
-                <span
-                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${
-                    selectedTier === 'free'
-                      ? 'text-[#ff8c00] bg-[#2a1f12] border-[#ff8c00]/30'
-                      : 'text-[#2ecc71] bg-[#1b3a2b] border-[#27ae60]/40'
-                  }`}
-                >
-                  {tierDetails[selectedTier].price}
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border text-[#2ecc71] bg-[#1b3a2b] border-[#27ae60]/40">
+                  {tierDetails[selectedTier].badge}
                 </span>
               </div>
               <p className="text-[12px] text-[#888] mb-2.5 leading-relaxed">
@@ -844,12 +821,8 @@ export default function CreateAdLandingPage() {
                   className="w-full bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-50 text-black font-bold py-3.5 rounded-[10px] text-[14px] transition-all cursor-pointer mt-1.5"
                 >
                   {submittingSignup
-                    ? selectedTier === 'free'
-                      ? 'Setting Up Your Free Workspace...'
-                      : 'Setting Up Your Free Month...'
-                    : selectedTier === 'free'
-                    ? 'Create Free Workspace →'
-                    : `Start ${selectedTier === 'artist' ? 'Artist' : 'Label'} 30-Day Free Trial →`}
+                    ? 'Setting Up Your Workspace...'
+                    : `Create ${selectedTier === 'artist' ? 'Artist' : 'Label'} Workspace →`}
                 </button>
               </form>
             </>
