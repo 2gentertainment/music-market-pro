@@ -87,7 +87,7 @@ export async function POST(req: Request) {
           promoSource: 'fb_ad_create_30d_trial',
         },
       },
-      success_url: `${appUrl}/dashboard?success=true&trial=true&tier=${tier}${profileId ? `&profile_id=${encodeURIComponent(profileId)}` : ''}`, cancel_url: `${appUrl}/create?signup=cancelled`,
+      success_url: `${appUrl}/welcome?success=true&trial=true&tier=${tier}${profileId ? `&profile_id=${encodeURIComponent(profileId)}` : ''}`, cancel_url: `${appUrl}/create?signup=cancelled`,
       metadata: {
         flow: 'initial_signup_trial',
         profileId,
