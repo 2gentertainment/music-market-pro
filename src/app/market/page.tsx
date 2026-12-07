@@ -1,10 +1,19 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import Link from 'next/link';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import AudioPlayer, { type DemoFeatureKey } from '@/components/AudioPlayer';
+import TrialSignupModal from '@/components/TrialSignupModal';
 import { supabase as _supabase } from '@/utils/supabase';
+
+type ShowcaseSlide = 'player' | 'stores' | 'flow' | 'dashboard';
+
+const SLIDES: Array<{ id: ShowcaseSlide; label: string; shortLabel: string }> = [
+  { id: 'player', label: '1. Live Player', shortLabel: 'Player' },
+  { id: 'stores', label: '2. Store Modes', shortLabel: 'Stores' },
+  { id: 'flow', label: '3. How It Works', shortLabel: 'Flow' },
+  { id: 'dashboard', label: '4. Dashboard', shortLabel: 'Dashboard' },
+];
 
 const FEATURE_GUIDE: Record<
   DemoFeatureKey,
@@ -60,13 +69,54 @@ const FEATURE_GUIDE: Record<
   },
 };
 
+const FLOW_STEPS = [
+  {
+    step: '01',
+    title: 'One Link, Ad, QR, or ?drop= URL',
+    detail:
+      'Send traffic from social bios, Meta ads, press, or single-track drop links straight into a branded hub—no fragmented link trees.',
+  },
+  {
+    step: '02',
+    title: 'Listener Plays Audio & Picks Their Action',
+    detail:
+      'Visitors stream previews in-browser, jump to Apple Music / Spotify / Tidal / YouTube / Pandora, join your fan list, or buy directly.',
+  },
+  {
+    step: '03',
+    title: 'Instant Buyer Delivery & Direct Payouts',
+    detail:
+      'Buyers receive song downloads, streaming links, and ringtones from their purchase while payouts route directly to your connected payout account.',
+  },
+  {
+    step: '04',
+    title: 'Own Your Audience & Track Momentum',
+    detail:
+      'Every fan signup and click builds real leverage for future singles, projects, and merch drops.',
+  },
+];
+
 function MarketContent() {
-  const searchParams = useSearchParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const artistHandle = searchParams.get('artist') || undefined;
+
   const [tracks, setTracks] = useState<any[]>([]);
+  const [activeSlide, setActiveSlide] = useState<ShowcaseSlide>('player');
   const [activeFeature, setActiveFeature] = useState<DemoFeatureKey>('overview');
   const [pulseKey, setPulseKey] = useState<number>(0);
+
+  const [showSignupModal, setShowSignupModal] = useState(false);
+  const [signupDefaultTier, setSignupDefaultTier] = useState<'artist' | 'label'>('artist');
+
+  const touchStartX = useRef<number | null>(null);
+
+  const currentSlideIndex = SLIDES.findIndex((s) => s.id === activeSlide);
+
+  const goToSlideByIndex = (nextIndex: number) => {
+    const clamped = Math.max(0, Math.min(SLIDES.length - 1, nextIndex));
+    setActiveSlide(SLIDES[clamped].id);
+  };
 
   const handleFeatureSelect = (feature: DemoFeatureKey) => {
     setActiveFeature(feature);
@@ -87,6 +137,11 @@ function MarketContent() {
       }
     }
     router.push('/create');
+  };
+
+  const openSignup = (tier: 'artist' | 'label' = 'artist') => {
+    setSignupDefaultTier(tier);
+    setShowSignupModal(true);
   };
 
   useEffect(() => {
@@ -149,8 +204,26 @@ function MarketContent() {
     </div>
   );
 
+  const handleHeaderTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleHeaderTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const diff = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(diff) > 45) {
+      if (diff < 0) {
+        goToSlideByIndex(currentSlideIndex + 1);
+      } else {
+        goToSlideByIndex(currentSlideIndex - 1);
+      }
+    }
+  };
+
   return (
-    <main className="h-[100dvh] w-full bg-neutral-950 text-white flex flex-col items-center justify-between px-3 py-2.5 sm:px-6 sm:py-3 overflow-hidden touch-manipulation selection:bg-[#ff8c00] selection:text-black">
+    <main className="min-h-[100dvh] w-full bg-neutral-950 text-white flex flex-col items-center justify-between px-3 py-2.5 sm:px-6 sm:py-3 touch-manipulation selection:bg-[#ff8c00] selection:text-black">
       <style jsx>{`
         @keyframes guidePop {
           0% {
@@ -171,34 +244,301 @@ function MarketContent() {
         }
       `}</style>
 
-      <div className="w-full max-w-[480px] flex items-center justify-between gap-2 flex-shrink-0 mb-1.5">
+      {/* Top Navigation & Slide Switcher */}
+      <div
+        onTouchStart={handleHeaderTouchStart}
+        onTouchEnd={handleHeaderTouchEnd}
+        className="w-full max-w-[520px] flex flex-col gap-2 flex-shrink-0 mb-2"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={handleGoBack}
+            className="relative z-20 flex-shrink-0 inline-flex items-center gap-1 text-xs font-extrabold text-[#ff8c00] hover:text-[#ffa733] py-1 transition-colors cursor-pointer"
+          >
+            <span aria-hidden="true">←</span>
+            <span>Back</span>
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => goToSlideByIndex(currentSlideIndex - 1)}
+              disabled={currentSlideIndex === 0}
+              className="px-2 py-1 rounded-md bg-[#161616] border border-[#2a2a2a] disabled:opacity-35 text-xs font-bold text-neutral-200 hover:border-[#ff8c00]/60 cursor-pointer disabled:cursor-not-allowed"
+              aria-label="Previous slide"
+            >
+              ‹
+            </button>
+            <span className="text-[11px] font-bold text-neutral-400 px-1">
+              {currentSlideIndex + 1} / {SLIDES.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => goToSlideByIndex(currentSlideIndex + 1)}
+              disabled={currentSlideIndex === SLIDES.length - 1}
+              className="px-2 py-1 rounded-md bg-[#161616] border border-[#2a2a2a] disabled:opacity-35 text-xs font-bold text-neutral-200 hover:border-[#ff8c00]/60 cursor-pointer disabled:cursor-not-allowed"
+              aria-label="Next slide"
+            >
+              ›
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-4 gap-1 bg-[#121212] border border-[#242424] p-1 rounded-xl">
+          {SLIDES.map((slide) => {
+            const isActive = slide.id === activeSlide;
+            return (
+              <button
+                key={slide.id}
+                type="button"
+                onClick={() => setActiveSlide(slide.id)}
+                className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
+                  isActive
+                    ? 'bg-[#ff8c00] text-black shadow-[0_0_12px_rgba(255,140,0,0.28)]'
+                    : 'text-neutral-400 hover:text-white hover:bg-[#1a1a1a]'
+                }`}
+              >
+                <span className="hidden sm:inline">{slide.label}</span>
+                <span className="sm:hidden">{slide.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Main Slide Stage */}
+      <div className="w-full flex-1 flex justify-center items-center my-1">
+        {activeSlide === 'player' && (
+          <div className="w-full flex justify-center items-center">
+            <AudioPlayer
+              artistHandle={
+                artistHandle || (!artistHandle && tracks.length > 0 ? 'Label Roster' : undefined)
+              }
+              initialTracks={tracks.length > 0 ? tracks : undefined}
+              tier={artistHandle ? 'artist' : 'label'}
+              demoMode={true}
+              demoIntercept={true}
+              onDemoAction={handleFeatureSelect}
+              demoFooterContent={tutorialFooter}
+            />
+          </div>
+        )}
+
+        {activeSlide === 'stores' && (
+          <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-4 text-left shadow-2xl">
+            <div>
+              <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#ff8c00] bg-[#2a1f12] border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-full mb-1.5">
+                Storefront &amp; Drop Modes
+              </span>
+              <h2 className="text-lg font-extrabold text-white">
+                Different Views for Every Release Strategy
+              </h2>
+              <p className="text-xs text-neutral-400 mt-0.5 leading-relaxed">
+                Scroll inside this preview box to see how a Label Storefront, Artist/Roster Player, and Single Drop Player work together.
+              </p>
+            </div>
+
+            {/* Preview 1: Label Storefront */}
+            <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold text-white">
+                  1. Label Storefront Hub
+                </span>
+                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-700/40 px-2 py-0.5 rounded-full">
+                  Label Tier
+                </span>
+              </div>
+              <p className="text-[11px] text-neutral-400 leading-relaxed">
+                Displays your label identity and connects fans to individual artists or the full roster player.
+              </p>
+              <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-[#ff8c00]">LABEL IMPRINT HUB</span>
+                  <span className="text-[10px] text-neutral-400">/artist/[label]</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
+                    Roster Artists
+                  </span>
+                  <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
+                    Full Catalog Player
+                  </span>
+                  <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
+                    Fan Capture
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Preview 2: Artist & Roster Audio Player */}
+            <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold text-white">
+                  2. Artist &amp; Roster Audio Player
+                </span>
+                <span className="text-[10px] font-bold text-[#ff8c00] bg-[#2a1f12] border border-[#ff8c00]/30 px-2 py-0.5 rounded-full">
+                  ?view=player / Artist
+                </span>
+              </div>
+              <p className="text-[11px] text-neutral-400 leading-relaxed">
+                Focused playback queue with search, album browsing, DSP links, fan email capture, and direct single/project checkout.
+              </p>
+              <div className="bg-[#161616] border border-[#222] rounded-xl p-3 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-white truncate">Active Queue + Albums</p>
+                  <p className="text-[10px] text-neutral-400 truncate">
+                    DSP Links · Fan List · Direct Buy
+                  </p>
+                </div>
+                <span className="text-[10px] font-bold bg-[#ff8c00] text-black px-2.5 py-1 rounded-lg flex-shrink-0">
+                  Interactive on Tab 1
+                </span>
+              </div>
+            </div>
+
+            {/* Preview 3: Single Drop / Impulse Player */}
+            <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-extrabold text-white">
+                  3. Single Drop Player (?drop=ID)
+                </span>
+                <span className="text-[10px] font-bold text-sky-400 bg-sky-950/60 border border-sky-700/40 px-2 py-0.5 rounded-full">
+                  Campaign Link
+                </span>
+              </div>
+              <p className="text-[11px] text-neutral-400 leading-relaxed">
+                Zero-distraction single-track focus view built for ad clicks, Reels/TikTok drops, and quick impulse plays or purchases.
+              </p>
+              <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-white">Single Track Spotlight</span>
+                  <span className="text-[#ff8c00] font-semibold">Fast Conversion</span>
+                </div>
+                <p className="text-[10px] text-neutral-400">
+                  Keeps attention locked on one release with direct stream/buy/share actions.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeSlide === 'flow' && (
+          <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-3.5 text-left shadow-2xl">
+            <div>
+              <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-700/40 px-2.5 py-0.5 rounded-full mb-1.5">
+                Process Flow
+              </span>
+              <h2 className="text-lg font-extrabold text-white">
+                How One Link Turns Attention Into Revenue
+              </h2>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Scroll through each stage from first tap to completed delivery and payout.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              {FLOW_STEPS.map((item) => (
+                <div
+                  key={item.step}
+                  className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 flex gap-3 items-start"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-[#2a1f12] border border-[#ff8c00]/40 text-[#ff8c00] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
+                    {item.step}
+                  </div>
+                  <div className="space-y-1">
+                    <h3 className="text-xs font-extrabold text-white">{item.title}</h3>
+                    <p className="text-[11px] text-neutral-400 leading-relaxed">{item.detail}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeSlide === 'dashboard' && (
+          <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-4 text-left shadow-2xl">
+            <div>
+              <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#ff8c00] bg-[#2a1f12] border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-full mb-1.5">
+                Creator Workspace
+              </span>
+              <h2 className="text-lg font-extrabold text-white">
+                Dashboard &amp; Catalog Controls
+              </h2>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Scroll inside this box to preview what you manage once your workspace is live.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="bg-[#0e0e0e] border border-[#252525] rounded-xl p-3">
+                <p className="text-[10px] text-neutral-400 uppercase font-bold">Catalog &amp; Drops</p>
+                <p className="text-xs font-extrabold text-white mt-1">Singles &amp; Albums</p>
+                <p className="text-[10px] text-neutral-400 mt-0.5">
+                  Upload audio, set pricing, attach DSP links &amp; share drop links.
+                </p>
+              </div>
+              <div className="bg-[#0e0e0e] border border-[#252525] rounded-xl p-3">
+                <p className="text-[10px] text-neutral-400 uppercase font-bold">Audience &amp; Sales</p>
+                <p className="text-xs font-extrabold text-emerald-400 mt-1">Fans &amp; Payouts</p>
+                <p className="text-[10px] text-neutral-400 mt-0.5">
+                  Capture fan emails, track activity &amp; connect payouts.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2">
+              <p className="text-xs font-extrabold text-white">Included Workspace Capabilities</p>
+              <ul className="space-y-1.5 text-[11px] text-neutral-300">
+                <li className="flex items-start gap-2">
+                  <span className="text-[#ff8c00] font-bold">•</span>
+                  <span>
+                    <strong className="text-white">Artist &amp; Label Modes:</strong> Run a solo artist hub or manage a multi-artist roster.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#ff8c00] font-bold">•</span>
+                  <span>
+                    <strong className="text-white">30-Day Trial Flow:</strong> Start testing your setup right away without card friction up front.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-[#ff8c00] font-bold">•</span>
+                  <span>
+                    <strong className="text-white">Buyer Fulfillment:</strong> Buyers get downloads, stream links, and ringtones automatically.
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Persistent Direct Signup Bar */}
+      <div className="w-full max-w-[520px] flex-shrink-0 mt-2 bg-[#141414] border border-[#2a2a2a] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-3 shadow-xl">
+        <div className="min-w-0 text-left">
+          <p className="text-xs font-extrabold text-white truncate">
+            Ready to launch your hub?
+          </p>
+          <p className="text-[10px] text-emerald-400 font-semibold truncate">
+            30-Day Free Trial · Artist or Label
+          </p>
+        </div>
         <button
           type="button"
-          onClick={handleGoBack}
-          className="relative z-20 flex-shrink-0 inline-flex items-center gap-1 text-xs font-extrabold text-[#ff8c00] hover:text-[#ffa733] py-1 transition-colors cursor-pointer"
+          onClick={() => openSignup('artist')}
+          className="flex-shrink-0 bg-[#ff8c00] hover:bg-[#e07b00] text-black font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-[0_0_16px_rgba(255,140,0,0.28)]"
         >
-          <span aria-hidden="true">←</span>
-          <span>Back</span>
+          Create Account →
         </button>
-
-        <span className="text-[11px] font-bold text-emerald-400">
-          ● Interactive Feature Guide
-        </span>
       </div>
 
-      <div className="w-full flex-1 min-h-0 flex justify-center items-center">
-        <AudioPlayer
-          artistHandle={
-            artistHandle || (!artistHandle && tracks.length > 0 ? 'Label Roster' : undefined)
-          }
-          initialTracks={tracks.length > 0 ? tracks : undefined}
-          tier={artistHandle ? 'artist' : 'label'}
-          demoMode={true}
-          demoIntercept={true}
-          onDemoAction={handleFeatureSelect}
-          demoFooterContent={tutorialFooter}
-        />
-      </div>
+      {/* Direct Trial Signup Modal */}
+      <TrialSignupModal
+        isOpen={showSignupModal}
+        onClose={() => setShowSignupModal(false)}
+        defaultTier={signupDefaultTier}
+      />
     </main>
   );
 }
