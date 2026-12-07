@@ -73,10 +73,10 @@ const FLOW_STEPS = [
   {
     step: '01',
     tag: 'ENTRY POINT',
-    title: 'One Link, Ad, QR, or ?drop= URL',
+    title: 'Send All Traffic to One Place',
     detail:
-      'Send traffic from social bios, Meta ads, press, or single-track drop links straight into a branded hub—no fragmented link trees.',
-    output: 'Zero-detour landing into music',
+      'Send traffic from social stories,comments, Meta ads, press, qr cards, etc. straight to your music market hub, no need to  juggle 50 links & platforms. Let your audience choose their own destination.',
+    output: 'Zero-distractions',
   },
   {
     step: '02',
