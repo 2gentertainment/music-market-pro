@@ -559,6 +559,36 @@ export default function CreateAdLandingPage() {
               </p>
             </div>
           </div>
+
+          <div className="mt-10 flex flex-col items-center text-center">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={() => openTrialModal('artist')}
+                className="mm-cta-animated relative overflow-hidden w-full sm:w-auto bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-8 py-4 rounded-[12px] text-[15px] transition-colors cursor-pointer"
+              >
+                <span className="mm-cta-shimmer" aria-hidden="true" />
+                <span className="relative z-10">Create Your Account →</span>
+              </button>
+              <Link
+                href="/market"
+                className="w-full sm:w-auto bg-[#181818] hover:bg-[#222] border border-[#333] text-white font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all text-center"
+              >
+                See Store Demo
+              </Link>
+              <button
+                type="button"
+                onClick={() => setShowFaqModal(true)}
+                className="w-full sm:w-auto bg-[#141414] hover:bg-[#1e1e1e] border border-[#2b2b2b] text-[#ccc] hover:text-white font-bold px-6 py-4 rounded-[12px] text-[14px] transition-all cursor-pointer"
+              >
+                Quick FAQ
+              </button>
+            </div>
+
+            <div className="inline-flex items-center gap-2 bg-[#1b3a2b] border border-[#27ae60]/50 text-[#2ecc71] text-[12px] font-extrabold px-3.5 py-1 rounded-full mt-4 tracking-wide uppercase">
+              <span>● Limited Time Offer - First Month Free</span>
+            </div>
+          </div>
         </section>
       )}
 
