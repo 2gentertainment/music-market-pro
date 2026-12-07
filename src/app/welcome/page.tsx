@@ -98,42 +98,48 @@ function WelcomeContent() {
     if (!markedSeen || pixelFiredRef.current) return;
     if (typeof window === 'undefined') return;
 
-    const w = window as unknown as {
-      fbq?: ((...args: unknown[]) => void) & {
-        callMethod?: (...args: unknown[]) => void;
-        queue?: unknown[];
-        loaded?: boolean;
-        version?: string;
-      };
-      _fbq?: unknown;
+    type FbqFn = ((...args: unknown[]) => void) & {
+      callMethod?: (...args: unknown[]) => void;
+      queue: unknown[][];
+      loaded: boolean;
+      version: string;
     };
 
-    if (!w.fbq) {
-      const n: NonNullable<typeof w.fbq> = function (...args: unknown[]) {
+    const w = window as unknown as {
+      fbq?: FbqFn;
+      _fbq?: FbqFn;
+    };
+
+    let fbqFn = w.fbq;
+
+    if (!fbqFn) {
+      const n = function (...args: unknown[]) {
         if (n.callMethod) {
           n.callMethod.apply(n, args);
         } else {
-          n.queue?.push(args);
+          n.queue.push(args);
         }
-      };
+      } as unknown as FbqFn;
+
       n.queue = [];
       n.loaded = true;
       n.version = '2.0';
       w.fbq = n;
       if (!w._fbq) w._fbq = n;
+      fbqFn = n;
 
       const script = document.createElement('script');
       script.async = true;
       script.src = 'https://connect.facebook.net/en_US/fbevents.js';
       document.head.appendChild(script);
 
-      w.fbq('init', '1183811471265815');
-      w.fbq('track', 'PageView');
+      fbqFn('init', '1183811471265815');
+      fbqFn('track', 'PageView');
     }
 
     pixelFiredRef.current = true;
     const eventName = isTrial ? 'StartTrial' : 'CompleteRegistration';
-    w.fbq('track', eventName, {
+    fbqFn('track', eventName, {
       tier: resolvedTier,
       status: 'confirmed',
     });
