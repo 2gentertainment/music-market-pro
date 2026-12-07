@@ -294,19 +294,19 @@ export default function CreateAdLandingPage() {
   const tierDetails = {
     artist: {
       title: 'Artist Workspace',
-      badge: '30-Day Trial',
+      badge: '30-Days Free',
       description:
         'Unlock unlimited catalog uploads, custom storefront branding, direct sales, and fan email capture.',
       features: [
-        '30 days of Artist workspace access to test everything',
+        '30 days of Artist workspace access to try everything',
         'Unlimited catalog uploads & custom player branding',
-        'Direct single & album sales with Stripe Express payouts',
+        'Direct single & album sales with direct payouts',
         'Built-in audience capture & subscriber fan lists',
       ],
     },
     label: {
       title: 'Label Workspace',
-      badge: '30-Day Trial',
+      badge: '30-Days Free',
       description:
         'Manage your artist roster, shared pipelines, and direct payouts from one central label hub.',
       features: [
@@ -653,7 +653,7 @@ export default function CreateAdLandingPage() {
             </div>
             <h3 className="text-[22px] font-bold mb-1">Choose Your Workspace</h3>
             <p className="text-[#888] text-[13px] mb-4">
-              Select Artist or Label to get started for 30 days
+              Select Artist or Label to get started
             </p>
 
             <div className="grid grid-cols-2 gap-2.5 mb-4">
