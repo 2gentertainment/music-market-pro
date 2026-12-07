@@ -15,28 +15,9 @@ function WelcomeContent() {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [resolvedProfileId, setResolvedProfileId] = useState<string | null>(profileIdParam);
   const [resolvedTier, setResolvedTier] = useState<string>(tierParam);
-  const [platformHint, setPlatformHint] = useState<'ios' | 'android' | 'desktop'>('desktop');
-  const [isSocialBrowser, setIsSocialBrowser] = useState(false);
   const [markedSeen, setMarkedSeen] = useState(false);
 
   const pixelFiredRef = useRef(false);
-
-  useEffect(() => {
-    if (typeof navigator === 'undefined') return;
-    const ua = navigator.userAgent.toLowerCase();
-    setIsSocialBrowser(
-      /fban|fbav|fb_iab|fb4a|instagram|threads|tiktok|musical_ly|line\/|snapchat|twitter|linkedinapp/.test(
-        ua
-      )
-    );
-    if (/iphone|ipad|ipod/.test(ua)) {
-      setPlatformHint('ios');
-    } else if (/android/.test(ua)) {
-      setPlatformHint('android');
-    } else {
-      setPlatformHint('desktop');
-    }
-  }, []);
 
   useEffect(() => {
     let active = true;
@@ -183,47 +164,33 @@ function WelcomeContent() {
             Welcome to <span className="text-[#ff8c00]">Music Market</span>
           </h1>
           <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed">
-            Your <span className="text-white font-semibold">{tierLabel}</span> workspace is ready. Complete these two quick steps before heading into your dashboard.
+            Your <span className="text-white font-semibold">{tierLabel}</span> workspace is ready. Complete this quick step before jumping in.
           </p>
         </div>
 
-        {/* Step 1: Welcome Email Prompt */}
-        <div className="bg-[#111] border border-[#262626] rounded-2xl p-4 sm:p-5 space-y-2">
-          <div className="flex items-center justify-between gap-2">
+        {/* Single Action: Open Welcome Email */}
+        <div className="bg-[#111] border border-[#262626] rounded-2xl p-4 sm:p-5 space-y-2.5">
+          <div className="flex items-center gap-2">
+            <svg
+              className="w-4 h-4 text-[#ff8c00] flex-shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#ff8c00]">
-              01 · Open Your Welcome Email
+              Next Step · Open Your Welcome Email
             </span>
           </div>
           <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
-            We sent a welcome email{userEmail ? ` to ${userEmail}` : ''} with your direct dashboard sign-in link. Open it now (check Spam or Promotions if needed) so future release and payout updates land in your primary inbox.
+            We sent a welcome message{userEmail ? ` to ${userEmail}` : ''} with your direct dashboard sign-in link. Open it now (and check Spam or Promotions if needed) so future release and payout updates land in your primary inbox.
           </p>
-        </div>
-
-        {/* Step 2: Add to Home Screen Web App */}
-        <div className="bg-[#111] border border-[#262626] rounded-2xl p-4 sm:p-5 space-y-2.5">
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2ecc71] block">
-            02 · Add Music Market to Your Home Screen
-          </span>
-          <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
-            Pin Music Market to your device for instant, one-tap workspace access:
-          </p>
-          {isSocialBrowser ? (
-            <p className="text-xs text-neutral-400 leading-relaxed bg-[#161616] border border-[#222] rounded-xl p-3">
-              <span className="text-white font-semibold">In-App Browser Detected:</span> Social app browsers cannot add web apps to your Home Screen. Tap your browser menu (<span className="text-white font-semibold">...</span> or <span className="text-white font-semibold">Share</span>) and choose <span className="text-[#ff8c00] font-semibold">Open in Browser / Safari</span> first, or use the sign-in link in your welcome email.
-            </p>
-          ) : platformHint === 'ios' ? (
-            <p className="text-xs text-neutral-400 leading-relaxed bg-[#161616] border border-[#222] rounded-xl p-3">
-              <span className="text-white font-semibold">iPhone / iPad (Safari):</span> Tap the <span className="text-white font-semibold">Share</span> icon at the bottom or top of Safari, scroll down, and tap <span className="text-[#ff8c00] font-semibold">Add to Home Screen</span>.
-            </p>
-          ) : platformHint === 'android' ? (
-            <p className="text-xs text-neutral-400 leading-relaxed bg-[#161616] border border-[#222] rounded-xl p-3">
-              <span className="text-white font-semibold">Android (Chrome):</span> Tap the <span className="text-white font-semibold">three-dot menu</span> in the corner and select <span className="text-[#ff8c00] font-semibold">Add to Home screen</span> or <span className="text-[#ff8c00] font-semibold">Install app</span> (or use the install button inside your dashboard).
-            </p>
-          ) : (
-            <p className="text-xs text-neutral-400 leading-relaxed bg-[#161616] border border-[#222] rounded-xl p-3">
-              <span className="text-white font-semibold">Desktop or Mobile:</span> In <span className="text-white font-semibold">Chrome/Edge</span>, click the <span className="text-[#ff8c00] font-semibold">Install</span> icon in the address bar; in <span className="text-white font-semibold">Mac Safari</span>, click <span className="text-white font-semibold">Share</span> &rarr; <span className="text-[#ff8c00] font-semibold">Add to Dock</span> (or open on your phone to add to your Home Screen).
-            </p>
-          )}
         </div>
 
         <button
