@@ -649,7 +649,7 @@ export default function CreateAdLandingPage() {
             </button>
 
             <div className="inline-block bg-[#1b3a2b] border border-[#27ae60]/40 text-[#2ecc71] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2">
-              30-Day Trial
+              Limited Time
             </div>
             <h3 className="text-[22px] font-bold mb-1">Choose Your Workspace</h3>
             <p className="text-[#888] text-[13px] mb-4">
