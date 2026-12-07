@@ -103,28 +103,6 @@ const FLOW_STEPS = [
     output: 'Owned audience for future releases',
   },
 ];
-    detail:
-      'Send traffic from social bios, Meta ads, press, or single-track drop links straight into a branded hub—no fragmented link trees.',
-  },
-  {
-    step: '02',
-    title: 'Listener Plays Audio & Picks Their Action',
-    detail:
-      'Visitors stream previews in-browser, jump to Apple Music / Spotify / Tidal / YouTube / Pandora, join your fan list, or buy directly.',
-  },
-  {
-    step: '03',
-    title: 'Instant Buyer Delivery & Direct Payouts',
-    detail:
-      'Buyers receive song downloads, streaming links, and ringtones from their purchase while payouts route directly to your connected payout account.',
-  },
-  {
-    step: '04',
-    title: 'Own Your Audience & Track Momentum',
-    detail:
-      'Every fan signup and click builds real leverage for future singles, projects, and merch drops.',
-  },
-];
 
 function MarketContent() {
   const router = useRouter();
@@ -509,32 +487,6 @@ function MarketContent() {
             </div>
           </div>
         )}
-              <h2 className="text-lg font-extrabold text-white">
-                How One Link Turns Attention Into Revenue
-              </h2>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                Scroll through each stage from first tap to completed delivery and payout.
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              {FLOW_STEPS.map((item) => (
-                <div
-                  key={item.step}
-                  className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 flex gap-3 items-start"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[#2a1f12] border border-[#ff8c00]/40 text-[#ff8c00] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
-                    {item.step}
-                  </div>
-                  <div className="space-y-1">
-                    <h3 className="text-xs font-extrabold text-white">{item.title}</h3>
-                    <p className="text-[11px] text-neutral-400 leading-relaxed">{item.detail}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
 
         {activeSlide === 'dashboard' && (
           <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-3.5 text-left shadow-2xl">
@@ -592,56 +544,6 @@ function MarketContent() {
                   </p>
                 </div>
               </div>
-            </div>
-          </div>
-        )}
-              <h2 className="text-lg font-extrabold text-white">
-                Dashboard &amp; Catalog Controls
-              </h2>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                Scroll inside this box to preview what you manage once your workspace is live.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="bg-[#0e0e0e] border border-[#252525] rounded-xl p-3">
-                <p className="text-[10px] text-neutral-400 uppercase font-bold">Catalog &amp; Drops</p>
-                <p className="text-xs font-extrabold text-white mt-1">Singles &amp; Albums</p>
-                <p className="text-[10px] text-neutral-400 mt-0.5">
-                  Upload audio, set pricing, attach DSP links &amp; share drop links.
-                </p>
-              </div>
-              <div className="bg-[#0e0e0e] border border-[#252525] rounded-xl p-3">
-                <p className="text-[10px] text-neutral-400 uppercase font-bold">Audience &amp; Sales</p>
-                <p className="text-xs font-extrabold text-emerald-400 mt-1">Fans &amp; Payouts</p>
-                <p className="text-[10px] text-neutral-400 mt-0.5">
-                  Capture fan emails, track activity &amp; connect payouts.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2">
-              <p className="text-xs font-extrabold text-white">Included Workspace Capabilities</p>
-              <ul className="space-y-1.5 text-[11px] text-neutral-300">
-                <li className="flex items-start gap-2">
-                  <span className="text-[#ff8c00] font-bold">•</span>
-                  <span>
-                    <strong className="text-white">Artist &amp; Label Modes:</strong> Run a solo artist hub or manage a multi-artist roster.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#ff8c00] font-bold">•</span>
-                  <span>
-                    <strong className="text-white">30-Day Trial Flow:</strong> Start testing your setup right away without card friction up front.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-[#ff8c00] font-bold">•</span>
-                  <span>
-                    <strong className="text-white">Buyer Fulfillment:</strong> Buyers get downloads, stream links, and ringtones automatically.
-                  </span>
-                </li>
-              </ul>
             </div>
           </div>
         )}
