@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import AudioPlayer, { type DemoFeatureKey } from '@/components/AudioPlayer';
 import { supabase as _supabase } from '@/utils/supabase';
@@ -62,6 +62,7 @@ const FEATURE_GUIDE: Record<
 
 function MarketContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const artistHandle = searchParams.get('artist') || undefined;
   const [tracks, setTracks] = useState<any[]>([]);
   const [activeFeature, setActiveFeature] = useState<DemoFeatureKey>('overview');
@@ -70,6 +71,22 @@ function MarketContent() {
   const handleFeatureSelect = (feature: DemoFeatureKey) => {
     setActiveFeature(feature);
     setPulseKey((prev) => prev + 1);
+  };
+
+  const handleGoBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      try {
+        const ref = document.referrer;
+        if (!ref || new URL(ref).origin === window.location.origin) {
+          router.back();
+          return;
+        }
+      } catch {
+        router.back();
+        return;
+      }
+    }
+    router.push('/create');
   };
 
   useEffect(() => {
@@ -155,12 +172,14 @@ function MarketContent() {
       `}</style>
 
       <div className="w-full max-w-[480px] flex items-center justify-between gap-2 flex-shrink-0 mb-1.5">
-        <Link
-          href="/"
-          className="text-xs font-bold text-neutral-400 hover:text-white transition-colors"
+        <button
+          type="button"
+          onClick={handleGoBack}
+          className="inline-flex items-center gap-1.5 bg-[#181818] hover:bg-[#222] border border-[#2e2e2e] hover:border-[#ff8c00]/60 text-neutral-200 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer"
         >
-          ← Back to Home
-        </Link>
+          <span aria-hidden="true">←</span>
+          <span>Back</span>
+        </button>
 
         <span className="text-[11px] font-bold text-emerald-400">
           ● Interactive Feature Guide
