@@ -175,7 +175,7 @@ function MarketContent() {
         <button
           type="button"
           onClick={handleGoBack}
-          className="inline-flex items-center gap-1.5 bg-[#181818] hover:bg-[#222] border border-[#2e2e2e] hover:border-[#ff8c00]/60 text-neutral-200 hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer"
+          className="relative z-20 flex-shrink-0 inline-flex items-center gap-1 text-xs font-extrabold text-[#ff8c00] hover:text-[#ffa733] py-1 transition-colors cursor-pointer"
         >
           <span aria-hidden="true">←</span>
           <span>Back</span>
