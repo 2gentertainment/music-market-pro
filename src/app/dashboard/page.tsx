@@ -41,6 +41,7 @@ function DashboardContent() {
 
   // User & Tier state
   const [userTier, setUserTier] = useState<string>('free'); 
+  const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
   const [userProfileId, setUserProfileId] = useState<string | null>(null);
   const [userHandle, setUserHandle] = useState<string | null>(null);
   const [artistHandle, setArtistHandle] = useState<string | null>(null);
@@ -279,7 +280,37 @@ function DashboardContent() {
       }
 
 
-      const { data: profileRecord } = await profileQuery.maybeSingle();
+      const { data: rawProfileRecord } = await profileQuery.maybeSingle();
+
+      let profileRecord = rawProfileRecord;
+      let activeTrialEndsAt: string | null = rawProfileRecord?.trial_ends_at || null;
+
+      if (profileRecord?.trial_ends_at) {
+        const trialExpiryMs = Date.parse(profileRecord.trial_ends_at);
+        if (!Number.isNaN(trialExpiryMs) && trialExpiryMs <= Date.now()) {
+          activeTrialEndsAt = null;
+          if ((profileRecord.tier || 'free').toLowerCase() !== 'free') {
+            const { error: expireErr } = await _supabase
+              .from('profiles')
+              .update({
+                tier: 'free',
+                trial_ends_at: null,
+                updated_at: new Date().toISOString(),
+              })
+              .eq('id', profileRecord.id);
+
+            if (!expireErr) {
+              profileRecord = {
+                ...profileRecord,
+                tier: 'free',
+                trial_ends_at: null,
+              };
+            } else {
+              console.error('Trial expiration rollback error:', expireErr);
+            }
+          }
+        }
+      }
 
       const resolvedTier =
         (isDevSuiteEnabled && devTier && devTier !== 'logged_out' ? devTier : null) ||
@@ -301,6 +332,7 @@ function DashboardContent() {
             if (profileRecord) {
         setUserProfileId(profileRecord.id);
         setUserTier(resolvedTier);
+        setTrialEndsAt(activeTrialEndsAt);
         setUserHandle(labelStoreHandle);
         setArtistHandle(individualArtistHandle);
         setMainArtistProfileId(profileRecord.main_artist_profile_id || null);
@@ -1366,14 +1398,24 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
           </div>
         ) : (
           <div className="p-5 bg-neutral-900 border border-neutral-800 rounded-xl space-y-1">
-            <span className="text-xs text-neutral-500 uppercase tracking-wider font-semibold">Account Tier</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-neutral-500 uppercase tracking-wider font-semibold">Account Tier</span>
+              {trialEndsAt && userTier !== 'free' && (
+                <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  30-Day Trial Active
+                </span>
+              )}
+            </div>
             <h3 className="font-bold text-lg text-[#ff8c00]">
               {userTier === 'free' ? 'Free Tier (10 Track Limit)' : 'Independent Artist Tier'}
             </h3>
-                        <p className="text-xs text-neutral-400">
-              {userTier === 'free' ? '15% marketplace commission' : '10% Marketplace commission'}
+            <p className="text-xs text-neutral-400">
+              {trialEndsAt && userTier !== 'free'
+                ? `Trial ends ${new Date(trialEndsAt).toLocaleDateString()} · Moves to Free tier after`
+                : userTier === 'free'
+                ? '15% marketplace commission'
+                : '10% Marketplace commission'}
             </p>
-
           </div>
         )}
 
