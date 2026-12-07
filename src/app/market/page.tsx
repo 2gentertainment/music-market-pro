@@ -365,7 +365,7 @@ function MarketContent() {
               <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-[#ff8c00]">LABEL IMPRINT HUB</span>
-                  <span className="text-[10px] text-neutral-400">/artist/[label]</span>
+                  <span className="text-[10px] text-neutral-400">/4 Artists Max]</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
@@ -398,7 +398,7 @@ function MarketContent() {
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white truncate">Dedicated Single Player + Album Hub</p>
                   <p className="text-[10px] text-neutral-400 truncate">
-                    DSP Links · Fan Capture · Direct Music Sales
+                    DSP Links · Fan Capture · Direct Sales
                   </p>
                 </div>
                 <span className="text-[10px] font-bold bg-[#ff8c00] text-black px-2.5 py-1 rounded-lg flex-shrink-0">
@@ -411,10 +411,10 @@ function MarketContent() {
             <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold text-white">
-                  3. Single Drop Player (?drop=ID)
+                  3. Single Drop Player
                 </span>
                 <span className="text-[10px] font-bold text-sky-400 bg-sky-950/60 border border-sky-700/40 px-2 py-0.5 rounded-full">
-                  Campaign Link
+                  Artists & Labels
                 </span>
               </div>
               <p className="text-[11px] text-neutral-400 leading-relaxed">
