@@ -93,20 +93,50 @@ function WelcomeContent() {
     };
   }, [profileIdParam, router]);
 
-  // Fire Meta Pixel event once when landing on /welcome
+  // Initialize Meta Pixel 1183811471265815 if not already present and fire conversion once
   useEffect(() => {
     if (!markedSeen || pixelFiredRef.current) return;
     if (typeof window === 'undefined') return;
 
-    const fbq = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
-    if (typeof fbq === 'function') {
-      pixelFiredRef.current = true;
-      const eventName = isTrial ? 'StartTrial' : 'CompleteRegistration';
-      fbq('track', eventName, {
-        tier: resolvedTier,
-        status: 'confirmed',
-      });
+    const w = window as unknown as {
+      fbq?: ((...args: unknown[]) => void) & {
+        callMethod?: (...args: unknown[]) => void;
+        queue?: unknown[];
+        loaded?: boolean;
+        version?: string;
+      };
+      _fbq?: unknown;
+    };
+
+    if (!w.fbq) {
+      const n: NonNullable<typeof w.fbq> = function (...args: unknown[]) {
+        if (n.callMethod) {
+          n.callMethod.apply(n, args);
+        } else {
+          n.queue?.push(args);
+        }
+      };
+      n.queue = [];
+      n.loaded = true;
+      n.version = '2.0';
+      w.fbq = n;
+      if (!w._fbq) w._fbq = n;
+
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(script);
+
+      w.fbq('init', '1183811471265815');
+      w.fbq('track', 'PageView');
     }
+
+    pixelFiredRef.current = true;
+    const eventName = isTrial ? 'StartTrial' : 'CompleteRegistration';
+    w.fbq('track', eventName, {
+      tier: resolvedTier,
+      status: 'confirmed',
+    });
   }, [markedSeen, isTrial, resolvedTier]);
 
   const handleContinueToDashboard = () => {
