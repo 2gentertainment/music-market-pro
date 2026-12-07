@@ -315,8 +315,8 @@ export default function AuthPage() {
 
 const styles: { [key: string]: React.CSSProperties } = {
   pageWrapper: { display: 'flex', flexDirection: 'column', minHeight: '100dvh', background: '#121212', color: '#fff' },
-  wrapper: { display: 'flex', justifyContent: 'center', alignItems: 'flex-start', flex: 1, padding: '0.75rem 1rem 2.5rem' },
-  card: { width: '100%', maxWidth: '440px', background: '#161616', border: '1px solid #2e2e2e', borderRadius: '16px', padding: '1.5rem 1.35rem', color: '#fff', boxShadow: '0 8px 32px rgba(0,0,0,0.6)' },
+  wrapper: { display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1, padding: '1rem 1rem 2.5rem', overflowY: 'auto' },
+  card: { width: '100%', maxWidth: '440px', margin: 'auto', background: '#161616', border: '1px solid #2e2e2e', borderRadius: '16px', padding: '1.5rem 1.35rem', color: '#fff', boxShadow: '0 8px 32px rgba(0,0,0,0.6)' },
   header: { marginBottom: '1.15rem', textAlign: 'center' },
   title: { fontSize: '24px', fontWeight: 'bold', marginBottom: '0.35rem' },
   subtitle: { fontSize: '13px', color: '#888' },
