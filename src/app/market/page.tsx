@@ -369,10 +369,10 @@ function MarketContent() {
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
-                    Roster Artists
+                    Muliti Artist Management
                   </span>
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
-                    Full Catalog Player
+                    Full Catalog Control
                   </span>
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
                     Fan Capture
