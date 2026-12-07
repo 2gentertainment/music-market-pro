@@ -89,7 +89,7 @@ export async function POST(req: Request) {
           tier,
         },
       },
-      success_url: `${appUrl}/dashboard?success=true&tier=${tier}${profileId ? `&profile_id=${encodeURIComponent(profileId)}` : ''}`,
+      success_url: `${appUrl}/welcome?success=true&tier=${tier}${profileId ? `&profile_id=${encodeURIComponent(profileId)}` : ''}`,
       cancel_url: `${appUrl}/?signup=cancelled`,
       metadata: {
 
