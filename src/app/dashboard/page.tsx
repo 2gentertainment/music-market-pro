@@ -106,6 +106,15 @@ function DashboardContent() {
   // Copy feedback state
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  // Welcome email & Home Screen web app prompt state (button-triggered only)
+  const [isStandaloneApp, setIsStandaloneApp] = useState(false);
+  const [isSocialInAppBrowser, setIsSocialInAppBrowser] = useState(false);
+  const [devicePlatform, setDevicePlatform] = useState<'ios' | 'android' | 'desktop'>('desktop');
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<any>(null);
+  const [isInstallingApp, setIsInstallingApp] = useState(false);
+  const [installActionStatus, setInstallActionStatus] = useState<string | null>(null);
+  const [isWelcomeBannerDismissed, setIsWelcomeBannerDismissed] = useState(false);
+
     const isDevSuiteEnabled =
     process.env.NODE_ENV === 'development' &&
     process.env.NEXT_PUBLIC_ENABLE_DEV_SUITE === 'true';
@@ -915,6 +924,95 @@ function DashboardContent() {
   }, [connectStatus, pendingAccountParam, userProfileId, profileId, resolvedHandle, customHandle, router]);
 
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const nav = window.navigator as Navigator & { standalone?: boolean };
+    const standalone =
+      Boolean(nav.standalone) ||
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches;
+    setIsStandaloneApp(standalone);
+
+    const ua = nav.userAgent.toLowerCase();
+    const inSocialWebView =
+      /fban|fbav|fb_iab|fb4a|instagram|threads|tiktok|musical_ly|line\/|snapchat|twitter|linkedinapp/.test(
+        ua
+      );
+    setIsSocialInAppBrowser(inSocialWebView);
+
+    if (/iphone|ipad|ipod/.test(ua)) {
+      setDevicePlatform('ios');
+    } else if (/android/.test(ua)) {
+      setDevicePlatform('android');
+    } else {
+      setDevicePlatform('desktop');
+    }
+
+    try {
+      if (localStorage.getItem('mm_dashboard_welcome_dismissed') === 'true') {
+        setIsWelcomeBannerDismissed(true);
+      }
+    } catch {
+      // Ignore storage access restrictions
+    }
+
+    const handleBeforeInstallPrompt = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e);
+    };
+
+    const handleAppInstalled = () => {
+      setDeferredInstallPrompt(null);
+      setIsStandaloneApp(true);
+      setInstallActionStatus('Music Market is installed on your Home Screen.');
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleTriggerAndroidInstall = async () => {
+    setInstallActionStatus(null);
+    if (!deferredInstallPrompt) {
+      setInstallActionStatus(
+        'Open the browser menu (⋮) and tap "Add to Home screen" or "Install app" if no prompt appears.'
+      );
+      return;
+    }
+
+    setIsInstallingApp(true);
+    try {
+      deferredInstallPrompt.prompt();
+      const choiceResult = await deferredInstallPrompt.userChoice;
+      if (choiceResult?.outcome === 'accepted') {
+        setInstallActionStatus('Added to your Home Screen!');
+        setDeferredInstallPrompt(null);
+      } else {
+        setInstallActionStatus('Install prompt closed—you can tap Install App anytime.');
+      }
+    } catch (err) {
+      console.error('Install prompt error:', err);
+      setInstallActionStatus('Could not launch prompt automatically; use your browser menu to add to Home Screen.');
+    } finally {
+      setIsInstallingApp(false);
+    }
+  };
+
+  const handleDismissWelcomeStrip = () => {
+    setIsWelcomeBannerDismissed(true);
+    try {
+      localStorage.setItem('mm_dashboard_welcome_dismissed', 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
   if (isCheckingAuth) {
     return <div className="text-neutral-400 my-auto py-20 text-center text-sm">Verifying workspace session...</div>;
 
@@ -1115,6 +1213,110 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
           {userTier === 'label' ? 'Copy Store & Roster Links' : 'Copy Store Link'}
         </button>
       </div>
+
+      {/* Compact Add to Home Screen Web App Strip (Hidden in standalone PWA or when dismissed) */}
+      {!isStandaloneApp && !isWelcomeBannerDismissed && (
+        <div className="bg-neutral-900/95 border border-neutral-800 rounded-2xl p-4 sm:p-5 text-left space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#ff8c00]/15 border border-[#ff8c00]/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <svg
+                  className="w-4 h-4 text-[#ff8c00]"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  viewBox="0 0 24 24"
+                >
+                  <rect x="6" y="2" width="12" height="20" rx="2.5" ry="2.5" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01" />
+                </svg>
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#ff8c00] bg-[#ff8c00]/10 border border-[#ff8c00]/30 px-2 py-0.5 rounded-md">
+                    Add to Home Screen
+                  </span>
+                  <span className="text-[11px] text-neutral-400">
+                    Pin Music Market to your device for instant, one-tap workspace access
+                  </span>
+                </div>
+
+                {isSocialInAppBrowser ? (
+                  <p className="text-xs text-neutral-300 leading-relaxed">
+                    Social media browsers do not support adding web apps to your Home Screen. Tap your browser menu (<span className="text-white font-semibold">...</span> or <span className="text-white font-semibold">Share</span>) and choose <span className="text-[#ff8c00] font-semibold">Open in Browser / Safari</span>, or copy this link to open it there.
+                  </p>
+                ) : devicePlatform === 'ios' ? (
+                  <p className="text-xs text-neutral-300 leading-relaxed">
+                    On iPhone/iPad (<span className="text-white font-semibold">Safari</span>): tap the <span className="text-white font-semibold">Share</span> icon at the bottom or top of your screen, scroll down, and tap <span className="text-[#ff8c00] font-semibold">Add to Home Screen</span>.
+                  </p>
+                ) : devicePlatform === 'android' ? (
+                  <p className="text-xs text-neutral-300 leading-relaxed">
+                    Tap <span className="text-[#ff8c00] font-semibold">Install Home Screen App</span> below to add Music Market directly to your device for app-like access.
+                  </p>
+                ) : (
+                  <p className="text-xs text-neutral-300 leading-relaxed">
+                    In <span className="text-white font-semibold">Chrome/Edge</span>, click the <span className="text-[#ff8c00] font-semibold">Install</span> icon in the address bar; in <span className="text-white font-semibold">Mac Safari</span>, click <span className="text-white font-semibold">Share</span> &rarr; <span className="text-[#ff8c00] font-semibold">Add to Dock</span> (or open on your phone to add to your Home Screen).
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleDismissWelcomeStrip}
+              aria-label="Dismiss Home Screen reminder"
+              className="p-1.5 rounded-lg text-neutral-500 hover:text-white hover:bg-neutral-800 transition-colors cursor-pointer flex-shrink-0"
+              title="Dismiss"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-wrap pl-0 sm:pl-12">
+            {isSocialInAppBrowser ? (
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopy(
+                    typeof window !== 'undefined' ? window.location.href : `${baseUrl}/dashboard`,
+                    'dashboard_browser_link'
+                  )
+                }
+                className="bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-extrabold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.3" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                </svg>
+                <span>
+                  {copiedKey === 'dashboard_browser_link'
+                    ? 'Link Copied — Paste in Safari / Chrome'
+                    : 'Copy Link to Open in Browser'}
+                </span>
+              </button>
+            ) : (
+              devicePlatform === 'android' && (
+                <button
+                  type="button"
+                  disabled={isInstallingApp}
+                  onClick={handleTriggerAndroidInstall}
+                  className="bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-60 text-neutral-950 font-extrabold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
+                  </svg>
+                  <span>{isInstallingApp ? 'Opening Prompt...' : 'Install Home Screen App'}</span>
+                </button>
+              )
+            )}
+
+            {installActionStatus && (
+              <span className="text-[11px] text-emerald-400 font-medium">{installActionStatus}</span>
+            )}
+          </div>
+        </div>
+      )}
 
       {(scheduledTier === 'artist' || cancelAtPeriodEnd) && (
         <div className="bg-[#ff8c00]/10 border border-[#ff8c00]/40 rounded-2xl p-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3">
