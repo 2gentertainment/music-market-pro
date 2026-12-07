@@ -72,7 +72,37 @@ const FEATURE_GUIDE: Record<
 const FLOW_STEPS = [
   {
     step: '01',
+    tag: 'ENTRY POINT',
     title: 'One Link, Ad, QR, or ?drop= URL',
+    detail:
+      'Send traffic from social bios, Meta ads, press, or single-track drop links straight into a branded hub—no fragmented link trees.',
+    output: 'Zero-detour landing into music',
+  },
+  {
+    step: '02',
+    tag: 'FAN ACTION',
+    title: 'Listener Plays Audio & Picks Their Path',
+    detail:
+      'Visitors stream previews in-browser, jump to Apple Music / Spotify / Tidal / YouTube / Pandora, join your fan list, or buy directly.',
+    output: 'DSP stream · Email capture · Direct checkout',
+  },
+  {
+    step: '03',
+    tag: 'FULFILLMENT & PAYOUT',
+    title: 'Instant Buyer Delivery & Direct Payouts',
+    detail:
+      'Buyers receive song downloads, streaming links, and ringtones from their purchase while payouts route directly to your connected payout account.',
+    output: 'Automated digital delivery + direct payout',
+  },
+  {
+    step: '04',
+    tag: 'COMPOUNDING LEVERAGE',
+    title: 'Own Your Audience & Track Momentum',
+    detail:
+      'Every fan signup and click builds real leverage for future singles, projects, and merch drops.',
+    output: 'Owned audience for future releases',
+  },
+];
     detail:
       'Send traffic from social bios, Meta ads, press, or single-track drop links straight into a branded hub—no fragmented link trees.',
   },
@@ -426,11 +456,59 @@ function MarketContent() {
         )}
 
         {activeSlide === 'flow' && (
-          <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-3.5 text-left shadow-2xl">
+          <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-3 text-left shadow-2xl">
             <div>
               <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-700/40 px-2.5 py-0.5 rounded-full mb-1.5">
                 Process Flow
               </span>
+              <h2 className="text-lg font-extrabold text-white">
+                How One Link Turns Attention Into Revenue
+              </h2>
+              <p className="text-xs text-neutral-400 mt-0.5">
+                Follow the flow from first tap to fan capture, instant delivery, and payout.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              {FLOW_STEPS.map((item, idx) => (
+                <React.Fragment key={item.step}>
+                  <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-7 h-7 rounded-lg bg-[#2a1f12] border border-[#ff8c00]/40 text-[#ff8c00] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
+                          {item.step}
+                        </div>
+                        <h3 className="text-xs font-extrabold text-white truncate">{item.title}</h3>
+                      </div>
+                      <span className="text-[9px] font-extrabold uppercase tracking-wider text-neutral-300 bg-[#181818] border border-[#2c2c2c] px-2 py-0.5 rounded-full flex-shrink-0">
+                        {item.tag}
+                      </span>
+                    </div>
+
+                    <p className="text-[11px] text-neutral-400 leading-relaxed pl-9">
+                      {item.detail}
+                    </p>
+
+                    <div className="pl-9 pt-0.5">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[#ff8c00] bg-[#ff8c00]/10 border border-[#ff8c00]/25 px-2.5 py-0.5 rounded-md">
+                        <span>→</span>
+                        <span>{item.output}</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {idx < FLOW_STEPS.length - 1 && (
+                    <div className="flex justify-center py-0.5 select-none" aria-hidden="true">
+                      <div className="w-6 h-5 rounded-full bg-[#191919] border border-[#2c2c2c] text-[#ff8c00] text-xs font-extrabold flex items-center justify-center">
+                        ↓
+                      </div>
+                    </div>
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+        )}
               <h2 className="text-lg font-extrabold text-white">
                 How One Link Turns Attention Into Revenue
               </h2>
@@ -459,11 +537,64 @@ function MarketContent() {
         )}
 
         {activeSlide === 'dashboard' && (
-          <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-4 text-left shadow-2xl">
+          <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-3.5 text-left shadow-2xl">
             <div>
               <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#ff8c00] bg-[#2a1f12] border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-full mb-1.5">
                 Creator Workspace
               </span>
+              <h2 className="text-lg font-extrabold text-white">
+                Dashboard, Catalog &amp; Payout Controls
+              </h2>
+              <p className="text-xs text-neutral-400 mt-0.5 leading-relaxed">
+                Manage releases, projects, fan signups, and payouts from one workspace without juggling disconnected tools.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div className="bg-[#0e0e0e] border border-[#252525] rounded-xl p-3 space-y-1">
+                <p className="text-[10px] text-[#ff8c00] uppercase font-extrabold">Catalog &amp; Drops</p>
+                <p className="text-xs font-extrabold text-white">Singles &amp; Albums</p>
+                <p className="text-[10px] text-neutral-400 leading-snug">
+                  Upload tracks, set pricing, link DSPs, and grab direct or ?drop= links.
+                </p>
+              </div>
+              <div className="bg-[#0e0e0e] border border-[#252525] rounded-xl p-3 space-y-1">
+                <p className="text-[10px] text-emerald-400 uppercase font-extrabold">Audience &amp; Sales</p>
+                <p className="text-xs font-extrabold text-white">Fans &amp; Payouts</p>
+                <p className="text-[10px] text-neutral-400 leading-snug">
+                  Collect fan emails, track activity, and connect payouts directly.
+                </p>
+              </div>
+            </div>
+
+            <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-extrabold text-white">Core Workspace Capabilities</p>
+                <span className="text-[10px] font-bold text-neutral-400">Artist &amp; Label</span>
+              </div>
+              <div className="space-y-2 text-[11px] text-neutral-300">
+                <div className="bg-[#151515] border border-[#222] rounded-xl p-2.5">
+                  <p className="font-bold text-white">Artist &amp; Label Roster Setup</p>
+                  <p className="text-[10px] text-neutral-400 mt-0.5">
+                    Run a solo artist storefront or organize a label roster (up to 4 artists) with album and track controls.
+                  </p>
+                </div>
+                <div className="bg-[#151515] border border-[#222] rounded-xl p-2.5">
+                  <p className="font-bold text-white">30-Day Trial With Safe Rollback</p>
+                  <p className="text-[10px] text-neutral-400 mt-0.5">
+                    Test Artist or Label features for 30 days; if a trial ends, your catalog stays safely stored while rolling back to Free limits.
+                  </p>
+                </div>
+                <div className="bg-[#151515] border border-[#222] rounded-xl p-2.5">
+                  <p className="font-bold text-white">Automatic Buyer Fulfillment</p>
+                  <p className="text-[10px] text-neutral-400 mt-0.5">
+                    Customers purchasing singles or albums receive downloads, streaming links, and ringtones automatically.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
               <h2 className="text-lg font-extrabold text-white">
                 Dashboard &amp; Catalog Controls
               </h2>
