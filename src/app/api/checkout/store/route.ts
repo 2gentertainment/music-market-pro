@@ -201,9 +201,9 @@ export async function POST(req: Request) {
         });
       }
 
-      // Default free signup flow: land directly on /dashboard after AWeber + profile setup
+      // Default free signup flow: land on /welcome confirmation before /dashboard
       return NextResponse.json({
-        redirectTo: `${appUrl}/dashboard`,
+        redirectTo: `${appUrl}/welcome?tier=free${finalUserId ? `&profile_id=${encodeURIComponent(finalUserId)}` : ''}`,
         accountId: profileData?.stripe_account_id || null,
         profileUrl: artistProfileUrl,
         commissionRate,
@@ -246,7 +246,7 @@ export async function POST(req: Request) {
         phoneNumber: phoneNumber || '',
         userId: userId || '',
       },
-      success_url: `${appUrl}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${appUrl}/welcome?tier=${encodeURIComponent(normalizedTier)}&session_id={CHECKOUT_SESSION_ID}${userId ? `&profile_id=${encodeURIComponent(userId)}` : ''}`,
       cancel_url: `${appUrl}/`,
     });
 
