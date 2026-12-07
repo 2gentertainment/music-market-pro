@@ -485,6 +485,29 @@ export default function HomePage() {
               <p className="text-[13px] text-[#888] leading-relaxed">Seamlessly manage your independent career or roster traffic in one place—converting casual listeners into streams, direct sales, and subscribed super-fans.</p>
             </div>
           </div>
+
+          <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <button
+              type="button"
+              onClick={() => setShowSignupModal(true)}
+              className="w-full sm:w-auto bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all cursor-pointer shadow-[0_0_24px_rgba(255,140,0,0.3)]"
+            >
+              Create Your Account →
+            </button>
+            <Link
+              href="/market"
+              className="w-full sm:w-auto bg-[#181818] hover:bg-[#222] border border-[#333] text-white font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all text-center"
+            >
+              See Store Demo
+            </Link>
+            <button
+              type="button"
+              onClick={() => setShowFaqModal(true)}
+              className="w-full sm:w-auto bg-[#141414] hover:bg-[#1e1e1e] border border-[#2b2b2b] text-[#ccc] hover:text-white font-bold px-6 py-4 rounded-[12px] text-[14px] transition-all cursor-pointer"
+            >
+              FAQ
+            </button>
+          </div>
         </section>
       )}
 
