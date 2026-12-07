@@ -754,7 +754,13 @@ export default function AudioPlayer({
     if (e) e.stopPropagation();
     if (triggerDemoFeature('share_track')) return;
     const basePath = artistHandle ? window.location.pathname : `/artist/workspace`;
-    const shareUrl = `${window.location.origin}${basePath}?track=${track.id}`;
+    const isLabelContext =
+      currentTier === 'label' ||
+      new URLSearchParams(window.location.search).get('view') === 'player';
+    const query = isLabelContext
+      ? `?view=player&track=${track.id}`
+      : `?track=${track.id}`;
+    const shareUrl = `${window.location.origin}${basePath}${query}`;
     navigator.clipboard.writeText(shareUrl);
     alert(`Copied share link for "${track.title}"!`);
   }
