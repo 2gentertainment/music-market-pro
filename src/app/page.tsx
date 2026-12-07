@@ -428,7 +428,7 @@ export default function HomePage() {
                 Create Your Account →
               </button>
               <Link href="/market" className="w-full sm:w-auto bg-[#181818] hover:bg-[#222] border border-[#333] text-white font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all text-center">
-                Explore the Market
+                See Store Demo
               </Link>
               <button
                 type="button"
