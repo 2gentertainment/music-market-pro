@@ -16,6 +16,7 @@ function WelcomeContent() {
   const [resolvedProfileId, setResolvedProfileId] = useState<string | null>(profileIdParam);
   const [resolvedTier, setResolvedTier] = useState<string>(tierParam);
   const [platformHint, setPlatformHint] = useState<'ios' | 'android' | 'desktop'>('desktop');
+  const [isSocialBrowser, setIsSocialBrowser] = useState(false);
   const [markedSeen, setMarkedSeen] = useState(false);
 
   const pixelFiredRef = useRef(false);
@@ -23,6 +24,11 @@ function WelcomeContent() {
   useEffect(() => {
     if (typeof navigator === 'undefined') return;
     const ua = navigator.userAgent.toLowerCase();
+    setIsSocialBrowser(
+      /fban|fbav|fb_iab|fb4a|instagram|threads|tiktok|musical_ly|line\/|snapchat|twitter|linkedinapp/.test(
+        ua
+      )
+    );
     if (/iphone|ipad|ipod/.test(ua)) {
       setPlatformHint('ios');
     } else if (/android/.test(ua)) {
@@ -185,11 +191,11 @@ function WelcomeContent() {
         <div className="bg-[#111] border border-[#262626] rounded-2xl p-4 sm:p-5 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#ff8c00]">
-              01 · Check & Open Your Welcome Email
+              01 · Open Your Welcome Email
             </span>
           </div>
           <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
-            We sent a welcome message{userEmail ? ` to ${userEmail}` : ''} with your setup prompts and Home Screen instructions. Open it now (and check Spam or Promotions if needed) so future release and platform updates land reliably.
+            We sent a welcome email{userEmail ? ` to ${userEmail}` : ''} with your direct dashboard sign-in link. Open it now (check Spam or Promotions if needed) so future release and payout updates land in your primary inbox.
           </p>
         </div>
 
@@ -199,21 +205,23 @@ function WelcomeContent() {
             02 · Add Music Market to Your Home Screen
           </span>
           <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
-            Pin Music Market to your device for one-tap app access—just as outlined in your welcome email:
+            Pin Music Market to your device for instant, one-tap workspace access:
           </p>
-          {platformHint === 'ios' && (
+          {isSocialBrowser ? (
+            <p className="text-xs text-neutral-400 leading-relaxed bg-[#161616] border border-[#222] rounded-xl p-3">
+              <span className="text-white font-semibold">In-App Browser Detected:</span> Social app browsers cannot add web apps to your Home Screen. Tap your browser menu (<span className="text-white font-semibold">...</span> or <span className="text-white font-semibold">Share</span>) and choose <span className="text-[#ff8c00] font-semibold">Open in Browser / Safari</span> first, or use the sign-in link in your welcome email.
+            </p>
+          ) : platformHint === 'ios' ? (
             <p className="text-xs text-neutral-400 leading-relaxed bg-[#161616] border border-[#222] rounded-xl p-3">
               <span className="text-white font-semibold">iPhone / iPad (Safari):</span> Tap the <span className="text-white font-semibold">Share</span> icon at the bottom or top of Safari, scroll down, and tap <span className="text-[#ff8c00] font-semibold">Add to Home Screen</span>.
             </p>
-          )}
-          {platformHint === 'android' && (
+          ) : platformHint === 'android' ? (
             <p className="text-xs text-neutral-400 leading-relaxed bg-[#161616] border border-[#222] rounded-xl p-3">
-              <span className="text-white font-semibold">Android (Chrome):</span> Tap the <span className="text-white font-semibold">three-dot menu</span> in the corner and select <span className="text-[#ff8c00] font-semibold">Add to Home screen</span> or <span className="text-[#ff8c00] font-semibold">Install app</span>.
+              <span className="text-white font-semibold">Android (Chrome):</span> Tap the <span className="text-white font-semibold">three-dot menu</span> in the corner and select <span className="text-[#ff8c00] font-semibold">Add to Home screen</span> or <span className="text-[#ff8c00] font-semibold">Install app</span> (or use the install button inside your dashboard).
             </p>
-          )}
-          {platformHint === 'desktop' && (
+          ) : (
             <p className="text-xs text-neutral-400 leading-relaxed bg-[#161616] border border-[#222] rounded-xl p-3">
-              <span className="text-white font-semibold">Mobile or Desktop:</span> On mobile, use your browser menu and tap <span className="text-[#ff8c00] font-semibold">Add to Home Screen</span>; on desktop Chrome/Edge, click the <span className="text-[#ff8c00] font-semibold">Install</span> icon in the address bar.
+              <span className="text-white font-semibold">Desktop or Mobile:</span> In <span className="text-white font-semibold">Chrome/Edge</span>, click the <span className="text-[#ff8c00] font-semibold">Install</span> icon in the address bar; in <span className="text-white font-semibold">Mac Safari</span>, click <span className="text-white font-semibold">Share</span> &rarr; <span className="text-[#ff8c00] font-semibold">Add to Dock</span> (or open on your phone to add to your Home Screen).
             </p>
           )}
         </div>
