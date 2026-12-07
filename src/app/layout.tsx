@@ -14,8 +14,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Music Market Pro",
+  title: "Music Market",
+  applicationName: "Music Market",
   description: "Direct-to-fan platform for independent artists and labels",
+  appleWebApp: {
+    capable: true,
+    title: "Music Market",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
