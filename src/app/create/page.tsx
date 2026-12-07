@@ -292,40 +292,28 @@ export default function CreateAdLandingPage() {
   };
 
   const tierDetails = {
-    free: {
-      title: 'Free Hub',
-      price: '100% Free Setup',
-      description:
-        'For Artists: Centralize your core catalog and link your payout rails to start selling directly.',
-      features: [
-        '10-song centralized catalog hub for fans & A&Rs',
-        'Stripe Express account linking for instant direct payouts',
-        'Direct single sales (15% commission split)',
-        'Instant upgrade / downgrade anytime',
-      ],
-    },
     artist: {
-      title: 'Artist Tier',
-      price: '30 Days Free · Then $9.99 / mo',
+      title: 'Artist Workspace',
+      badge: '30-Day Trial',
       description:
-        'Unlock unlimited uploads, custom storefront branding, fan email capture.',
+        'Unlock unlimited catalog uploads, custom storefront branding, direct sales, and fan email capture.',
       features: [
-        'First 30 days completely free',
+        '30 days of Artist workspace access to test everything',
         'Unlimited catalog uploads & custom player branding',
-        '10% platform commission split (keep 90% of direct sales)',
+        'Direct single & album sales with Stripe Express payouts',
         'Built-in audience capture & subscriber fan lists',
       ],
     },
     label: {
-      title: 'Label Tier',
-      price: '30 Days Free · Then $29.99 / mo',
+      title: 'Label Workspace',
+      badge: '30-Day Trial',
       description:
-        'Manage your entire artist roster, shared pipelines, and direct payouts at a 5%.',
+        'Manage your artist roster, shared pipelines, and direct payouts from one central label hub.',
       features: [
-        'First 30 days completely free',
-        'Centralized management for full multi-artist rosters',
-        '5% platform commission split (keep 95% across catalogs)',
-        'Unified roster growth tracking & analytics',
+        '30 days of Label workspace access to test everything',
+        'Centralized management for multi-artist rosters',
+        'Direct sales & payouts across catalog releases',
+        'Unified roster & release performance tracking',
       ],
     },
   };
