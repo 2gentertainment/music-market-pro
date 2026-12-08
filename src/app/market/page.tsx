@@ -432,10 +432,10 @@ function MarketContent() {
                 Interactive Showcase Intro
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold text-white">
-                Explore Each Storefront Mode in Safe Demo Mode
+                Explore Each Storefront in Demo Mode
               </h2>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                Test how listeners stream tracks, join fan lists, browse projects, and trigger direct sales—without leaving this walkthrough.
+                Test each of the marketing tools that come with each tier.
               </p>
             </div>
 
