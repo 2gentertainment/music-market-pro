@@ -26,7 +26,7 @@ const MODE_META: Record<
   label: {
     badge: 'Label Storefront Demo',
     title: '2G Entertainment Label Hub',
-    subtitle: 'Full roster showcase, catalog playback, fan capture & direct sales.',
+    subtitle: 'Full roster showcase, catalog playback & direct sales.',
     tier: 'label',
     defaultSignupTier: 'label',
   },
