@@ -131,18 +131,18 @@ function FlowStepVisual({ step }: { step: string }) {
         <svg viewBox="0 0 260 52" className="w-full max-w-[260px] h-12" fill="none" aria-hidden="true">
           <rect x="12" y="12" width="76" height="28" rx="8" fill="#24190d" stroke="#ff8c00" strokeWidth="1.5" />
           <text x="50" y="29.5" textAnchor="middle" fill="#ff8c00" fontSize="9.5" fontWeight="800">
-            MUSIC MAKRET HUB
+            MM HUB
           </text>
           <path d="M88 26 L168 10" stroke="#525252" strokeWidth="1.6" strokeLinecap="round" />
           <path d="M88 26 L168 26" stroke="#737373" strokeWidth="1.6" strokeLinecap="round" />
           <path d="M88 26 L168 42" stroke="#525252" strokeWidth="1.6" strokeLinecap="round" />
           <rect x="171" y="3" width="77" height="14" rx="4" fill="#1b1b1b" stroke="#333" />
           <text x="209.5" y="13" textAnchor="middle" fill="#e5e5e5" fontSize="8" fontWeight="700">
-            APPLE MUSIC ETC.
+            STREAMING
           </text>
           <rect x="171" y="19" width="77" height="14" rx="4" fill="#1b1b1b" stroke="#333" />
           <text x="209.5" y="29" textAnchor="middle" fill="#e5e5e5" fontSize="8" fontWeight="700">
-            YOUTUBE
+            VIDEOS
           </text>
           <rect x="171" y="35" width="77" height="14" rx="4" fill="#1b1b1b" stroke="#333" />
           <text x="209.5" y="45" textAnchor="middle" fill="#ff8c00" fontSize="8" fontWeight="700">
@@ -165,11 +165,11 @@ function FlowStepVisual({ step }: { step: string }) {
           <path d="M78 25 L134 38 L144 38" stroke="#34d399" strokeWidth="1.6" strokeLinecap="round" />
           <rect x="147" y="4" width="101" height="16" rx="5" fill="#0c2230" stroke="#0284c7" />
           <text x="197.5" y="15" textAnchor="middle" fill="#7dd3fc" fontSize="8" fontWeight="700">
-            BUYER: INSTANT DELIVERY ♫
+            INSTANT DELIVERY ♫
           </text>
           <rect x="147" y="30" width="101" height="16" rx="5" fill="#0d261c" stroke="#059669" />
           <text x="197.5" y="41" textAnchor="middle" fill="#6ee7b7" fontSize="8" fontWeight="700">
-            ARTIST: DIRECT PAYOUT $
+            DIRECT PAYOUT $
           </text>
         </svg>
       </div>
