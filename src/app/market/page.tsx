@@ -457,7 +457,7 @@ function MarketContent() {
           <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-4 text-left shadow-2xl">
             <div className="space-y-1">
               <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#ff8c00] bg-[#2a1f12] border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-full">
-                Interactive Showcase Intro
+                Music Market Showcase
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold text-white">
                 Explore Each Storefront in Demo Mode
