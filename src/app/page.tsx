@@ -428,14 +428,14 @@ export default function HomePage() {
                 Create Your Account →
               </button>
               <Link href="/market" className="w-full sm:w-auto bg-[#181818] hover:bg-[#222] border border-[#333] text-white font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all text-center">
-                See Store Demo
+                Click Here to See Demo
               </Link>
               <button
                 type="button"
                 onClick={() => setShowFaqModal(true)}
                 className="w-full sm:w-auto bg-[#141414] hover:bg-[#1e1e1e] border border-[#2b2b2b] text-[#ccc] hover:text-white font-bold px-6 py-4 rounded-[12px] text-[14px] transition-all cursor-pointer"
               >
-                FAQ
+                Questions?
               </button>
             </>
           )}
@@ -498,14 +498,14 @@ export default function HomePage() {
               href="/market"
               className="w-full sm:w-auto bg-[#181818] hover:bg-[#222] border border-[#333] text-white font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all text-center"
             >
-              See Store Demo
+              Click Here to See Demo
             </Link>
             <button
               type="button"
               onClick={() => setShowFaqModal(true)}
               className="w-full sm:w-auto bg-[#141414] hover:bg-[#1e1e1e] border border-[#2b2b2b] text-[#ccc] hover:text-white font-bold px-6 py-4 rounded-[12px] text-[14px] transition-all cursor-pointer"
             >
-              FAQ
+              QUESTIONS?
             </button>
           </div>
         </section>
