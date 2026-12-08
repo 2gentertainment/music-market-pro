@@ -9,8 +9,8 @@ import { supabase as _supabase } from '@/utils/supabase';
 type ShowcaseSlide = 'player' | 'stores' | 'flow';
 
 const SLIDES: Array<{ id: ShowcaseSlide; label: string; shortLabel: string }> = [
-  { id: 'player', label: '1. Demo', shortLabel: 'Demo' },
-  { id: 'stores', label: '2. Store Modes', shortLabel: 'Stores' },
+  { id: 'player', label: '1. Preview', shortLabel: 'Preview' },
+  { id: 'stores', label: '2. Demos', shortLabel: 'Demos' },
   { id: 'flow', label: '3. How It Works', shortLabel: 'Flow' },
 ];
 
@@ -550,7 +550,7 @@ function MarketContent() {
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
-                    Multi Artist Management
+                    Full Roster Analytics
                   </span>
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
                     Full Catalog Control
