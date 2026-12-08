@@ -294,8 +294,14 @@ function PreviewContent() {
           <>
             <div
               onClickCapture={handlePreviewCaptureClick}
-              className="w-full flex-1 min-h-0 overflow-y-auto rounded-2xl border border-[#242424] bg-neutral-950 pb-12"
+              className="market-label-preview-wrap w-full flex-1 min-h-0 overflow-y-auto rounded-2xl border border-[#242424] bg-neutral-950 pb-4"
             >
+              <style jsx>{`
+                .market-label-preview-wrap :global(.fixed.bottom-2\\.5),
+                .market-label-preview-wrap :global(.fixed.z-40) {
+                  display: none !important;
+                }
+              `}</style>
               <LabelStorefront
                 profile={labelProfile}
                 tracks={tracks}
