@@ -224,8 +224,33 @@ function MarketContent() {
 
   const [showSignupModal, setShowSignupModal] = useState(false);
   const [signupDefaultTier, setSignupDefaultTier] = useState<'artist' | 'label'>('artist');
+  const [selectedTourTier, setSelectedTourTier] = useState<'artist' | 'label'>('artist');
 
   const touchStartX = useRef<number | null>(null);
+  const tourVideoRef = useRef<HTMLVideoElement | null>(null);
+
+  const TOUR_VIDEOS = {
+    artist: {
+      src: 'https://square.online/uploads/b/27593217-482041110881488807/music_market_-_artist_tier_tour_533.mp4',
+      title: 'Artist Tier Tour & Dashboard Walkthrough',
+      badge: 'Artist Tier',
+    },
+    label: {
+      src: 'https://www.weebly.com/uploads/b/27593217-482041110881488807/music_market_-_label_tier_tour_631.mp4',
+      title: 'Label Tier Tour & Roster Walkthrough',
+      badge: 'Label Tier',
+    },
+  } as const;
+
+  const handleSelectTourTier = (tier: 'artist' | 'label') => {
+    setSelectedTourTier(tier);
+    requestAnimationFrame(() => {
+      const el = tourVideoRef.current;
+      if (!el) return;
+      el.load();
+      el.play()?.catch(() => {});
+    });
+  };
 
   const currentSlideIndex = SLIDES.findIndex((s) => s.id === activeSlide);
 
@@ -487,26 +512,59 @@ function MarketContent() {
                 Explore Each Storefront in Demo Mode
               </h2>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                Test each of the marketing tools that come with each tier.
+                Take a quick video tour of the Music Market Dashboard & features.
               </p>
             </div>
 
-            {/* Artist Tier Tour & Tutorial Video */}
+            {/* Tier Tour & Tutorial Video Switcher */}
             <div className="bg-[#0d0d0d] border border-[#2a2a2a] rounded-2xl overflow-hidden shadow-lg">
+              <div className="px-3 pt-2.5 pb-2 border-b border-[#1e1e1e] flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                  Select Video Tour
+                </span>
+                <div className="grid grid-cols-2 gap-1 bg-[#141414] border border-[#262626] p-0.5 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTourTier('artist')}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                      selectedTourTier === 'artist'
+                        ? 'bg-[#ff8c00] text-black shadow-[0_0_10px_rgba(255,140,0,0.25)]'
+                        : 'text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    Artist Tier
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTourTier('label')}
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
+                      selectedTourTier === 'label'
+                        ? 'bg-[#ff8c00] text-black shadow-[0_0_10px_rgba(255,140,0,0.25)]'
+                        : 'text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    Label Tier
+                  </button>
+                </div>
+              </div>
+
               <video
-                src="https://square.online/uploads/b/27593217-482041110881488807/music_market_-_artist_tier_tour_533.mp4"
+                ref={tourVideoRef}
+                key={selectedTourTier}
+                src={TOUR_VIDEOS[selectedTourTier].src}
                 poster="https://27593217-482041110881488807.preview.editmysite.com/uploads/2/7/5/9/27593217/youtube-banner-music-market-01-artboard-2_orig.jpg"
                 controls
                 playsInline
                 preload="metadata"
                 className="w-full max-h-[240px] bg-black object-contain"
               />
+
               <div className="px-3 py-2 border-t border-[#1e1e1e] flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold text-white">
-                  Artist Tier Tour &amp; Dashboard Walkthrough
+                <span className="text-[11px] font-bold text-white truncate">
+                  {TOUR_VIDEOS[selectedTourTier].title}
                 </span>
-                <span className="text-[10px] font-bold text-[#ff8c00]">
-                  Full Feature Breakdown
+                <span className="text-[10px] font-bold text-[#ff8c00] flex-shrink-0">
+                  {TOUR_VIDEOS[selectedTourTier].badge}
                 </span>
               </div>
             </div>
@@ -550,7 +608,7 @@ function MarketContent() {
                 Different Tools for Every Release Strategy
               </h2>
               <p className="text-xs text-neutral-400 mt-0.5 leading-relaxed">
-                Scroll inside this preview box to see how a Label Storefront, Artist Audio Player, and Single Drop Player work together.
+                Test each of our marketing tools that come with each Tier.
               </p>
             </div>
 
@@ -683,7 +741,7 @@ function MarketContent() {
                 Turn Traffic into Fans,Streams & Revenue
               </h2>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Here's how music market automates your marketing process
+                Here's how music market levels up your marketing
               </p>
             </div>
 
