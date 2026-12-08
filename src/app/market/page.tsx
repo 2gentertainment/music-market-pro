@@ -440,10 +440,10 @@ function MarketContent() {
                 Process Flow
               </span>
               <h2 className="text-lg font-extrabold text-white">
-                How One Link Turns Attention Into Revenue
+                Turn Traffic into Fans,Streams & Revenue
               </h2>
               <p className="text-xs text-neutral-400 mt-0.5">
-                Follow the flow from first tap to fan capture, instant delivery, and payout.
+                Here's how music market automates your marketing process
               </p>
             </div>
 
