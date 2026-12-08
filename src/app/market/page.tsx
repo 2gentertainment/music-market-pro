@@ -526,18 +526,18 @@ function MarketContent() {
                     onClick={() => router.push('/market/preview/label')}
                     className="text-[10px] font-extrabold bg-[#ff8c00] hover:bg-[#e07b00] text-black px-2.5 py-1.5 rounded-lg flex-shrink-0 cursor-pointer transition-colors"
                   >
-                    Try Label Demo →
+                    See Label Demo →
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
-                    Muliti Artist Management
+                    Multi Artist Management
                   </span>
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
                     Full Catalog Control
                   </span>
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
-                    Fan Capture
+                    Direct Sales
                   </span>
                 </div>
               </div>
@@ -568,7 +568,7 @@ function MarketContent() {
                   onClick={() => router.push('/market/preview/artist')}
                   className="text-[10px] font-extrabold bg-[#ff8c00] hover:bg-[#e07b00] text-black px-2.5 py-1.5 rounded-lg flex-shrink-0 cursor-pointer transition-colors"
                 >
-                  Try Artist Demo →
+                  See Artist Demo →
                 </button>
               </div>
             </div>
@@ -598,7 +598,7 @@ function MarketContent() {
                   onClick={() => router.push('/market/preview/drop')}
                   className="text-[10px] font-extrabold bg-[#ff8c00] hover:bg-[#e07b00] text-black px-2.5 py-1.5 rounded-lg flex-shrink-0 cursor-pointer transition-colors"
                 >
-                  Try Drop Demo →
+                  See Drop Demo →
                 </button>
               </div>
             </div>
