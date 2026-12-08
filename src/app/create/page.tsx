@@ -547,7 +547,7 @@ export default function CreateAdLandingPage() {
                 href="/market"
                 className="w-full sm:w-auto bg-[#181818] hover:bg-[#222] border border-[#333] text-white font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all text-center"
               >
-                See Store Demo
+                Click Here to See Demo
               </Link>
               <button
                 type="button"
