@@ -540,7 +540,7 @@ function MarketContent() {
           <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-3 text-left shadow-2xl">
             <div>
               <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 border border-emerald-700/40 px-2.5 py-0.5 rounded-full mb-1.5">
-                Process Flow
+                How IT WORKS?
               </span>
               <h2 className="text-lg font-extrabold text-white">
                 Turn Traffic into Fans,Streams & Revenue
