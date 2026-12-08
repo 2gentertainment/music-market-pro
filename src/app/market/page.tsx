@@ -6,13 +6,12 @@ import AudioPlayer, { type DemoFeatureKey } from '@/components/AudioPlayer';
 import TrialSignupModal from '@/components/TrialSignupModal';
 import { supabase as _supabase } from '@/utils/supabase';
 
-type ShowcaseSlide = 'player' | 'stores' | 'flow' | 'dashboard';
+type ShowcaseSlide = 'player' | 'stores' | 'flow';
 
 const SLIDES: Array<{ id: ShowcaseSlide; label: string; shortLabel: string }> = [
   { id: 'player', label: '1. Demo', shortLabel: 'Demo' },
   { id: 'stores', label: '2. Store Modes', shortLabel: 'Stores' },
   { id: 'flow', label: '3. How It Works', shortLabel: 'Flow' },
-  { id: 'dashboard', label: '4. Dashboard', shortLabel: 'Dashboard' },
 ];
 
 const FEATURE_GUIDE: Record<
