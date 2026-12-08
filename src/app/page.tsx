@@ -505,7 +505,7 @@ export default function HomePage() {
               onClick={() => setShowFaqModal(true)}
               className="w-full sm:w-auto bg-[#141414] hover:bg-[#1e1e1e] border border-[#2b2b2b] text-[#ccc] hover:text-white font-bold px-6 py-4 rounded-[12px] text-[14px] transition-all cursor-pointer"
             >
-              QUESTIONS?
+              Questions?
             </button>
           </div>
         </section>
