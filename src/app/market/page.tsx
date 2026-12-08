@@ -358,6 +358,34 @@ function MarketContent() {
         .market-guide-pop {
           animation: guidePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
         }
+        @keyframes demoCtaSweep {
+          0%, 72% {
+            transform: translateX(-140%) skewX(-20deg);
+          }
+          100% {
+            transform: translateX(260%) skewX(-20deg);
+          }
+        }
+        .demo-cta-shine {
+          position: relative;
+          overflow: hidden;
+        }
+        .demo-cta-shine::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 42%;
+          height: 100%;
+          background: linear-gradient(
+            90deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.45) 50%,
+            rgba(255, 255, 255, 0) 100%
+          );
+          animation: demoCtaSweep 3.2s ease-in-out infinite;
+          pointer-events: none;
+        }
       `}</style>
 
       {/* Top Navigation & Slide Switcher */}
@@ -515,19 +543,10 @@ function MarketContent() {
               <p className="text-[11px] text-neutral-400 leading-relaxed">
                 Represent your label (4 artists max) and connects fans to your roster&apos;s music while upselling album &amp; driving streams seamlessly.
               </p>
-              <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <span className="text-xs font-bold text-[#ff8c00] block">LABEL IMPRINT HUB</span>
-                    <span className="text-[10px] text-neutral-400">Up to 4 Roster Artists</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => router.push('/market/preview/label')}
-                    className="text-[10px] font-extrabold bg-[#ff8c00] hover:bg-[#e07b00] text-black px-2.5 py-1.5 rounded-lg flex-shrink-0 cursor-pointer transition-colors"
-                  >
-                    See Label Demo →
-                  </button>
+              <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2.5">
+                <div>
+                  <span className="text-xs font-bold text-[#ff8c00] block">LABEL IMPRINT HUB</span>
+                  <span className="text-[10px] text-neutral-400">Up to 4 Roster Artists</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
@@ -540,6 +559,13 @@ function MarketContent() {
                     Direct Sales
                   </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => router.push('/market/preview/label')}
+                  className="demo-cta-shine w-full text-xs font-extrabold bg-[#ff8c00] hover:bg-[#e07b00] text-black py-2.5 px-4 rounded-xl cursor-pointer transition-colors text-center shadow-[0_0_16px_rgba(255,140,0,0.22)]"
+                >
+                  See Label Demo →
+                </button>
               </div>
             </div>
 
@@ -556,7 +582,7 @@ function MarketContent() {
               <p className="text-[11px] text-neutral-400 leading-relaxed">
                 Instant DSP routing, Direct music sales &amp; fanbase building via email capture all in one place. Send your traffic here &amp; let Music Market&apos;s system guide listeners to more conversions for you!
               </p>
-              <div className="bg-[#161616] border border-[#222] rounded-xl p-3 flex items-center justify-between gap-3">
+              <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2.5">
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white truncate">Dedicated Single Player + Album Hub</p>
                   <p className="text-[10px] text-neutral-400 truncate">
@@ -566,7 +592,7 @@ function MarketContent() {
                 <button
                   type="button"
                   onClick={() => router.push('/market/preview/artist')}
-                  className="text-[10px] font-extrabold bg-[#ff8c00] hover:bg-[#e07b00] text-black px-2.5 py-1.5 rounded-lg flex-shrink-0 cursor-pointer transition-colors"
+                  className="demo-cta-shine w-full text-xs font-extrabold bg-[#ff8c00] hover:bg-[#e07b00] text-black py-2.5 px-4 rounded-xl cursor-pointer transition-colors text-center shadow-[0_0_16px_rgba(255,140,0,0.22)]"
                 >
                   See Artist Demo →
                 </button>
@@ -586,7 +612,7 @@ function MarketContent() {
               <p className="text-[11px] text-neutral-400 leading-relaxed">
                 Zero-distraction single-track focus view built for ad clicks, Reels/TikTok drops, and quick impulse plays or purchases.
               </p>
-              <div className="bg-[#161616] border border-[#222] rounded-xl p-3 flex items-center justify-between gap-3">
+              <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2.5">
                 <div className="min-w-0">
                   <p className="text-xs font-bold text-white truncate">Single Track Spotlight</p>
                   <p className="text-[10px] text-neutral-400 truncate">
@@ -596,7 +622,7 @@ function MarketContent() {
                 <button
                   type="button"
                   onClick={() => router.push('/market/preview/drop')}
-                  className="text-[10px] font-extrabold bg-[#ff8c00] hover:bg-[#e07b00] text-black px-2.5 py-1.5 rounded-lg flex-shrink-0 cursor-pointer transition-colors"
+                  className="demo-cta-shine w-full text-xs font-extrabold bg-[#ff8c00] hover:bg-[#e07b00] text-black py-2.5 px-4 rounded-xl cursor-pointer transition-colors text-center shadow-[0_0_16px_rgba(255,140,0,0.22)]"
                 >
                   See Drop Demo →
                 </button>
