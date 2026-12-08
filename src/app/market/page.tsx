@@ -97,7 +97,7 @@ const FLOW_STEPS = [
   {
     step: '04',
     tag: 'COMPOUNDING LEVERAGE',
-    title: 'Contro Your Momentum',
+    title: 'Control Your Momentum',
     detail:
       'Every fan signup and click builds real leverage for future singles, projects, and music/merch drops.',
     output: 'Scale your music career',
@@ -535,7 +535,8 @@ function MarketContent() {
             <div className="space-y-1.5">
               {FLOW_STEPS.map((item, idx) => (
                 <React.Fragment key={item.step}>
-                  <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2">
+                  <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
+                    <FlowStepVisual step={item.step} />
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className="w-7 h-7 rounded-lg bg-[#2a1f12] border border-[#ff8c00]/40 text-[#ff8c00] font-extrabold text-xs flex items-center justify-center flex-shrink-0">
