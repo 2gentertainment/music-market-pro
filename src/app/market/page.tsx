@@ -401,7 +401,7 @@ function MarketContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-1 bg-[#121212] border border-[#242424] p-1 rounded-xl">
+        <div className="grid grid-cols-3 gap-1 bg-[#121212] border border-[#242424] p-1 rounded-xl">
           {SLIDES.map((slide) => {
             const isActive = slide.id === activeSlide;
             return (
@@ -439,17 +439,24 @@ function MarketContent() {
               </p>
             </div>
 
-            {/* Video Placeholder Slot (Drop your walkthrough video embed/player here later) */}
-            <div className="bg-[#0d0d0d] border border-dashed border-[#343434] rounded-2xl p-4 flex flex-col items-center justify-center text-center space-y-2 min-h-[148px]">
-              <div className="w-10 h-10 rounded-full bg-[#ff8c00]/15 border border-[#ff8c00]/40 text-[#ff8c00] flex items-center justify-center font-black text-sm">
-                ▶
+            {/* Artist Tier Tour & Tutorial Video */}
+            <div className="bg-[#0d0d0d] border border-[#2a2a2a] rounded-2xl overflow-hidden shadow-lg">
+              <video
+                src="https://square.online/uploads/b/27593217-482041110881488807/music_market_-_artist_tier_tour_533.mp4"
+                poster="https://27593217-482041110881488807.preview.editmysite.com/uploads/2/7/5/9/27593217/youtube-banner-music-market-01-artboard-2_orig.jpg"
+                controls
+                playsInline
+                preload="metadata"
+                className="w-full max-h-[240px] bg-black object-contain"
+              />
+              <div className="px-3 py-2 border-t border-[#1e1e1e] flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-white">
+                  Artist Tier Tour &amp; Dashboard Walkthrough
+                </span>
+                <span className="text-[10px] font-bold text-[#ff8c00]">
+                  Full Feature Breakdown
+                </span>
               </div>
-              <p className="text-xs font-extrabold text-white">
-                Walkthrough Video Coming Soon
-              </p>
-              <p className="text-[11px] text-neutral-400 max-w-[340px] leading-snug">
-                Reserved slot for your intro clip showing visitors how to tap through the Label, Artist, and Single Drop previews.
-              </p>
             </div>
 
             <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
@@ -654,65 +661,7 @@ function MarketContent() {
           </div>
         )}
 
-        {activeSlide === 'dashboard' && (
-          <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-3.5 text-left shadow-2xl">
-            <div>
-              <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#ff8c00] bg-[#2a1f12] border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-full mb-1.5">
-                Creator Workspace
-              </span>
-              <h2 className="text-lg font-extrabold text-white">
-                Dashboard, Catalog &amp; Payout Controls
-              </h2>
-              <p className="text-xs text-neutral-400 mt-0.5 leading-relaxed">
-                Manage releases, projects, fan signups, and payouts from one workspace without juggling disconnected tools.
-              </p>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="bg-[#0e0e0e] border border-[#252525] rounded-xl p-3 space-y-1">
-                <p className="text-[10px] text-[#ff8c00] uppercase font-extrabold">Catalog &amp; Drops</p>
-                <p className="text-xs font-extrabold text-white">Singles &amp; Albums</p>
-                <p className="text-[10px] text-neutral-400 leading-snug">
-                  Upload tracks, set pricing, link DSPs, and grab direct or ?drop= links.
-                </p>
-              </div>
-              <div className="bg-[#0e0e0e] border border-[#252525] rounded-xl p-3 space-y-1">
-                <p className="text-[10px] text-emerald-400 uppercase font-extrabold">Audience &amp; Sales</p>
-                <p className="text-xs font-extrabold text-white">Fans &amp; Payouts</p>
-                <p className="text-[10px] text-neutral-400 leading-snug">
-                  Collect fan emails, track activity, and connect payouts directly.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <p className="text-xs font-extrabold text-white">Core Workspace Capabilities</p>
-                <span className="text-[10px] font-bold text-neutral-400">Artist &amp; Label</span>
-              </div>
-              <div className="space-y-2 text-[11px] text-neutral-300">
-                <div className="bg-[#151515] border border-[#222] rounded-xl p-2.5">
-                  <p className="font-bold text-white">Artist &amp; Label Roster Setup</p>
-                  <p className="text-[10px] text-neutral-400 mt-0.5">
-                    Run a solo artist storefront or organize a label roster (up to 4 artists) with album and track controls.
-                  </p>
-                </div>
-                <div className="bg-[#151515] border border-[#222] rounded-xl p-2.5">
-                  <p className="font-bold text-white">30-Day Trial With Safe Rollback</p>
-                  <p className="text-[10px] text-neutral-400 mt-0.5">
-                    Test Artist or Label features for 30 days; if a trial ends, your catalog stays safely stored while rolling back to Free limits.
-                  </p>
-                </div>
-                <div className="bg-[#151515] border border-[#222] rounded-xl p-2.5">
-                  <p className="font-bold text-white">Automatic Buyer Fulfillment</p>
-                  <p className="text-[10px] text-neutral-400 mt-0.5">
-                    Customers purchasing singles or albums receive downloads, streaming links, and ringtones automatically.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Persistent Direct Signup Bar */}
