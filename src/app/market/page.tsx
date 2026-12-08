@@ -75,12 +75,12 @@ const FLOW_STEPS = [
     tag: 'ENTRY POINT',
     title: 'Send All Traffic to One Place',
     detail:
-      'Send traffic from social stories,comments, Meta ads, press, qr cards, etc. straight to your music market hub, no need to  juggle 50 links & platforms.',
-    output: 'Zero-distractions',
+      'No need to juggle 50 links & platforms, send all traffic from social media, stories, comments, ads, press, qr cards, etc. straight to your music market hub & let our systems handle the rest.',
+    output: 'Zero-distractions · Easy to setup',
   },
   {
     step: '02',
-    tag: 'FAN ACTION',
+    tag: 'FAN Routing',
     title: 'Listeners Pick Their own Path',
     detail:
       'Visitors can play & share your music, migrate your songs to their favorite streaming platforms, join your fan list, & buy music directly.',
