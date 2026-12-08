@@ -75,21 +75,21 @@ const FLOW_STEPS = [
     tag: 'ENTRY POINT',
     title: 'Send All Traffic to One Place',
     detail:
-      'Send traffic from social stories,comments, Meta ads, press, qr cards, etc. straight to your music market hub, no need to  juggle 50 links & platforms. Let your audience choose their own destination.',
+      'Send traffic from social stories,comments, Meta ads, press, qr cards, etc. straight to your music market hub, no need to  juggle 50 links & platforms.',
     output: 'Zero-distractions',
   },
   {
     step: '02',
     tag: 'FAN ACTION',
-    title: 'Listener Plays Audio & Picks Their Path',
+    title: 'Listeners Pick Their own Path',
     detail:
-      'Visitors stream previews in-browser, jump to Apple Music / Spotify / Tidal / YouTube / Pandora, join your fan list, or buy directly.',
-    output: 'DSP stream · Email capture · Direct checkout',
+      'Visitors can play & share your music, migrate your songs to their favorite streaming platforms, join your fan list, & buy music directly.',
+    output: 'DSP routing · Email capture · Direct Sales',
   },
   {
     step: '03',
-    tag: 'FULFILLMENT & PAYOUT',
-    title: 'Instant Buyer Delivery & Direct Payouts',
+    tag: 'Fully Automated',
+    title: 'Instant Delivery & Direct Payouts',
     detail:
       'Buyers receive song downloads, streaming links, and ringtones from their purchase while payouts route directly to your connected payout account.',
     output: 'Automated digital delivery + direct payout',
@@ -97,10 +97,10 @@ const FLOW_STEPS = [
   {
     step: '04',
     tag: 'COMPOUNDING LEVERAGE',
-    title: 'Own Your Audience & Track Momentum',
+    title: 'Contro Your Momentum',
     detail:
-      'Every fan signup and click builds real leverage for future singles, projects, and merch drops.',
-    output: 'Owned audience for future releases',
+      'Every fan signup and click builds real leverage for future singles, projects, and music/merch drops.',
+    output: 'Scale your music career',
   },
 ];
 
