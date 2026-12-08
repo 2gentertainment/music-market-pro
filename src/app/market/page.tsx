@@ -104,6 +104,91 @@ const FLOW_STEPS = [
   },
 ];
 
+function FlowStepVisual({ step }: { step: string }) {
+  if (step === '01') {
+    return (
+      <div className="bg-[#141414] border border-[#242424] rounded-xl px-3 py-2 flex items-center justify-center">
+        <svg viewBox="0 0 260 44" className="w-full max-w-[260px] h-10" fill="none" aria-hidden="true">
+          <path d="M16 9 L126 22" stroke="#525252" strokeWidth="1.75" strokeLinecap="round" />
+          <path d="M16 22 L126 22" stroke="#737373" strokeWidth="1.75" strokeLinecap="round" />
+          <path d="M16 35 L126 22" stroke="#525252" strokeWidth="1.75" strokeLinecap="round" />
+          <circle cx="16" cy="9" r="3" fill="#737373" />
+          <circle cx="16" cy="22" r="3" fill="#a3a3a3" />
+          <circle cx="16" cy="35" r="3" fill="#737373" />
+          <path d="M118 18.5 L127 22 L118 25.5" stroke="#ff8c00" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="130" y="7" width="114" height="30" rx="8" fill="#24190d" stroke="#ff8c00" strokeWidth="1.5" />
+          <text x="187" y="25.5" textAnchor="middle" fill="#ff8c00" fontSize="10.5" fontWeight="800" letterSpacing="0.5">
+            MUSIC MARKET
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (step === '02') {
+    return (
+      <div className="bg-[#141414] border border-[#242424] rounded-xl px-3 py-2 flex items-center justify-center">
+        <svg viewBox="0 0 260 52" className="w-full max-w-[260px] h-12" fill="none" aria-hidden="true">
+          <rect x="12" y="12" width="76" height="28" rx="8" fill="#24190d" stroke="#ff8c00" strokeWidth="1.5" />
+          <text x="50" y="29.5" textAnchor="middle" fill="#ff8c00" fontSize="9.5" fontWeight="800">
+            MM HUB
+          </text>
+          <path d="M88 26 L168 10" stroke="#525252" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M88 26 L168 26" stroke="#737373" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M88 26 L168 42" stroke="#525252" strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="171" y="3" width="77" height="14" rx="4" fill="#1b1b1b" stroke="#333" />
+          <text x="209.5" y="13" textAnchor="middle" fill="#e5e5e5" fontSize="8" fontWeight="700">
+            DSP STREAMS
+          </text>
+          <rect x="171" y="19" width="77" height="14" rx="4" fill="#1b1b1b" stroke="#333" />
+          <text x="209.5" y="29" textAnchor="middle" fill="#e5e5e5" fontSize="8" fontWeight="700">
+            FAN EMAILS
+          </text>
+          <rect x="171" y="35" width="77" height="14" rx="4" fill="#1b1b1b" stroke="#333" />
+          <text x="209.5" y="45" textAnchor="middle" fill="#ff8c00" fontSize="8" fontWeight="700">
+            DIRECT BUY
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  if (step === '03') {
+    return (
+      <div className="bg-[#141414] border border-[#242424] rounded-xl px-3 py-2 flex items-center justify-center">
+        <svg viewBox="0 0 260 50" className="w-full max-w-[260px] h-12" fill="none" aria-hidden="true">
+          <rect x="12" y="12" width="66" height="26" rx="7" fill="#1c1c1c" stroke="#3a3a3a" />
+          <text x="45" y="28" textAnchor="middle" fill="#ffffff" fontSize="8.5" fontWeight="800">
+            SALE
+          </text>
+          <path d="M78 25 L134 12 L144 12" stroke="#38bdf8" strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M78 25 L134 38 L144 38" stroke="#34d399" strokeWidth="1.6" strokeLinecap="round" />
+          <rect x="147" y="4" width="101" height="16" rx="5" fill="#0c2230" stroke="#0284c7" />
+          <text x="197.5" y="15" textAnchor="middle" fill="#7dd3fc" fontSize="8" fontWeight="700">
+            BUYER: FILES &amp; RINGS
+          </text>
+          <rect x="147" y="30" width="101" height="16" rx="5" fill="#0d261c" stroke="#059669" />
+          <text x="197.5" y="41" textAnchor="middle" fill="#6ee7b7" fontSize="8" fontWeight="700">
+            ARTIST: DIRECT PAYOUT
+          </text>
+        </svg>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-[#141414] border border-[#242424] rounded-xl px-3 py-2 flex items-center justify-center">
+      <svg viewBox="0 0 260 46" className="w-full max-w-[260px] h-11" fill="none" aria-hidden="true">
+        <path d="M24 8 V38 H236" stroke="#333333" strokeWidth="1.5" strokeLinecap="round" />
+        <path d="M36 35 L98 27 L154 18 L216 9" stroke="#ff8c00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M206 8.5 H217 V19.5" stroke="#ff8c00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="98" cy="27" r="2.8" fill="#ff8c00" />
+        <circle cx="154" cy="18" r="2.8" fill="#ff8c00" />
+      </svg>
+    </div>
+  );
+}
+
 function MarketContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
