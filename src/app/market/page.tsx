@@ -88,8 +88,8 @@ const FLOW_STEPS = [
   },
   {
     step: '03',
-    tag: 'Fully Automated',
-    title: 'Put Your Business On Autopilot',
+    tag: 'Automated',
+    title: 'Put Your Music On Autopilot',
     detail:
       'Buyers instantly receive song downloads, streaming links, and ringtones from their purchase while payouts route directly to your connected payout account. Earn & collect in your sleep',
     output: 'Automated digital delivery + direct payout',
