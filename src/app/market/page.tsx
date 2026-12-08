@@ -229,9 +229,33 @@ function MarketContent() {
 
   const currentSlideIndex = SLIDES.findIndex((s) => s.id === activeSlide);
 
+  const selectSlide = (nextSlide: ShowcaseSlide) => {
+    setActiveSlide(nextSlide);
+    try {
+      window.sessionStorage.setItem('market_active_slide', nextSlide);
+    } catch {}
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('slide', nextSlide);
+    router.replace(`/market?${params.toString()}`, { scroll: false });
+  };
+
+  useEffect(() => {
+    const paramSlide = searchParams.get('slide') as ShowcaseSlide | null;
+    if (paramSlide && SLIDES.some((s) => s.id === paramSlide)) {
+      setActiveSlide(paramSlide);
+      return;
+    }
+    try {
+      const savedSlide = window.sessionStorage.getItem('market_active_slide') as ShowcaseSlide | null;
+      if (savedSlide && SLIDES.some((s) => s.id === savedSlide)) {
+        setActiveSlide(savedSlide);
+      }
+    } catch {}
+  }, [searchParams]);
+
   const goToSlideByIndex = (nextIndex: number) => {
     const clamped = Math.max(0, Math.min(SLIDES.length - 1, nextIndex));
-    setActiveSlide(SLIDES[clamped].id);
+    selectSlide(SLIDES[clamped].id);
   };
 
   const handleFeatureSelect = (feature: DemoFeatureKey) => {
@@ -436,7 +460,7 @@ function MarketContent() {
               <button
                 key={slide.id}
                 type="button"
-                onClick={() => setActiveSlide(slide.id)}
+                onClick={() => selectSlide(slide.id)}
                 className={`py-1.5 px-2 rounded-lg text-[11px] font-bold transition-all cursor-pointer truncate ${
                   isActive
                     ? 'bg-[#ff8c00] text-black shadow-[0_0_12px_rgba(255,140,0,0.28)]'
@@ -506,7 +530,7 @@ function MarketContent() {
               <div className="pt-1 flex items-center justify-between gap-2">
                 <button
                   type="button"
-                  onClick={() => setActiveSlide('stores')}
+                  onClick={() => selectSlide('stores')}
                   className="w-full bg-[#ff8c00] hover:bg-[#e07b00] text-black font-extrabold text-xs py-2.5 px-4 rounded-xl transition-all cursor-pointer text-center"
                 >
                   Browse Store Modes →
