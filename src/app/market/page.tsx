@@ -177,14 +177,18 @@ function FlowStepVisual({ step }: { step: string }) {
   }
 
   return (
-    <div className="bg-[#141414] border border-[#242424] rounded-xl px-3 py-2 flex items-center justify-center">
-      <svg viewBox="0 0 260 46" className="w-full max-w-[260px] h-11" fill="none" aria-hidden="true">
-        <path d="M24 8 V38 H236" stroke="#333333" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M36 35 L98 27 L154 18 L214 9.5" stroke="#ff8c00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M204 8.5 L215.5 9.2 L212.2 20.2" stroke="#ff8c00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="98" cy="27" r="2.8" fill="#ff8c00" />
-        <circle cx="154" cy="18" r="2.8" fill="#ff8c00" />
-      </svg>
+    <div className="bg-[#141414] border border-[#242424] rounded-xl px-3.5 py-2.5">
+      <div className="h-11 flex items-end justify-between gap-2 px-1 border-b border-[#2c2c2c] relative">
+        <div className="w-full h-3 rounded-t bg-[#222222]" />
+        <div className="w-full h-5 rounded-t bg-[#292219]" />
+        <div className="w-full h-7 rounded-t bg-[#382814]" />
+        <div className="w-full h-10 rounded-t bg-[#ff8c00]/25 border-t-2 border-[#ff8c00]" />
+      </div>
+      <div className="flex items-center justify-between text-[9px] font-bold text-neutral-400 mt-1.5 px-0.5">
+        <span>FIRST TAP</span>
+        <span>FANS &amp; STREAMS</span>
+        <span className="text-[#ff8c00]">UPWARD MOMENTUM ↗</span>
+      </div>
     </div>
   );
 }
