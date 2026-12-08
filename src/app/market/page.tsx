@@ -180,8 +180,8 @@ function FlowStepVisual({ step }: { step: string }) {
     <div className="bg-[#141414] border border-[#242424] rounded-xl px-3 py-2 flex items-center justify-center">
       <svg viewBox="0 0 260 46" className="w-full max-w-[260px] h-11" fill="none" aria-hidden="true">
         <path d="M24 8 V38 H236" stroke="#333333" strokeWidth="1.5" strokeLinecap="round" />
-        <path d="M36 35 L98 27 L154 18 L216 9" stroke="#ff8c00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M206 8.5 H217 V19.5" stroke="#ff8c00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M36 35 L98 27 L154 18 L214 9.5" stroke="#ff8c00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M204 8.5 L215.5 9.2 L212.2 20.2" stroke="#ff8c00" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx="98" cy="27" r="2.8" fill="#ff8c00" />
         <circle cx="154" cy="18" r="2.8" fill="#ff8c00" />
       </svg>
