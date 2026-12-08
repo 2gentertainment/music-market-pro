@@ -232,12 +232,12 @@ function MarketContent() {
   const TOUR_VIDEOS = {
     artist: {
       src: 'https://square.online/uploads/b/27593217-482041110881488807/music_market_-_artist_tier_tour_533.mp4',
-      title: 'Artist Tier Tour & Dashboard Walkthrough',
+      title: 'Artist Tier Tour & Walkthrough',
       badge: 'Artist Tier',
     },
     label: {
       src: 'https://www.weebly.com/uploads/b/27593217-482041110881488807/music_market_-_label_tier_tour_631.mp4',
-      title: 'Label Tier Tour & Roster Walkthrough',
+      title: 'Label Tier Tour & Walkthrough',
       badge: 'Label Tier',
     },
   } as const;
@@ -512,7 +512,7 @@ function MarketContent() {
                 Explore Each Storefront in Demo Mode
               </h2>
               <p className="text-xs text-neutral-400 leading-relaxed">
-                Take a quick video tour of the Music Market Dashboard & features.
+                Take a quick video tour of Music Market & it's features.
               </p>
             </div>
 
