@@ -434,7 +434,7 @@ export default function CreateAdLandingPage() {
         <div className="w-full max-w-[760px] mb-7 bg-[#161616] border border-[#262626] rounded-[18px] p-2.5 sm:p-3 shadow-[0_12px_36px_rgba(0,0,0,0.65)]">
           <div className="aspect-video w-full rounded-[12px] overflow-hidden bg-black border border-[#222]">
             <video
-              src="https://www.2g-ent.com/uploads/b/27593217-482041110881488807/music_market_-_promo_video_562.mp4"
+              src="https://square.online/uploads/b/27593217-482041110881488807/music_market_intro_video_-_short_174.mp4"
               poster="https://www.2g-ent.com/uploads/2/7/5/9/27593217/music-market-video-thumbnail_orig.jpg"
               controls
               playsInline
