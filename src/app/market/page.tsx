@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense, useEffect, useRef, useState } from 'react';
+import Script from 'next/script';
 import { useRouter, useSearchParams } from 'next/navigation';
 import AudioPlayer, { type DemoFeatureKey } from '@/components/AudioPlayer';
 import TrialSignupModal from '@/components/TrialSignupModal';
@@ -874,14 +875,31 @@ function MarketContent() {
 
 export default function MarketPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="h-[100dvh] w-full bg-neutral-950 text-neutral-400 flex items-center justify-center text-sm">
-          Loading Market...
-        </div>
-      }
-    >
-      <MarketContent />
-    </Suspense>
+    <>
+      <Suspense
+        fallback={
+          <div className="h-[100dvh] w-full bg-neutral-950 text-neutral-400 flex items-center justify-center text-sm">
+            Loading Market...
+          </div>
+        }
+      >
+        <MarketContent />
+      </Suspense>
+
+      <Script
+        src="//code.tidio.co/eociixek6ty4gkxgazvgsz9kaiidyyxw.js"
+        strategy="afterInteractive"
+        onLoad={() => {
+          const hideWidget = () => {
+            (window as any).tidioChatApi?.hide();
+          };
+          if ((window as any).tidioChatApi) {
+            hideWidget();
+          } else {
+            document.addEventListener('tidioChat-ready', hideWidget, { once: true });
+          }
+        }}
+      />
+    </>
   );
 }
