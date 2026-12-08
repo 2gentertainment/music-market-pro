@@ -75,7 +75,7 @@ const FLOW_STEPS = [
     title: 'Send All Traffic to One Place',
     detail:
       'No need to juggle 50 links & platforms, send all traffic from social media, stories, comments, ads, press, qr cards, etc. straight to your music market hub & let our systems handle the rest.',
-    output: 'Zero-distractions · Easy to setup',
+    output: 'Zero-friction · More results',
   },
   {
     step: '02',
@@ -91,15 +91,15 @@ const FLOW_STEPS = [
     title: 'Put Your Music On Autopilot',
     detail:
       'Buyers instantly receive song downloads, streaming links, and ringtones from their purchase while payouts route directly to your connected payout account. Earn & collect in your sleep',
-    output: 'Automated digital delivery + direct payout',
+    output: 'Automated digital delivery and direct payouts',
   },
   {
     step: '04',
     tag: 'COMPOUNDING LEVERAGE',
     title: 'Control Your Momentum',
     detail:
-      'Every fan signup and click builds real leverage for future singles, projects, and music/merch drops.',
-    output: 'Scale your music career',
+      'Every fan signup and click builds real leverage for future singles, projects, and music/merch drops. Scale your career with real visible results.',
+    output: 'Organization + Tracking = Steady Growth',
   },
 ];
 
@@ -546,7 +546,7 @@ function MarketContent() {
               <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2.5">
                 <div>
                   <span className="text-xs font-bold text-[#ff8c00] block">LABEL IMPRINT HUB</span>
-                  <span className="text-[10px] text-neutral-400">Up to 4 Roster Artists</span>
+                  <span className="text-[10px] text-neutral-400">Manage up to 4 artists simultaneously</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
@@ -583,11 +583,20 @@ function MarketContent() {
                 Instant DSP routing, Direct music sales &amp; fanbase building via email capture all in one place. Send your traffic here &amp; let Music Market&apos;s system guide listeners to more conversions for you!
               </p>
               <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2.5">
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-white truncate">Dedicated Single Player + Album Hub</p>
-                  <p className="text-[10px] text-neutral-400 truncate">
-                    DSP Links · Fan Capture · Direct Sales
-                  </p>
+                <div>
+                  <span className="text-xs font-bold text-[#ff8c00] block">ARTIST AUDIO PLAYER</span>
+                  <span className="text-[10px] text-neutral-400">Dedicated high conversion Artist Hub</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
+                    DSP Links
+                  </span>
+                  <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
+                    Fan Capture
+                  </span>
+                  <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
+                    Direct Sales
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -613,11 +622,20 @@ function MarketContent() {
                 Zero-distraction single-track focus view built for ad clicks, Reels/TikTok drops, and quick impulse plays or purchases.
               </p>
               <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2.5">
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-white truncate">Single Track Spotlight</p>
-                  <p className="text-[10px] text-neutral-400 truncate">
-                    Fast focus view for ad clicks &amp; quick drops
-                  </p>
+                <div>
+                  <span className="text-xs font-bold text-[#ff8c00] block">SINGLE DROP PLAYER</span>
+                  <span className="text-[10px] text-neutral-400">Make every single a power house!</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
+                    Single Focused
+                  </span>
+                  <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
+                    Quick Routing
+                  </span>
+                  <span className="text-[10px] bg-[#222] border border-[#333] px-2 py-1 rounded-md text-neutral-200">
+                    Easy to Use
+                  </span>
                 </div>
                 <button
                   type="button"
