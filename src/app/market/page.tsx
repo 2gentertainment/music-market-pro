@@ -9,7 +9,7 @@ import { supabase as _supabase } from '@/utils/supabase';
 type ShowcaseSlide = 'player' | 'stores' | 'flow' | 'dashboard';
 
 const SLIDES: Array<{ id: ShowcaseSlide; label: string; shortLabel: string }> = [
-  { id: 'player', label: '1. Live Player', shortLabel: 'Player' },
+  { id: 'player', label: '1. Demo', shortLabel: 'Demo' },
   { id: 'stores', label: '2. Store Modes', shortLabel: 'Stores' },
   { id: 'flow', label: '3. How It Works', shortLabel: 'Flow' },
   { id: 'dashboard', label: '4. Dashboard', shortLabel: 'Dashboard' },
@@ -427,19 +427,57 @@ function MarketContent() {
       {/* Main Slide Stage */}
       <div className="w-full flex-1 min-h-0 flex justify-center items-center overflow-hidden">
         {activeSlide === 'player' && (
-          <div className="w-full h-full flex justify-center items-center overflow-hidden">
-            <div className="w-full h-full flex justify-center items-center origin-center scale-[0.86] sm:scale-[0.94] md:scale-100">
-              <AudioPlayer
-                artistHandle={
-                  artistHandle || (!artistHandle && tracks.length > 0 ? 'Label Roster' : undefined)
-                }
-                initialTracks={tracks.length > 0 ? tracks : undefined}
-                tier={artistHandle ? 'artist' : 'label'}
-                demoMode={true}
-                demoIntercept={true}
-                onDemoAction={handleFeatureSelect}
-                demoFooterContent={tutorialFooter}
-              />
+          <div className="w-full max-w-[520px] max-h-[68dvh] overflow-y-auto bg-[#141414] border border-[#282828] rounded-[20px] p-4 sm:p-5 space-y-4 text-left shadow-2xl">
+            <div className="space-y-1">
+              <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#ff8c00] bg-[#2a1f12] border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-full">
+                Interactive Showcase Intro
+              </span>
+              <h2 className="text-lg sm:text-xl font-extrabold text-white">
+                Explore Each Storefront Mode in Safe Demo Mode
+              </h2>
+              <p className="text-xs text-neutral-400 leading-relaxed">
+                Test how listeners stream tracks, join fan lists, browse projects, and trigger direct sales—without leaving this walkthrough.
+              </p>
+            </div>
+
+            {/* Video Placeholder Slot (Drop your walkthrough video embed/player here later) */}
+            <div className="bg-[#0d0d0d] border border-dashed border-[#343434] rounded-2xl p-4 flex flex-col items-center justify-center text-center space-y-2 min-h-[148px]">
+              <div className="w-10 h-10 rounded-full bg-[#ff8c00]/15 border border-[#ff8c00]/40 text-[#ff8c00] flex items-center justify-center font-black text-sm">
+                ▶
+              </div>
+              <p className="text-xs font-extrabold text-white">
+                Walkthrough Video Coming Soon
+              </p>
+              <p className="text-[11px] text-neutral-400 max-w-[340px] leading-snug">
+                Reserved slot for your intro clip showing visitors how to tap through the Label, Artist, and Single Drop previews.
+              </p>
+            </div>
+
+            <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-300">
+                What to Try Next
+              </p>
+              <div className="space-y-1.5 text-[11px] text-neutral-400">
+                <p>
+                  <span className="text-white font-bold">1. Open Store Modes:</span> Launch live demos for Label Storefront, Artist Player, and Single Drop.
+                </p>
+                <p>
+                  <span className="text-white font-bold">2. Tap Buttons Safely:</span> Buy, share, and streaming actions stay inside demo mode so visitors never bounce off.
+                </p>
+                <p>
+                  <span className="text-white font-bold">3. Check Flow &amp; Dashboard:</span> See how traffic turns into fans, sales, and payouts.
+                </p>
+              </div>
+
+              <div className="pt-1 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setActiveSlide('stores')}
+                  className="w-full bg-[#ff8c00] hover:bg-[#e07b00] text-black font-extrabold text-xs py-2.5 px-4 rounded-xl transition-all cursor-pointer text-center"
+                >
+                  Browse Store Modes →
+                </button>
+              </div>
             </div>
           </div>
         )}
