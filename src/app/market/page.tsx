@@ -614,6 +614,22 @@ function MarketContent() {
 
             {/* Preview 1: Label Storefront */}
             <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
+              <div className="bg-[#151515] border border-[#242424] rounded-xl py-2.5 px-3 flex items-center justify-center">
+                <svg viewBox="0 0 88 88" className="w-16 h-16" fill="none" aria-hidden="true">
+                  <circle cx="44" cy="44" r="38" fill="#181818" stroke="#343434" strokeWidth="2" />
+                  <circle cx="44" cy="44" r="29" stroke="#2c2c2c" strokeWidth="1.5" />
+                  <circle cx="44" cy="44" r="20" stroke="#262626" strokeWidth="1.5" />
+                  <path
+                    d="M20 26 A30 30 0 0 1 62 18"
+                    stroke="#ff8c00"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    opacity="0.7"
+                  />
+                  <circle cx="44" cy="44" r="13" fill="#ff8c00" />
+                  <circle cx="44" cy="44" r="4" fill="#0e0e0e" />
+                </svg>
+              </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold text-white">
                   1. Label Storefront Hub
@@ -653,6 +669,22 @@ function MarketContent() {
 
             {/* Preview 2: Artist Audio Player */}
             <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
+              <div className="bg-[#151515] border border-[#242424] rounded-xl py-2.5 px-3 flex items-center justify-center">
+                <svg viewBox="0 0 88 88" className="w-16 h-16" fill="none" aria-hidden="true">
+                  <circle cx="44" cy="44" r="36" fill="#24190d" stroke="#ff8c00" strokeOpacity="0.35" strokeWidth="1.5" />
+                  <rect x="34" y="16" width="20" height="34" rx="10" fill="#ff8c00" />
+                  <line x1="38" y1="26" x2="50" y2="26" stroke="#141414" strokeWidth="2" strokeLinecap="round" />
+                  <line x1="38" y1="32" x2="50" y2="32" stroke="#141414" strokeWidth="2" strokeLinecap="round" />
+                  <path
+                    d="M25 42 C25 53.5 33.5 61 44 61 C54.5 61 63 53.5 63 42"
+                    stroke="#ff8c00"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                  />
+                  <line x1="44" y1="61" x2="44" y2="73" stroke="#ff8c00" strokeWidth="3.2" strokeLinecap="round" />
+                  <line x1="33" y1="73" x2="55" y2="73" stroke="#ff8c00" strokeWidth="3.2" strokeLinecap="round" />
+                </svg>
+              </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold text-white">
                   2. Artist Audio Player
@@ -692,6 +724,27 @@ function MarketContent() {
 
             {/* Preview 3: Single Drop / Impulse Player */}
             <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
+              <div className="bg-[#151515] border border-[#242424] rounded-xl py-2.5 px-3 flex items-center justify-center">
+                <svg viewBox="0 0 88 88" className="w-16 h-16" fill="none" aria-hidden="true">
+                  <circle cx="44" cy="44" r="36" fill="#0d1e2b" stroke="#38bdf8" strokeOpacity="0.35" strokeWidth="1.5" />
+                  <path
+                    d="M34 56 V24 L56 19 V50"
+                    stroke="#ff8c00"
+                    strokeWidth="3.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <ellipse cx="28" cy="56" rx="7" ry="5.5" fill="#ff8c00" />
+                  <ellipse cx="50" cy="50" rx="7" ry="5.5" fill="#ff8c00" />
+                  <polygon
+                    points="58,34 48,50 56,50 52,66 66,46 57,46"
+                    fill="#38bdf8"
+                    stroke="#0d1e2b"
+                    strokeWidth="1.5"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold text-white">
                   3. Single Drop Player
