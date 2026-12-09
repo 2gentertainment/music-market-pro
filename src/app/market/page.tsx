@@ -592,7 +592,7 @@ function MarketContent() {
                   onClick={() => selectSlide('stores')}
                   className="w-full bg-[#ff8c00] hover:bg-[#e07b00] text-black font-extrabold text-xs py-2.5 px-4 rounded-xl transition-all cursor-pointer text-center"
                 >
-                  Browse Store Modes →
+                  Browse Store Demos →
                 </button>
               </div>
             </div>
@@ -848,10 +848,10 @@ function MarketContent() {
       <div className="w-full max-w-[520px] flex-shrink-0 mt-1 bg-[#141414] border border-[#2a2a2a] rounded-2xl px-3.5 py-2 flex items-center justify-between gap-3 shadow-xl">
         <div className="min-w-0 text-left">
           <p className="text-xs font-extrabold text-white truncate">
-            Ready to launch your hub?
+            Ready to start your account?
           </p>
           <p className="text-[10px] text-emerald-400 font-semibold truncate">
-            30-Day Free Trial · Artist or Label
+            30-Day Free Trial
           </p>
         </div>
         <button
