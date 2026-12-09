@@ -510,7 +510,7 @@ function MarketContent() {
                 Music Market Showcase
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold text-white">
-                Explore Each Storefront in Demo Mode
+                Explore Our Demo Mode
               </h2>
               <p className="text-xs text-neutral-400 leading-relaxed">
                 Take a quick video tour of Music Market & it's features.
