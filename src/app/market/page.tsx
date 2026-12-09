@@ -73,17 +73,17 @@ const FLOW_STEPS = [
   {
     step: '01',
     tag: 'ENTRY POINT',
-    title: 'Send All Traffic to One Place',
+    title: 'One Link is All You Need',
     detail:
-      'No need to juggle 50 links & platforms, send all traffic from social media, stories, comments, ads, press, qr cards, etc. straight to your music market hub & let our systems handle the rest.',
-    output: 'Zero-friction · More results',
+      ' Stop juggling 50 links & platforms, send all traffic from social media, ads, qr cards, etc. straight to your music market & let our systems handle the rest.',
+    output: 'Zero-friction · Max results',
   },
   {
     step: '02',
     tag: 'FAN Routing',
     title: 'Listeners Pick Their own Path',
     detail:
-      'Visitors can play & share your music, migrate your songs to their favorite streaming platforms, join your fan list, & buy music directly.',
+      'Visitors can play & enjoy your music, migrate your songs to their favorite platforms, join your fan list, & buy music directly.',
     output: 'DSP routing · Email capture · Direct Sales',
   },
   {
