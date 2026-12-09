@@ -510,7 +510,7 @@ function MarketContent() {
                 Music Market Showcase
               </span>
               <h2 className="text-lg sm:text-xl font-extrabold text-white">
-                Explore Our Demo Mode
+                Explore In Demo Mode
               </h2>
               <p className="text-xs text-neutral-400 leading-relaxed">
                 Take a quick video tour of Music Market & it's features.
@@ -606,10 +606,10 @@ function MarketContent() {
                 Storefront/Player Options
               </span>
               <h2 className="text-lg font-extrabold text-white">
-                Different Tools for Every Release Strategy
+                Tools for Every Release Strategy
               </h2>
               <p className="text-xs text-neutral-400 mt-0.5 leading-relaxed">
-                Test each of our marketing tools that come with each Tier.
+                Test each of our marketing tools.
               </p>
             </div>
 
@@ -633,18 +633,18 @@ function MarketContent() {
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold text-white">
-                  1. Label Storefront Hub
+                  1. Label Storefront
                 </span>
                 <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-700/40 px-2 py-0.5 rounded-full">
                   Label Tier
                 </span>
               </div>
               <p className="text-[11px] text-neutral-400 leading-relaxed">
-                Represent your label (4 artists max) and connects fans to your roster&apos;s music while upselling album &amp; driving streams seamlessly.
+                Represent your full roster, drive streams &amp; upsell albums.
               </p>
               <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2.5">
                 <div>
-                  <span className="text-xs font-bold text-[#ff8c00] block">LABEL IMPRINT HUB</span>
+                  <span className="text-xs font-bold text-[#ff8c00] block">LABEL STOREFRONT</span>
                   <span className="text-[10px] text-neutral-400">Manage up to 4 artists simultaneously</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -695,7 +695,7 @@ function MarketContent() {
                 </span>
               </div>
               <p className="text-[11px] text-neutral-400 leading-relaxed">
-                Instant DSP routing, Direct music sales &amp; fanbase building via email capture all in one place. Send your traffic here &amp; let Music Market&apos;s system guide listeners to more conversions for you!
+                Instant DSP routing, Direct music sales &amp; fanbase building all in one place.
               </p>
               <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2.5">
                 <div>
@@ -755,7 +755,7 @@ function MarketContent() {
                 </span>
               </div>
               <p className="text-[11px] text-neutral-400 leading-relaxed">
-                Zero-distraction single-track focus view built for ad clicks, Reels/TikTok drops, and quick impulse plays or purchases.
+                Zero-distraction, single focused player built for quick impulse plays/purchases. (Reels,TikTok,etc.)
               </p>
               <div className="bg-[#161616] border border-[#222] rounded-xl p-3 space-y-2.5">
                 <div>
