@@ -570,32 +570,13 @@ function MarketContent() {
               </div>
             </div>
 
-            <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-300">
-                What to Try Next
-              </p>
-              <div className="space-y-1.5 text-[11px] text-neutral-400">
-                <p>
-                  <span className="text-white font-bold">1. Open Store Modes:</span> Launch live demos for Label Storefront, Artist Player, and Single Drop.
-                </p>
-                <p>
-                  <span className="text-white font-bold">2. Tap Buttons Safely:</span> Buy, share, and streaming actions stay inside demo mode so visitors never bounce off.
-                </p>
-                <p>
-                  <span className="text-white font-bold">3. Check Flow &amp; Dashboard:</span> See how traffic turns into fans, sales, and payouts.
-                </p>
-              </div>
-
-              <div className="pt-1 flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => selectSlide('stores')}
-                  className="w-full bg-[#ff8c00] hover:bg-[#e07b00] text-black font-extrabold text-xs py-2.5 px-4 rounded-xl transition-all cursor-pointer text-center"
-                >
-                  Browse Store Demos →
-                </button>
-              </div>
-            </div>
+            <button
+              type="button"
+              onClick={() => selectSlide('stores')}
+              className="demo-cta-shine w-full bg-[#ff8c00] hover:bg-[#e07b00] text-black font-extrabold text-xs py-3 px-4 rounded-xl transition-colors cursor-pointer text-center shadow-[0_0_16px_rgba(255,140,0,0.22)]"
+            >
+              Browse Store Demos →
+            </button>
           </div>
         )}
 
