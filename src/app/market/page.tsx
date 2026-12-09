@@ -575,7 +575,7 @@ function MarketContent() {
               onClick={() => selectSlide('stores')}
               className="demo-cta-shine w-full bg-[#ff8c00] hover:bg-[#e07b00] text-black font-extrabold text-xs py-3 px-4 rounded-xl transition-colors cursor-pointer text-center shadow-[0_0_16px_rgba(255,140,0,0.22)]"
             >
-              Browse Demos Here →
+              Browse Our Demo Tools →
             </button>
           </div>
         )}
