@@ -226,6 +226,15 @@ function MarketContent() {
   const [showSignupModal, setShowSignupModal] = useState(false);
   const [signupDefaultTier, setSignupDefaultTier] = useState<'artist' | 'label'>('artist');
   const [selectedTourTier, setSelectedTourTier] = useState<'artist' | 'label'>('artist');
+  const [armedDemoCard, setArmedDemoCard] = useState<'label' | 'artist' | 'drop' | null>(null);
+
+  const handleIconDemoTap = (card: 'label' | 'artist' | 'drop', route: string) => {
+    if (armedDemoCard === card) {
+      router.push(route);
+      return;
+    }
+    setArmedDemoCard(card);
+  };
 
   const touchStartX = useRef<number | null>(null);
   const tourVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -596,8 +605,24 @@ function MarketContent() {
 
             {/* Preview 1: Label Storefront */}
             <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
-              <div className="bg-[#151515] border border-[#242424] rounded-xl py-2.5 px-3 flex items-center justify-center">
-                <svg viewBox="0 0 88 88" className="w-16 h-16" fill="none" aria-hidden="true">
+              <button
+                type="button"
+                onClick={() => handleIconDemoTap('label', '/market/preview/label')}
+                aria-label="Preview or launch Label Storefront Demo"
+                className={`group w-full rounded-xl py-2.5 px-3 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all ${
+                  armedDemoCard === 'label'
+                    ? 'bg-[#1f160c] border border-[#ff8c00] shadow-[0_0_20px_rgba(255,140,0,0.22)]'
+                    : 'bg-[#151515] hover:bg-[#1c150d] border border-[#242424] hover:border-[#ff8c00]/60 active:scale-[0.99] shadow-sm hover:shadow-[0_0_18px_rgba(255,140,0,0.16)]'
+                }`}
+              >
+                <svg
+                  viewBox="0 0 88 88"
+                  className={`w-16 h-16 transition-transform duration-200 group-active:scale-95 ${
+                    armedDemoCard === 'label' ? 'scale-110' : 'group-hover:scale-105'
+                  }`}
+                  fill="none"
+                  aria-hidden="true"
+                >
                   <circle cx="44" cy="44" r="38" fill="#181818" stroke="#343434" strokeWidth="2" />
                   <circle cx="44" cy="44" r="29" stroke="#2c2c2c" strokeWidth="1.5" />
                   <circle cx="44" cy="44" r="20" stroke="#262626" strokeWidth="1.5" />
@@ -611,7 +636,12 @@ function MarketContent() {
                   <circle cx="44" cy="44" r="13" fill="#ff8c00" />
                   <circle cx="44" cy="44" r="4" fill="#0e0e0e" />
                 </svg>
-              </div>
+                {armedDemoCard === 'label' && (
+                  <span className="market-guide-pop text-[9px] font-extrabold uppercase tracking-wider text-[#ff8c00]">
+                    Tap to Launch Demo →
+                  </span>
+                )}
+              </button>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold text-white">
                   1. Label Storefront
@@ -651,8 +681,24 @@ function MarketContent() {
 
             {/* Preview 2: Artist Audio Player */}
             <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
-              <div className="bg-[#151515] border border-[#242424] rounded-xl py-2.5 px-3 flex items-center justify-center">
-                <svg viewBox="0 0 88 88" className="w-16 h-16" fill="none" aria-hidden="true">
+              <button
+                type="button"
+                onClick={() => handleIconDemoTap('artist', '/market/preview/artist')}
+                aria-label="Preview or launch Artist Audio Player Demo"
+                className={`group w-full rounded-xl py-2.5 px-3 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all ${
+                  armedDemoCard === 'artist'
+                    ? 'bg-[#1f160c] border border-[#ff8c00] shadow-[0_0_20px_rgba(255,140,0,0.22)]'
+                    : 'bg-[#151515] hover:bg-[#1c150d] border border-[#242424] hover:border-[#ff8c00]/60 active:scale-[0.99] shadow-sm hover:shadow-[0_0_18px_rgba(255,140,0,0.16)]'
+                }`}
+              >
+                <svg
+                  viewBox="0 0 88 88"
+                  className={`w-16 h-16 transition-transform duration-200 group-active:scale-95 ${
+                    armedDemoCard === 'artist' ? 'scale-110' : 'group-hover:scale-105'
+                  }`}
+                  fill="none"
+                  aria-hidden="true"
+                >
                   <circle cx="44" cy="44" r="36" fill="#24190d" stroke="#ff8c00" strokeOpacity="0.35" strokeWidth="1.5" />
                   <rect x="34" y="16" width="20" height="34" rx="10" fill="#ff8c00" />
                   <line x1="38" y1="26" x2="50" y2="26" stroke="#141414" strokeWidth="2" strokeLinecap="round" />
@@ -666,7 +712,12 @@ function MarketContent() {
                   <line x1="44" y1="61" x2="44" y2="73" stroke="#ff8c00" strokeWidth="3.2" strokeLinecap="round" />
                   <line x1="33" y1="73" x2="55" y2="73" stroke="#ff8c00" strokeWidth="3.2" strokeLinecap="round" />
                 </svg>
-              </div>
+                {armedDemoCard === 'artist' && (
+                  <span className="market-guide-pop text-[9px] font-extrabold uppercase tracking-wider text-[#ff8c00]">
+                    Tap to Launch Demo →
+                  </span>
+                )}
+              </button>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold text-white">
                   2. Artist Audio Player
@@ -706,8 +757,24 @@ function MarketContent() {
 
             {/* Preview 3: Single Drop / Impulse Player */}
             <div className="bg-[#0e0e0e] border border-[#252525] rounded-2xl p-3.5 space-y-2.5">
-              <div className="bg-[#151515] border border-[#242424] rounded-xl py-2.5 px-3 flex items-center justify-center">
-                <svg viewBox="0 0 88 88" className="w-16 h-16" fill="none" aria-hidden="true">
+              <button
+                type="button"
+                onClick={() => handleIconDemoTap('drop', '/market/preview/drop')}
+                aria-label="Preview or launch Single Drop Player Demo"
+                className={`group w-full rounded-xl py-2.5 px-3 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all ${
+                  armedDemoCard === 'drop'
+                    ? 'bg-[#0f1c26] border border-sky-400 shadow-[0_0_20px_rgba(56,189,248,0.22)]'
+                    : 'bg-[#151515] hover:bg-[#0f1c26] border border-[#242424] hover:border-sky-400/60 active:scale-[0.99] shadow-sm hover:shadow-[0_0_18px_rgba(56,189,248,0.16)]'
+                }`}
+              >
+                <svg
+                  viewBox="0 0 88 88"
+                  className={`w-16 h-16 transition-transform duration-200 group-active:scale-95 ${
+                    armedDemoCard === 'drop' ? 'scale-110' : 'group-hover:scale-105'
+                  }`}
+                  fill="none"
+                  aria-hidden="true"
+                >
                   <circle cx="44" cy="44" r="36" fill="#0d1e2b" stroke="#38bdf8" strokeOpacity="0.35" strokeWidth="1.5" />
                   <path
                     d="M34 56 V24 L56 19 V50"
@@ -726,7 +793,12 @@ function MarketContent() {
                     strokeLinejoin="round"
                   />
                 </svg>
-              </div>
+                {armedDemoCard === 'drop' && (
+                  <span className="market-guide-pop text-[9px] font-extrabold uppercase tracking-wider text-sky-400">
+                    Tap to Launch Demo →
+                  </span>
+                )}
+              </button>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[11px] font-extrabold text-white">
                   3. Single Drop Player
