@@ -575,7 +575,7 @@ function MarketContent() {
               onClick={() => selectSlide('stores')}
               className="demo-cta-shine w-full bg-[#ff8c00] hover:bg-[#e07b00] text-black font-extrabold text-xs py-3 px-4 rounded-xl transition-colors cursor-pointer text-center shadow-[0_0_16px_rgba(255,140,0,0.22)]"
             >
-              Browse Store Demos →
+              Browse Demos Here →
             </button>
           </div>
         )}
@@ -840,7 +840,7 @@ function MarketContent() {
           onClick={() => openSignup('artist')}
           className="flex-shrink-0 bg-[#ff8c00] hover:bg-[#e07b00] text-black font-extrabold text-xs px-4 py-2.5 rounded-xl transition-all cursor-pointer shadow-[0_0_16px_rgba(255,140,0,0.28)]"
         >
-          Create Account →
+          Click Here →
         </button>
       </div>
 
