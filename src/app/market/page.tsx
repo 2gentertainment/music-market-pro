@@ -232,7 +232,7 @@ function MarketContent() {
 
   const TOUR_VIDEOS = {
     artist: {
-      src: 'https://square.online/uploads/b/27593217-482041110881488807/music_market_-_artist_tier_tour_533.mp4',
+      src: 'https://square.online/uploads/b/27593217-482041110881488807/music_market_artist_tier_tour_short_291.mp4',
       title: 'Artist Tier Tour & Walkthrough',
       badge: 'Artist Tier',
     },
