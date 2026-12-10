@@ -1495,21 +1495,6 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
               <p className="text-sm text-neutral-400">Manage artists signed under your Label Executive account.</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => handleCopy(rosterPlayerUrl, 'roster_player_header')}
-                className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-bold px-3.5 py-2 rounded-xl text-xs border border-neutral-700 cursor-pointer transition-all"
-              >
-                {copiedKey === 'roster_player_header' ? 'Copied Roster Player!' : 'Copy Roster Player'}
-              </button>
-              <a
-                href={rosterPlayerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-3.5 py-2 rounded-xl text-xs border border-neutral-700 transition-all"
-              >
-                Open Roster Player &rarr;
-              </a>
               <button 
                 onClick={() => {
                   if (rosterCount >= 4) {
@@ -1540,8 +1525,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                 const isSelf = artist.id === userProfileId;
                 const activeMainId = mainArtistProfileId || userProfileId;
                 const isMainArtist = artist.id === activeMainId;
-                                const targetHandle = artist.artist_handle || artist.handle || 'lakim';
-                const artistPlayerUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/artist/${targetHandle}?view=player`;
+                const targetHandle = artist.artist_handle || artist.handle || 'lakim';
 
                 const formattedArtistName = artist.artist_handle
                   ?.trim()
@@ -1582,12 +1566,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                         </button>
                       )}
 
-                      <button
-                        onClick={() => handleCopy(artistPlayerUrl, artist.id)}
-                        className="bg-neutral-800 hover:bg-neutral-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer border border-neutral-700"
-                      >
-                        {copiedKey === artist.id ? 'Copied Player Link!' : 'Copy Player Link'}
-                      </button>
+
 
                                            <button
                         type="button"
@@ -1893,7 +1872,8 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                       <a
                         href={downloadUrl}
                         download
-                        className="bg-neutral-800 hover:bg-neutral-700 text-white font-bold px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 transition-all whitespace-nowrap flex items-center gap-1"
+                        aria-label="Download Audio Master"
+                        className="bg-neutral-800 hover:bg-neutral-700 text-white font-bold p-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 transition-all whitespace-nowrap flex items-center gap-1"
                         title="Download Audio Master"
                       >
                         <svg className="w-3.5 h-3.5 text-[#ff8c00]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -1901,25 +1881,28 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                           <polyline points="7 10 12 15 17 10"></polyline>
                           <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
-                        <span>Download</span>
+                        <span className="hidden sm:inline">Download</span>
                       </a>
                     )}
 
                     {userTier !== 'free' && (
                       <button
+                        type="button"
                         onClick={() => setSelectedTrackForEdit(track)}
-                        className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 transition-all whitespace-nowrap flex items-center gap-1"
+                        aria-label="Edit Metadata"
+                        className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold p-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 transition-all whitespace-nowrap flex items-center gap-1"
                         title="Edit Metadata"
                       >
                         <svg className="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
-                        <span>Edit</span>
+                        <span className="hidden sm:inline">Edit</span>
                       </button>
                     )}
 
                     {userTier !== 'free' && !track.is_archived && (
                       <button
+                        type="button"
                         onClick={() => handleCopy(dropUrl, `drop_${track.id}`)}
                         className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-bold px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 transition-all whitespace-nowrap flex items-center gap-1"
                       >
@@ -1931,14 +1914,16 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                     )}
 
                     <button
+                      type="button"
                       onClick={() => handleDeleteTrack(track.id, track.title, track.audio_file_path, track.artwork_file_path)}
-                      className="px-2.5 py-1.5 sm:p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 cursor-pointer text-[11px] sm:text-xs flex items-center gap-1"
+                      aria-label="Delete Track"
+                      className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 cursor-pointer text-[11px] sm:text-xs flex items-center gap-1"
                       title="Delete Track"
                     >
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                       </svg>
-                      <span>Delete</span>
+                      <span className="hidden sm:inline">Delete</span>
                     </button>
                   </div>
                 </div>
@@ -2172,19 +2157,9 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
 
               {userTier === 'label' && (
                 <div className="space-y-1.5 bg-neutral-950 p-4 rounded-2xl border border-[#ff8c00]/30">
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-semibold text-[#ff8c00]">
-                      Full Roster Audio Player (All Artists in One Player)
-                    </label>
-                    <a
-                      href={rosterPlayerUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-bold text-neutral-300 hover:text-[#ff8c00] underline"
-                    >
-                      Open &rarr;
-                    </a>
-                  </div>
+                  <label className="text-xs font-semibold text-[#ff8c00] block">
+                    Full Roster Audio Player (All Artists)
+                  </label>
                   <div className="flex gap-2">
                     <input
                       type="text"
@@ -2193,6 +2168,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                       className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-2 text-base sm:text-xs text-neutral-300 focus:outline-none"
                     />
                     <button
+                      type="button"
                       onClick={() => handleCopy(rosterPlayerUrl, 'roster_player')}
                       className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-extrabold px-4 py-2 rounded-xl text-xs whitespace-nowrap cursor-pointer border border-[#ff8c00]/40 transition-all"
                     >
@@ -2204,7 +2180,9 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
 
               {userTier === 'label' && (
                 <div className="space-y-3 pt-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400">Individual Roster Audio Player Links</h4>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                    Individual Roster Audio Player &amp; Drop Catalog Links
+                  </h4>
                   {rosterArtistsList.length === 0 ? (
                     <p className="text-xs text-neutral-500 italic bg-neutral-950 p-3 rounded-xl border border-neutral-800">
                       No roster artists added yet. Add artists to generate their individual player links.
@@ -2214,10 +2192,12 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                       {rosterArtistsList.map((artist) => {
                         const isSelf = artist.id === userProfileId;
                         const targetHandle = isSelf
-  ? (artistHandle?.trim() || artist.artist_handle?.trim() || artist.handle?.trim() || '')
-  : (artist.artist_handle?.trim() || artist.handle?.trim() || '');
+                          ? (artistHandle?.trim() || artist.artist_handle?.trim() || artist.handle?.trim() || '')
+                          : (artist.artist_handle?.trim() || artist.handle?.trim() || '');
 
-const artistPlayerUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/artist/${targetHandle}`;
+                        const artistPlayerUrl = `${baseUrl}/artist/${targetHandle}`;
+                        const artistDropsCatalogUrl = `${baseUrl}/drops/${targetHandle}`;
+                        const dropCopyKey = `drops_${artist.id}`;
 
                         const formattedModalHandle = artist.artist_handle
                           ?.trim()
@@ -2235,49 +2215,59 @@ const artistPlayerUrl = `${typeof window !== 'undefined' ? window.location.origi
                           ? (artist.stage_name?.trim() || artist.name || artist.handle || 'Main Artist')
                           : resolvedRosterLabel;
 
-
                         return (
-                          <div key={artist.id} className="bg-neutral-950 border border-neutral-800 p-4 rounded-xl flex justify-between items-center">
-                            <div className="flex items-center gap-3">
-                              <div>
-                                <h4 className="text-sm font-bold text-white">
-                                  {displayName} {isSelf && <span className="text-[10px] bg-[#ff8c00]/20 text-[#ff8c00] px-2 py-0.5 rounded-full ml-2">Main Artist</span>}
-                                </h4>
-                                <span className="text-xs text-[#ff8c00]">Handle: @{targetHandle}</span>
-                              </div>
+                          <div
+                            key={artist.id}
+                            className="bg-neutral-950 border border-neutral-800 p-3.5 sm:p-4 rounded-xl flex items-center justify-between gap-2.5"
+                          >
+                            <div className="min-w-0">
+                              <h4 className="text-xs sm:text-sm font-bold text-white truncate flex items-center gap-1.5">
+                                <span className="truncate">{displayName}</span>
+                                {isSelf && (
+                                  <span className="text-[9px] sm:text-[10px] bg-[#ff8c00]/20 text-[#ff8c00] px-2 py-0.5 rounded-full flex-shrink-0">
+                                    Main Artist
+                                  </span>
+                                )}
+                              </h4>
+                              <span className="text-[11px] sm:text-xs text-[#ff8c00] truncate block">
+                                Handle: @{targetHandle}
+                              </span>
                             </div>
-                            <div className="flex items-center gap-3">
+
+                            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                               <button
+                                type="button"
                                 onClick={() => handleCopy(artistPlayerUrl, artist.id)}
-                                className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-3 py-1.5 rounded-lg text-xs cursor-pointer border border-neutral-700"
+                                className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-2.5 sm:px-3 py-1.5 rounded-lg text-xs cursor-pointer border border-neutral-700 whitespace-nowrap transition-all"
                               >
-                                {copiedKey === artist.id ? 'Copied Player Link!' : 'Copy Player Link'}
+                                {copiedKey === artist.id ? 'Copied!' : 'Copy Player Link'}
                               </button>
 
-                              {!isSelf && (
-                                <button
-                                  onClick={async () => {
-                                    if (!confirm(`Are you sure you want to remove @${artist.handle} from your roster?`)) return;
-                                    try {
-                                      const { error } = await _supabase
-                                        .from('profiles')
-                                        .update({ parent_label_id: null, updated_at: new Date().toISOString() })
-                                        .eq('id', artist.id);
-
-                                      if (error) {
-                                        alert(`Failed to remove artist from roster: ${error.message}`);
-                                        return;
-                                      }
-                                      verifyAndLoadWorkspace();
-                                    } catch (err: any) {
-                                      alert(`Failed to remove artist: ${err?.message || 'Unknown error'}`);
-                                    }
-                                  }}
-                                  className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 cursor-pointer text-xs"
+                              <button
+                                type="button"
+                                onClick={() => handleCopy(artistDropsCatalogUrl, dropCopyKey)}
+                                title={`Copy @${targetHandle} Drop Catalog Link`}
+                                aria-label={`Copy @${targetHandle} Drop Catalog Link`}
+                                className="bg-[#ff8c00]/15 hover:bg-[#ff8c00]/25 text-[#ff8c00] font-bold p-1.5 sm:px-3 sm:py-1.5 rounded-lg text-xs cursor-pointer border border-[#ff8c00]/40 whitespace-nowrap inline-flex items-center gap-1.5 transition-all"
+                              >
+                                <svg
+                                  className="w-3.5 h-3.5 text-[#ff8c00] flex-shrink-0"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2.5"
+                                  viewBox="0 0 24 24"
+                                  aria-hidden="true"
                                 >
-                                  Remove
-                                </button>
-                              )}
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z"
+                                  />
+                                </svg>
+                                <span className="hidden sm:inline">
+                                  {copiedKey === dropCopyKey ? 'Copied Drop Link!' : 'Drop Catalog Link'}
+                                </span>
+                              </button>
                             </div>
                           </div>
                         );
