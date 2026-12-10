@@ -1553,7 +1553,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                       </div>
                       <div className="text-[10px] text-[#ff8c00] truncate">@{targetHandle} (Audio Player)</div>
                     </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 flex-wrap justify-start sm:justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-900">
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 flex-wrap justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-900">
 
                       {!isMainArtist && (
                         <button
@@ -1704,10 +1704,10 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
               <p className="text-sm text-neutral-400">Upload new masters, manage track metadata, and set pricing controls.</p>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap ml-auto">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end ml-auto">
               <button 
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className={`font-bold px-3 py-2 rounded-xl text-xs border cursor-pointer transition-all flex items-center gap-1.5 ${
+                className={`font-bold px-2.5 sm:px-3 py-2 rounded-xl text-xs border cursor-pointer transition-all flex items-center gap-1.5 whitespace-nowrap ${
                   isSearchOpen ? 'bg-[#ff8c00] text-neutral-950 border-[#ff8c00]' : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-neutral-700'
                 }`}
               >
@@ -1719,15 +1719,15 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
               </button>
               <button 
                 onClick={() => setIsReorderModalOpen(true)}
-                className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-4 py-2 rounded-xl text-xs border border-neutral-700 cursor-pointer"
+                className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-2.5 sm:px-4 py-2 rounded-xl text-xs border border-neutral-700 cursor-pointer whitespace-nowrap"
               >
                 Reorder Tracks
               </button>
               <button 
                 onClick={() => setIsUploadModalOpen(true)}
-                className="bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-bold px-4 py-2 rounded-xl text-xs cursor-pointer"
+                className="bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-bold px-3 sm:px-4 py-2 rounded-xl text-xs cursor-pointer whitespace-nowrap"
               >
-                + Upload Track
+                + Upload
               </button>
             </div>
           </div>
@@ -1865,7 +1865,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                     <span className="sm:hidden text-xs font-bold text-emerald-400 flex-shrink-0">${track.price}</span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-start sm:justify-end flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-900">
+                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-900">
                     <span className="hidden sm:inline text-sm font-bold text-emerald-400">${track.price}</span>
 
                     {downloadUrl && (
@@ -2198,6 +2198,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                         const artistPlayerUrl = `${baseUrl}/artist/${targetHandle}`;
                         const artistDropsCatalogUrl = `${baseUrl}/drops/${targetHandle}`;
                         const dropCopyKey = `drops_${artist.id}`;
+                        const isDropCopied = copiedKey === dropCopyKey;
 
                         const formattedModalHandle = artist.artist_handle
                           ?.trim()
@@ -2246,26 +2247,47 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                               <button
                                 type="button"
                                 onClick={() => handleCopy(artistDropsCatalogUrl, dropCopyKey)}
-                                title={`Copy @${targetHandle} Drop Catalog Link`}
-                                aria-label={`Copy @${targetHandle} Drop Catalog Link`}
-                                className="bg-[#ff8c00]/15 hover:bg-[#ff8c00]/25 text-[#ff8c00] font-bold p-1.5 sm:px-3 sm:py-1.5 rounded-lg text-xs cursor-pointer border border-[#ff8c00]/40 whitespace-nowrap inline-flex items-center gap-1.5 transition-all"
+                                title={isDropCopied ? 'Copied Drop Link!' : `Copy @${targetHandle} Drop Catalog Link`}
+                                aria-label={isDropCopied ? 'Copied Drop Link!' : `Copy @${targetHandle} Drop Catalog Link`}
+                                className={`font-bold p-1.5 sm:px-3 sm:py-1.5 rounded-lg text-xs cursor-pointer border whitespace-nowrap inline-flex items-center gap-1.5 transition-all duration-200 ${
+                                  isDropCopied
+                                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400 ring-2 ring-emerald-400/50 shadow-lg shadow-emerald-500/25 scale-105'
+                                    : 'bg-[#ff8c00]/15 hover:bg-[#ff8c00]/25 text-[#ff8c00] border-[#ff8c00]/40'
+                                }`}
                               >
-                                <svg
-                                  className="w-3.5 h-3.5 text-[#ff8c00] flex-shrink-0"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2.5"
-                                  viewBox="0 0 24 24"
-                                  aria-hidden="true"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    d="M13 10V3L4 14h7v7l9-11h-7z"
-                                  />
-                                </svg>
+                                {isDropCopied ? (
+                                  <svg
+                                    className="w-3.5 h-3.5 text-emerald-300 flex-shrink-0"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      d="M5 13l4 4L19 7"
+                                    />
+                                  </svg>
+                                ) : (
+                                  <svg
+                                    className="w-3.5 h-3.5 text-[#ff8c00] flex-shrink-0"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2.5"
+                                    viewBox="0 0 24 24"
+                                    aria-hidden="true"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      d="M13 10V3L4 14h7v7l9-11h-7z"
+                                    />
+                                  </svg>
+                                )}
                                 <span className="hidden sm:inline">
-                                  {copiedKey === dropCopyKey ? 'Copied Drop Link!' : 'Drop Catalog Link'}
+                                  {isDropCopied ? 'Copied Drop Link!' : 'Drop Catalog Link'}
                                 </span>
                               </button>
                             </div>
