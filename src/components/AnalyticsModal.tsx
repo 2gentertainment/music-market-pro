@@ -94,12 +94,13 @@ export default function AnalyticsModal({
     if (tf === 'all') return null;
     const now = new Date();
     if (tf === 'today') {
-      now.setHours(0, 0, 0, 0);
-      return now.toISOString();
+      const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      return startOfDay.toISOString();
     }
     const days = tf === '7d' ? 7 : 30;
-    now.setDate(now.setDate(now.getDate() - days));
-    return now.toISOString();
+    const startDate = new Date(now);
+    startDate.setDate(now.getDate() - days);
+    return startDate.toISOString();
   }
 
   useEffect(() => {
