@@ -114,14 +114,10 @@ export default function AnalyticsModal({
     if (!isOpen || typeof document === 'undefined') return;
 
     const previousBodyOverflow = document.body.style.overflow;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-
     document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
 
     return () => {
       document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overflow = previousHtmlOverflow;
     };
   }, [isOpen]);
 
@@ -326,8 +322,8 @@ export default function AnalyticsModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-neutral-950/85 backdrop-blur-md flex items-center justify-center z-50 p-4 touch-manipulation overscroll-contain">
-      <div className="bg-neutral-900 border border-purple-500/35 rounded-3xl w-full max-w-4xl p-6 space-y-6 text-left shadow-2xl animate-fadeIn max-h-[90vh] overflow-y-auto overscroll-contain touch-manipulation">
+    <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/85 backdrop-blur-md flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto overscroll-y-contain touch-manipulation">
+      <div className="bg-neutral-900 border border-purple-500/35 rounded-3xl w-full max-w-4xl p-4 sm:p-6 my-auto space-y-5 sm:space-y-6 text-left shadow-2xl animate-fadeIn max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
         
         {/* Modal Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-neutral-800 pb-4">
