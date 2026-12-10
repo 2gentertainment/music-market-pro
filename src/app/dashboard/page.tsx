@@ -2123,11 +2123,11 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
             <div className="flex justify-between items-center border-b border-neutral-800 pb-4">
               <div>
                 <h3 className="font-extrabold text-xl text-white">
-                  {userTier === 'label' ? 'Label Storefront & Roster Player Links' : 'Your Storefront Link'}
+                  {userTier === 'label' ? 'Label Roster Links' : 'Your Storefront Link'}
                 </h3>
                 <p className="text-xs text-neutral-400 mt-0.5">
                   {userTier === 'label' 
-                    ? 'Share your master label storefront or individual artist audio player links.' 
+                    ? 'Share your label storefront or individual artist links.' 
                     : 'Share your player link directly with fans.'}
                 </p>
               </div>
@@ -2181,7 +2181,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
               {userTier === 'label' && (
                 <div className="space-y-3 pt-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                    Individual Roster Audio Player &amp; Drop Catalog Links
+                    Individual Roster Links
                   </h4>
                   {rosterArtistsList.length === 0 ? (
                     <p className="text-xs text-neutral-500 italic bg-neutral-950 p-3 rounded-xl border border-neutral-800">
