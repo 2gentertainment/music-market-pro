@@ -1732,37 +1732,40 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
             </div>
           </div>
 
-          {filteredTracks.length > 0 && (
-            <div className="flex items-center gap-2 flex-wrap">
-              <label className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-3 py-1.5 rounded-xl text-xs border border-neutral-700 cursor-pointer flex items-center gap-2 select-none">
-                <input
-                  type="checkbox"
-                  checked={
-                    filteredTracks.length > 0 &&
-                    filteredTracks.every((t) => selectedTrackIds.some((id) => String(id) === String(t.id)))
-                  }
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setSelectedTrackIds(filteredTracks.map((t) => t.id));
-                    } else {
-                      setSelectedTrackIds([]);
+          {filteredTracks.length > 0 && selectedTrackIds.length > 0 && (
+            <div className="flex items-center justify-between gap-2 flex-wrap bg-neutral-950/90 border border-neutral-800 px-3 py-2 rounded-xl animate-fadeIn">
+              <div className="flex items-center gap-3">
+                <label className="text-neutral-200 font-bold text-xs cursor-pointer flex items-center gap-2 select-none">
+                  <input
+                    type="checkbox"
+                    checked={
+                      filteredTracks.length > 0 &&
+                      filteredTracks.every((t) => selectedTrackIds.some((id) => String(id) === String(t.id)))
                     }
-                  }}
-                  className="w-3.5 h-3.5 rounded accent-[#ff8c00] cursor-pointer"
-                />
-                <span>Select All</span>
-              </label>
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedTrackIds(filteredTracks.map((t) => t.id));
+                      } else {
+                        setSelectedTrackIds([]);
+                      }
+                    }}
+                    className="w-3.5 h-3.5 rounded accent-[#ff8c00] cursor-pointer"
+                  />
+                  <span>Select All</span>
+                </label>
+                <span className="text-[11px] text-neutral-400">
+                  {selectedTrackIds.length} selected
+                </span>
+              </div>
 
-              {selectedTrackIds.length > 0 && (
-                <button
-                  type="button"
-                  disabled={isDeletingBulk}
-                  onClick={handleDeleteSelectedTracks}
-                  className="bg-red-500/15 hover:bg-red-500/25 text-red-400 font-bold px-3.5 py-1.5 rounded-xl text-xs border border-red-500/40 cursor-pointer disabled:opacity-50"
-                >
-                  {isDeletingBulk ? 'Removing...' : `Delete Selected (${selectedTrackIds.length})`}
-                </button>
-              )}
+              <button
+                type="button"
+                disabled={isDeletingBulk}
+                onClick={handleDeleteSelectedTracks}
+                className="bg-red-500/15 hover:bg-red-500/25 text-red-400 font-bold px-3 py-1.5 rounded-lg text-xs border border-red-500/40 cursor-pointer disabled:opacity-50"
+              >
+                {isDeletingBulk ? 'Removing...' : `Delete (${selectedTrackIds.length})`}
+              </button>
             </div>
           )}
         </div>
