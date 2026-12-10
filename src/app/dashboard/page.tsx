@@ -107,6 +107,18 @@ function DashboardContent() {
   // Copy feedback state
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  useEffect(() => {
+    const isAnyInlineModalOpen = isShareModalOpen || isSupportModalOpen || isLabelSetupModalOpen;
+    if (!isAnyInlineModalOpen || typeof document === 'undefined') return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+    };
+  }, [isShareModalOpen, isSupportModalOpen, isLabelSetupModalOpen]);
+
   // Welcome email & Home Screen web app prompt state (button-triggered only)
   const [isStandaloneApp, setIsStandaloneApp] = useState(false);
   const [isSocialInAppBrowser, setIsSocialInAppBrowser] = useState(false);
@@ -2121,8 +2133,8 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
 
       {/* Share / Copy Links Modal */}
       {isShareModalOpen && (
-        <div className="fixed inset-0 bg-neutral-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 touch-manipulation">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg p-6 space-y-6 text-left shadow-2xl touch-manipulation">
+        <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto overscroll-y-contain touch-manipulation">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg p-4 sm:p-6 my-auto space-y-5 sm:space-y-6 text-left shadow-2xl max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
             <div className="flex justify-between items-center border-b border-neutral-800 pb-4">
               <div>
                 <h3 className="font-extrabold text-xl text-white">
@@ -2317,8 +2329,8 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
 
       {/* Direct Contact Support Modal */}
       {isSupportModalOpen && (
-        <div className="fixed inset-0 bg-neutral-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 touch-manipulation">
-          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-md p-6 space-y-6 text-left shadow-2xl animate-fadeIn touch-manipulation">
+        <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto overscroll-y-contain touch-manipulation">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-md p-4 sm:p-6 my-auto space-y-5 sm:space-y-6 text-left shadow-2xl animate-fadeIn max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
             <div className="flex justify-between items-center border-b border-neutral-800 pb-4">
               <div>
                 <h3 className="font-extrabold text-xl text-white">Contact Music Market</h3>
@@ -2497,8 +2509,8 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
       )}
 
       {isLabelSetupModalOpen && (
-        <div className="fixed inset-0 bg-neutral-950/90 backdrop-blur-md flex items-center justify-center z-50 p-4 touch-manipulation">
-          <div className="bg-neutral-900 border border-[#ff8c00]/50 rounded-3xl w-full max-w-md p-6 space-y-6 text-left shadow-2xl animate-fadeIn touch-manipulation">
+        <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/90 backdrop-blur-md flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto overscroll-y-contain touch-manipulation">
+          <div className="bg-neutral-900 border border-[#ff8c00]/50 rounded-3xl w-full max-w-md p-4 sm:p-6 my-auto space-y-5 sm:space-y-6 text-left shadow-2xl animate-fadeIn max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
             <div className="border-b border-neutral-800 pb-4">
               <span className="text-[10px] bg-[#ff8c00] text-neutral-950 font-black uppercase px-2.5 py-0.5 rounded-md">
                 Executive Action Required
@@ -2616,6 +2628,17 @@ function GlobalAlbumReorderModal({
     setList(albums);
   }, [albums, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+
+    const previousBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const move = (index: number, dir: 'up' | 'down') => {
@@ -2653,8 +2676,8 @@ function GlobalAlbumReorderModal({
 
 
   return (
-    <div className="fixed inset-0 bg-neutral-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-4 touch-manipulation">
-      <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg p-6 space-y-6 text-left shadow-2xl touch-manipulation">
+    <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto overscroll-y-contain touch-manipulation">
+      <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg p-4 sm:p-6 my-auto space-y-5 sm:space-y-6 text-left shadow-2xl max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
         <div className="flex justify-between items-center border-b border-neutral-800 pb-4">
           <div>
             <h3 className="font-extrabold text-xl text-white">Reorder Albums</h3>
