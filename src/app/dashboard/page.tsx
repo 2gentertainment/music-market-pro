@@ -2241,7 +2241,7 @@ const artistPlayerUrl = `${typeof window !== 'undefined' ? window.location.origi
                             <div className="flex items-center gap-3">
                               <div>
                                 <h4 className="text-sm font-bold text-white">
-                                  {displayName} {isSelf && <span className="text-[10px] bg-[#ff8c00]/20 text-[#ff8c00] px-2 py-0.5 rounded-full ml-2">Main Artist (Slot 1)</span>}
+                                  {displayName} {isSelf && <span className="text-[10px] bg-[#ff8c00]/20 text-[#ff8c00] px-2 py-0.5 rounded-full ml-2">Main Artist</span>}
                                 </h4>
                                 <span className="text-xs text-[#ff8c00]">Handle: @{targetHandle}</span>
                               </div>
