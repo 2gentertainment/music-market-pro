@@ -137,7 +137,6 @@ export default function EditArtistModal({
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Artist One"
               className="w-full bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-4 py-2.5 text-base sm:text-sm text-white outline-none"
-              autoFocus
             />
           </div>
 
