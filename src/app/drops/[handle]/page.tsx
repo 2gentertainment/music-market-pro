@@ -1,0 +1,359 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import { supabase as _supabase } from '@/utils/supabase';
+
+export default function ArtistDropCatalogPage() {
+  const params = useParams<{ handle: string }>();
+  const rawHandle = decodeURIComponent(params?.handle || '').trim();
+  const cleanHandle = rawHandle.replace(/^@+/, '');
+
+  const [tracks, setTracks] = useState<Array<any>>([]);
+  const [artistProfile, setArtistProfile] = useState<any | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadArtistDropCatalog() {
+      if (!cleanHandle) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const { data: profileMatch } = await _supabase
+          .from('profiles')
+          .select('*')
+          .or(`artist_handle.ilike.${cleanHandle},handle.ilike.${cleanHandle}`)
+          .limit(1)
+          .maybeSingle();
+
+        if (!cancelled && profileMatch) {
+          setArtistProfile(profileMatch);
+        }
+
+        // Check if this artist is the designated Main Artist for a parent label
+        const targetHandlesLower = new Set(
+          [
+            cleanHandle,
+            profileMatch?.artist_handle,
+            profileMatch?.handle,
+          ]
+            .map((h) => String(h || '').trim().replace(/^@+/, '').toLowerCase())
+            .filter(Boolean)
+        );
+
+        if (profileMatch?.parent_label_id) {
+          const { data: parentLabel } = await _supabase
+            .from('profiles')
+            .select('id, handle, artist_handle, main_artist_profile_id')
+            .eq('id', profileMatch.parent_label_id)
+            .maybeSingle();
+
+          if (parentLabel && parentLabel.main_artist_profile_id === profileMatch.id) {
+            if (parentLabel.handle) {
+              targetHandlesLower.add(parentLabel.handle.trim().replace(/^@+/, '').toLowerCase());
+            }
+            if (parentLabel.artist_handle) {
+              targetHandlesLower.add(parentLabel.artist_handle.trim().replace(/^@+/, '').toLowerCase());
+            }
+          }
+        }
+
+        const { data, error } = await _supabase
+          .from('tracks_pro')
+          .select('*')
+          .is('deleted_at', null)
+          .order('track_order', { ascending: true, nullsFirst: false });
+
+        if (error) throw error;
+
+        if (!cancelled) {
+          const filtered = (data || []).filter((t) => {
+            if (t.audio_file_path && String(t.audio_file_path).includes('v1-legacy')) {
+              return false;
+            }
+            const rowHandle = String(t.artist_handle || '')
+              .trim()
+              .replace(/^@+/, '')
+              .toLowerCase();
+            return targetHandlesLower.has(rowHandle);
+          });
+          setTracks(filtered);
+        }
+      } catch (err) {
+        console.error('Error loading artist drop catalog:', err);
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadArtistDropCatalog();
+    return () => {
+      cancelled = true;
+    };
+  }, [cleanHandle]);
+
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://musicmarket.app';
+
+  const resolvedHandle =
+    artistProfile?.artist_handle?.trim() || artistProfile?.handle?.trim() || cleanHandle;
+
+  // Audio / Impulse Player link for this artist
+  const audioPlayerUrl = `${origin}/artist/${encodeURIComponent(resolvedHandle)}`;
+
+  const handleCopy = (url: string, key: string) => {
+    navigator.clipboard.writeText(url);
+    setCopiedKey(key);
+    setTimeout(() => {
+      setCopiedKey((prev) => (prev === key ? null : prev));
+    }, 2200);
+  };
+
+  const formattedHandleTitle = cleanHandle
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+  const displayArtistName =
+    artistProfile?.stage_name?.trim() ||
+    artistProfile?.name?.trim() ||
+    formattedHandleTitle ||
+    'Artist';
+
+  const filteredTracks = tracks.filter((t) => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      t.title?.toLowerCase().includes(q) ||
+      t.album_name?.toLowerCase().includes(q) ||
+      t.artist_handle?.toLowerCase().includes(q)
+    );
+  });
+
+  return (
+    <main className="min-h-screen w-full bg-neutral-950 text-white px-3 py-6 sm:px-6 sm:py-8 flex flex-col items-center touch-manipulation selection:bg-[#ff8c00] selection:text-black">
+      <div className="w-full max-w-4xl space-y-6 text-left">
+        {/* Top Artist Header & Copy Audio Player Link */}
+        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="min-w-0 space-y-1">
+            <span className="inline-block text-[10px] font-black uppercase tracking-wider text-[#ff8c00] bg-[#ff8c00]/10 border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-md">
+              Artist Drop Catalog
+            </span>
+            <h1 className="text-2xl font-extrabold text-white truncate pt-0.5">
+              {displayArtistName}
+            </h1>
+            <p className="text-xs text-[#ff8c00] font-bold truncate">@{resolvedHandle}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleCopy(audioPlayerUrl, 'audio_player')}
+            className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-extrabold px-4 py-2.5 rounded-xl text-xs border border-[#ff8c00]/40 cursor-pointer transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap flex-shrink-0"
+          >
+            <svg
+              className="w-4 h-4 text-[#ff8c00]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+              />
+            </svg>
+            <span>
+              {copiedKey === 'audio_player' ? 'Copied Audio Player Link!' : 'Copy Audio Player Link'}
+            </span>
+          </button>
+        </div>
+
+        {/* Catalogue & Drop Links Section (Read-Only: No Edit or Delete) */}
+        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div className="flex justify-between items-start sm:items-center flex-wrap gap-3">
+            <div>
+              <h2 className="font-semibold text-lg text-[#ff8c00]">Catalogue &amp; Drop Links</h2>
+              <p className="text-sm text-neutral-400">
+                Download songs or copy individual drop links for social posts and promos.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(!isSearchOpen)}
+              className={`font-bold px-3 py-2 rounded-xl text-xs border cursor-pointer transition-all flex items-center gap-1.5 ${
+                isSearchOpen
+                  ? 'bg-[#ff8c00] text-neutral-950 border-[#ff8c00]'
+                  : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-neutral-700'
+              }`}
+            >
+              <svg
+                className="w-3.5 h-3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <span>{isSearchOpen ? 'Hide Search' : 'Search'}</span>
+            </button>
+          </div>
+
+          {isSearchOpen && (
+            <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800 space-y-2">
+              <div className="flex justify-between items-center">
+                <label className="text-xs text-neutral-400 font-bold uppercase tracking-wider">
+                  Filter Catalogue
+                </label>
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="text-xs text-[#ff8c00] hover:underline cursor-pointer"
+                  >
+                    Clear filter
+                  </button>
+                )}
+              </div>
+              <input
+                type="text"
+                placeholder="Search by track title or album..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-neutral-900 border border-neutral-800 focus:border-[#ff8c00] px-4 py-2.5 rounded-xl text-base sm:text-xs text-white outline-none touch-manipulation"
+                autoFocus
+              />
+            </div>
+          )}
+
+          {loading ? (
+            <div className="text-center py-8 text-neutral-500 text-xs">Loading catalogue...</div>
+          ) : filteredTracks.length === 0 ? (
+            <div className="text-center py-8 text-neutral-500 text-xs bg-neutral-950 rounded-xl border border-neutral-800">
+              {searchQuery
+                ? `No tracks found matching "${searchQuery}"`
+                : `No tracks found for @${resolvedHandle}.`}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredTracks.map((track) => {
+                const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+                const trackHandle = (track.artist_handle || resolvedHandle).trim();
+                const dropUrl = `${origin}/artist/${encodeURIComponent(trackHandle)}?drop=${track.id}`;
+                const downloadUrl =
+                  track.audio_file_path && supabaseUrl
+                    ? track.audio_file_path.startsWith('http')
+                      ? track.audio_file_path
+                      : `${supabaseUrl}/storage/v1/object/public/v2-audio-vault/${track.audio_file_path}`
+                    : null;
+                const artworkUrl =
+                  track.artwork_url ||
+                  (track.artwork_file_path && supabaseUrl
+                    ? `${supabaseUrl}/storage/v1/object/public/v2-cover-art/${track.artwork_file_path}`
+                    : null);
+
+                const dropCopyKey = `drop_${track.id}`;
+                const isDropCopied = copiedKey === dropCopyKey;
+
+                return (
+                  <div
+                    key={track.id}
+                    className="bg-neutral-950 border border-neutral-800/80 p-3.5 sm:p-4 rounded-xl flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4"
+                  >
+                    <div className="flex items-center justify-between sm:justify-start gap-3 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-lg bg-neutral-900 border border-neutral-800 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                          {artworkUrl ? (
+                            <img
+                              src={artworkUrl}
+                              alt={track.title}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="text-[9px] font-black text-neutral-600">ART</span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold text-white truncate">{track.title}</h3>
+                          <span className="text-xs text-neutral-500 truncate block">
+                            {track.album_name ? `Album: ${track.album_name}` : 'Direct Download Enabled'}
+                            {trackHandle ? ` • @${trackHandle}` : ''}
+                          </span>
+                        </div>
+                      </div>
+
+
+                    </div>
+
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-start sm:justify-end flex-shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-900">
+
+
+                      {downloadUrl && (
+                        <a
+                          href={downloadUrl}
+                          download
+                          className="bg-neutral-800 hover:bg-neutral-700 text-white font-bold px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 transition-all whitespace-nowrap flex items-center gap-1"
+                          title="Download Audio Master"
+                        >
+                          <svg
+                            className="w-3.5 h-3.5 text-[#ff8c00]"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                          >
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" y1="15" x2="12" y2="3" />
+                          </svg>
+                          <span>Download</span>
+                        </a>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleCopy(dropUrl, dropCopyKey)}
+                        className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-bold px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 transition-all whitespace-nowrap flex items-center gap-1"
+                      >
+                        <svg
+                          className="w-3.5 h-3.5 text-[#ff8c00]"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.5"
+                          viewBox="0 0 24 24"
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M13 10V3L4 14h7v7l9-11h-7z"
+                          />
+                        </svg>
+                        <span>{isDropCopied ? 'Copied!' : 'Drop Link'}</span>
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}
