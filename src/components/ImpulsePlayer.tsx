@@ -629,35 +629,45 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
               Buy &amp; Support Indie Music
             </span>
 
-            <div className="group h-[20px] overflow-hidden relative flex-shrink-0 w-full">
-  <a
-    href="/create"
-    target="_blank"
-    rel="noopener noreferrer"
-    className="block w-full h-full no-underline"
-  >
-    <div className="mm-impulse-promo-track">
-      <div className="h-[20px] flex items-center justify-center gap-1.5 text-[10px] text-[#888] tracking-[0.3px] flex-shrink-0">
-        <span className="inline-flex items-end gap-[2px] h-[11px]" aria-hidden="true">
-          <span className="w-[2px] h-full bg-[#ff8c00]" />
-          <span className="w-[2px] h-[7px] bg-[#ff8c00]" />
-          <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
-          <span className="w-[2px] h-[4px] bg-[#ff8c00]" />
-          <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
-          <span className="w-[2px] h-[9px] bg-[#2ecc71]" />
-          <span className="w-[2px] h-full bg-[#ff8c00]" />
-        </span>
-        <span>Powered by</span>
-        <span className="font-bold text-white">Music Market</span>
-        <span>&middot;</span>
-        <span className="underline text-[#ff8c00] font-semibold">Create Your Account Now</span>
+            {/* Line 3: Quick bundle perk callout */}
+            <span className="animate-buy-line-3 absolute inset-0 flex items-center justify-center whitespace-nowrap text-xs sm:text-[13px] tracking-tight">
+              Includes: MP3, Stream Links &amp; Ringtones!
+            </span>
+          </span>
+        </button>
+
+        {/* Powered by Music Market Stamp */}
+        <div className="group h-[20px] overflow-hidden relative flex-shrink-0 w-full">
+          <a
+            href="/create"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full h-full no-underline"
+          >
+            <div className="mm-impulse-promo-track">
+              <div className="h-[20px] flex items-center justify-center gap-1.5 text-[10px] text-[#888] tracking-[0.3px] flex-shrink-0">
+                <span className="inline-flex items-end gap-[2px] h-[11px]" aria-hidden="true">
+                  <span className="w-[2px] h-full bg-[#ff8c00]" />
+                  <span className="w-[2px] h-[7px] bg-[#ff8c00]" />
+                  <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
+                  <span className="w-[2px] h-[4px] bg-[#ff8c00]" />
+                  <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
+                  <span className="w-[2px] h-[9px] bg-[#2ecc71]" />
+                  <span className="w-[2px] h-full bg-[#ff8c00]" />
+                </span>
+                <span>Powered by</span>
+                <span className="font-bold text-white">Music Market</span>
+                <span>&middot;</span>
+                <span className="underline text-[#ff8c00] font-semibold">Create Your Account Now</span>
+              </div>
+              <div className="h-[20px] flex items-center justify-center flex-shrink-0">
+                <span className="mm-impulse-promo-hype">More Streams, More Sales, More Fans</span>
+              </div>
+            </div>
+          </a>
+        </div>
+
       </div>
-      <div className="h-[20px] flex items-center justify-center flex-shrink-0">
-        <span className="mm-impulse-promo-hype">More Streams, More Sales, More Fans</span>
-      </div>
-    </div>
-  </a>
-</div>
 
       <audio 
         ref={audioRef} 
