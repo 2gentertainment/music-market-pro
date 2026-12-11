@@ -516,14 +516,7 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
       <div className="w-full max-w-[420px] max-h-full mx-auto bg-neutral-900 border border-neutral-800 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col items-center justify-between gap-3 sm:gap-4 relative overflow-hidden touch-manipulation">
         
         {/* Header Branding */}
-        <div className="flex flex-col items-center gap-1.5 text-center">
-          {isTwoGBrand && (
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff8c00] shadow-[0_0_8px_#ff8c00]" />
-              <span>2G Entertainment</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ff8c00] shadow-[0_0_8px_#ff8c00]" />
-            </div>
-          )}
+        <div className="text-center">
           <span className="text-[10px] bg-[#ff8c00]/15 border border-[#ff8c00]/40 text-[#ff8c00] px-3.5 py-1 rounded-full font-extrabold uppercase tracking-widest shadow-[0_0_15px_rgba(255,140,0,0.25)]">
             Official Single Drop
           </span>
@@ -638,33 +631,26 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
 
         {/* Powered by Music Market Stamp (2G Account Only) */}
         {isTwoGBrand && (
-          <div className="group h-[20px] overflow-hidden relative flex-shrink-0 w-full">
+          <div className="flex-shrink-0 w-full text-center">
             <a
               href="/create"
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full h-full no-underline"
+              className="inline-flex items-center justify-center gap-1.5 text-[10px] text-[#888] hover:text-white transition-colors tracking-[0.3px] no-underline"
             >
-              <div className="mm-impulse-promo-track">
-                <div className="h-[20px] flex items-center justify-center gap-1.5 text-[10px] text-[#888] tracking-[0.3px] flex-shrink-0">
-                  <span className="inline-flex items-end gap-[2px] h-[11px]" aria-hidden="true">
-                    <span className="w-[2px] h-full bg-[#ff8c00]" />
-                    <span className="w-[2px] h-[7px] bg-[#ff8c00]" />
-                    <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
-                    <span className="w-[2px] h-[4px] bg-[#ff8c00]" />
-                    <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
-                    <span className="w-[2px] h-[9px] bg-[#2ecc71]" />
-                    <span className="w-[2px] h-full bg-[#ff8c00]" />
-                  </span>
-                  <span>Powered by</span>
-                  <span className="font-bold text-white">Music Market</span>
-                  <span>&middot;</span>
-                  <span className="underline text-[#ff8c00] font-semibold">Create Your Account Now</span>
-                </div>
-                <div className="h-[20px] flex items-center justify-center flex-shrink-0">
-                  <span className="mm-impulse-promo-hype">More Streams, More Sales, More Fans</span>
-                </div>
-              </div>
+              <span className="inline-flex items-end gap-[2px] h-[11px]" aria-hidden="true">
+                <span className="w-[2px] h-full bg-[#ff8c00]" />
+                <span className="w-[2px] h-[7px] bg-[#ff8c00]" />
+                <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
+                <span className="w-[2px] h-[4px] bg-[#ff8c00]" />
+                <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
+                <span className="w-[2px] h-[9px] bg-[#2ecc71]" />
+                <span className="w-[2px] h-full bg-[#ff8c00]" />
+              </span>
+              <span>Powered by</span>
+              <span className="font-bold text-white">Music Market</span>
+              <span>&middot;</span>
+              <span className="underline text-[#ff8c00] font-semibold">Create Your Account Now</span>
             </a>
           </div>
         )}
