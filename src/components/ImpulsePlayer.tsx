@@ -375,6 +375,48 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
         .animate-shine {
           animation: shine 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
+
+        /* 8.5s total loop: Line 1 holds ~5s, Line 2 ~1.75s, Line 3 ~1.75s */
+        @keyframes tickerSlot1 {
+          0%, 54% { transform: translateY(0%); opacity: 1; }
+          60%, 94% { transform: translateY(-110%); opacity: 0; }
+          100% { transform: translateY(0%); opacity: 1; }
+        }
+
+        @keyframes tickerSlot2 {
+          0%, 54% { transform: translateY(110%); opacity: 0; }
+          60%, 74% { transform: translateY(0%); opacity: 1; }
+          80%, 100% { transform: translateY(-110%); opacity: 0; }
+        }
+
+        @keyframes tickerSlot3 {
+          0%, 74% { transform: translateY(110%); opacity: 0; }
+          80%, 94% { transform: translateY(0%); opacity: 1; }
+          100% { transform: translateY(-110%); opacity: 0; }
+        }
+
+        .animate-buy-line-1 {
+          animation: tickerSlot1 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .animate-buy-line-2 {
+          animation: tickerSlot2 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+        .animate-buy-line-3 {
+          animation: tickerSlot3 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .animate-buy-line-1,
+          .animate-buy-line-2,
+          .animate-buy-line-3 {
+            animation: none !important;
+            transform: none !important;
+          }
+          .animate-buy-line-2,
+          .animate-buy-line-3 {
+            display: none !important;
+          }
+        }
       `}</style>
 
       <div className="w-full max-w-[420px] max-h-full mx-auto bg-neutral-900 border border-neutral-800 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col items-center justify-between gap-3 sm:gap-4 relative overflow-hidden touch-manipulation">
@@ -463,14 +505,34 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
           </div>
         )}
 
-        {/* Direct Purchase Button with Continuous Seamless Shine */}
-        <button 
+        {/* Direct Purchase Button with Continuous Seamless Shine & Pattern-Interrupt Copy */}
+        <button
+          type="button"
           onClick={handleBuyTrack}
-          className="relative overflow-hidden w-full bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/25 transition-all group"
+          aria-label={`Buy Master Audio $${track.price} — Buy & Support Indie Music. Includes: MP3, Stream Links & Ringtones!`}
+          className="relative overflow-hidden w-full h-12 bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold px-4 rounded-2xl text-sm flex items-center justify-center cursor-pointer shadow-lg shadow-emerald-500/25 transition-all group"
         >
           <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shine pointer-events-none" />
-          <span>Buy Master Audio</span>
-          <span className="bg-emerald-950/20 px-2.5 py-0.5 rounded-lg text-xs font-black">${track.price}</span>
+
+          <span className="relative w-full h-5 overflow-hidden flex items-center justify-center">
+            {/* Line 1: Longest hold + price pill */}
+            <span className="animate-buy-line-1 absolute inset-0 flex items-center justify-center gap-2 whitespace-nowrap">
+              <span>Buy Master Audio</span>
+              <span className="bg-emerald-950/20 px-2.5 py-0.5 rounded-lg text-xs font-black">
+                ${track.price}
+              </span>
+            </span>
+
+            {/* Line 2: Quick upward interrupt */}
+            <span className="animate-buy-line-2 absolute inset-0 flex items-center justify-center whitespace-nowrap tracking-tight">
+              Buy &amp; Support Indie Music
+            </span>
+
+            {/* Line 3: Quick bundle perk callout */}
+            <span className="animate-buy-line-3 absolute inset-0 flex items-center justify-center whitespace-nowrap text-xs sm:text-[13px] tracking-tight">
+              Includes: MP3, Stream Links &amp; Ringtones!
+            </span>
+          </span>
         </button>
 
       </div>
