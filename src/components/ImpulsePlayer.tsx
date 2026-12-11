@@ -112,7 +112,7 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
 
           const candidateHandles = Array.from(
             new Set(
-              [rawHandle, data.artist_handle]
+              [rawHandle, data.artist_handle, resolvedArtistHandle]
                 .map((h) => String(h || '').trim().toLowerCase())
                 .filter(Boolean)
             )
