@@ -120,11 +120,20 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
 
           let matchedTwoG = candidateHandles.some((h) => h.includes('2g'));
 
+          const isTwoGProfile = (p: any) =>
+            Boolean(
+              p &&
+                (p.is_super_admin ||
+                  String(p.email || '').trim().toLowerCase() === 'lakimgolden@gmail.com' ||
+                  String(p.handle || '').toLowerCase().includes('2g') ||
+                  String(p.artist_handle || '').toLowerCase().includes('2g'))
+            );
+
           if (!matchedTwoG && candidateHandles.length > 0) {
             const safeHandles = candidateHandles.map((h) => h.replace(/[,()]/g, ''));
             const { data: profileMatch } = await _supabase
               .from('profiles')
-              .select('handle, artist_handle, email, is_super_admin')
+              .select('id, handle, artist_handle, email, is_super_admin, parent_label_id')
               .or(
                 safeHandles
                   .map((h) => `handle.ilike.${h},artist_handle.ilike.${h}`)
@@ -134,12 +143,17 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
               .maybeSingle();
 
             if (profileMatch) {
-              matchedTwoG = Boolean(
-                profileMatch.is_super_admin ||
-                  String(profileMatch.email || '').trim().toLowerCase() === 'lakimgolden@gmail.com' ||
-                  String(profileMatch.handle || '').toLowerCase().includes('2g') ||
-                  String(profileMatch.artist_handle || '').toLowerCase().includes('2g')
-              );
+              matchedTwoG = isTwoGProfile(profileMatch);
+
+              if (!matchedTwoG && profileMatch.parent_label_id) {
+                const { data: parentProfile } = await _supabase
+                  .from('profiles')
+                  .select('id, handle, artist_handle, email, is_super_admin')
+                  .eq('id', profileMatch.parent_label_id)
+                  .maybeSingle();
+
+                matchedTwoG = isTwoGProfile(parentProfile);
+              }
             }
           }
 
