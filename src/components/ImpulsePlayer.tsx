@@ -376,33 +376,33 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
           animation: shine 2.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
 
-        /* 8.5s total loop: Line 1 holds ~5s, Line 2 ~1.75s, Line 3 ~1.75s */
+        /* 11s total loop: Line 1 holds ~5.5s, Line 2 ~2.75s, Line 3 ~2.75s */
         @keyframes tickerSlot1 {
-          0%, 54% { transform: translateY(0%); opacity: 1; }
-          60%, 94% { transform: translateY(-110%); opacity: 0; }
+          0%, 46% { transform: translateY(0%); opacity: 1; }
+          51%, 95% { transform: translateY(-110%); opacity: 0; }
           100% { transform: translateY(0%); opacity: 1; }
         }
 
         @keyframes tickerSlot2 {
-          0%, 54% { transform: translateY(110%); opacity: 0; }
-          60%, 74% { transform: translateY(0%); opacity: 1; }
-          80%, 100% { transform: translateY(-110%); opacity: 0; }
+          0%, 46% { transform: translateY(110%); opacity: 0; }
+          51%, 70% { transform: translateY(0%); opacity: 1; }
+          75%, 100% { transform: translateY(-110%); opacity: 0; }
         }
 
         @keyframes tickerSlot3 {
-          0%, 74% { transform: translateY(110%); opacity: 0; }
-          80%, 94% { transform: translateY(0%); opacity: 1; }
+          0%, 70% { transform: translateY(110%); opacity: 0; }
+          75%, 95% { transform: translateY(0%); opacity: 1; }
           100% { transform: translateY(-110%); opacity: 0; }
         }
 
         .animate-buy-line-1 {
-          animation: tickerSlot1 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+          animation: tickerSlot1 11s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
         .animate-buy-line-2 {
-          animation: tickerSlot2 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+          animation: tickerSlot2 11s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
         .animate-buy-line-3 {
-          animation: tickerSlot3 8.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+          animation: tickerSlot3 11s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -514,7 +514,7 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
         >
           <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shine pointer-events-none" />
 
-          <span className="relative w-full h-5 overflow-hidden flex items-center justify-center">
+          <span className="relative w-full h-6 overflow-hidden flex items-center justify-center">
             {/* Line 1: Longest hold + price pill */}
             <span className="animate-buy-line-1 absolute inset-0 flex items-center justify-center gap-2 whitespace-nowrap">
               <span>Buy Master Audio</span>
