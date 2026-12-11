@@ -454,10 +454,55 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
           animation: tickerSlot3 11s cubic-bezier(0.22, 1, 0.36, 1) infinite;
         }
 
+        @keyframes mmImpulsePromoVerticalCycle {
+          0%, 65% {
+            transform: translateY(0);
+          }
+          70%, 95% {
+            transform: translateY(-20px);
+          }
+          100% {
+            transform: translateY(0);
+          }
+        }
+
+        @keyframes mmImpulsePromoGlowPulse {
+          0%, 100% {
+            text-shadow:
+              0 0 7px rgba(255, 140, 0, 0.45),
+              0 0 14px rgba(46, 204, 113, 0.15);
+          }
+          50% {
+            text-shadow:
+              0 0 12px rgba(255, 140, 0, 0.8),
+              0 0 22px rgba(46, 204, 113, 0.32);
+          }
+        }
+
+        .mm-impulse-promo-track {
+          display: flex;
+          flex-direction: column;
+          animation: mmImpulsePromoVerticalCycle 15s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        }
+
+        .group:hover .mm-impulse-promo-track {
+          animation-play-state: paused;
+        }
+
+        .mm-impulse-promo-hype {
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.4px;
+          color: #ff9d2e;
+          animation: mmImpulsePromoGlowPulse 2s ease-in-out infinite;
+        }
+
         @media (prefers-reduced-motion: reduce) {
           .animate-buy-line-1,
           .animate-buy-line-2,
-          .animate-buy-line-3 {
+          .animate-buy-line-3,
+          .mm-impulse-promo-track,
+          .mm-impulse-promo-hype {
             animation: none !important;
             transform: none !important;
           }
@@ -584,14 +629,35 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
               Buy &amp; Support Indie Music
             </span>
 
-            {/* Line 3: Quick bundle perk callout */}
-            <span className="animate-buy-line-3 absolute inset-0 flex items-center justify-center whitespace-nowrap text-xs sm:text-[13px] tracking-tight">
-              Includes: MP3, Stream Links &amp; Ringtones!
-            </span>
-          </span>
-        </button>
-
+            <div className="group h-[20px] overflow-hidden relative flex-shrink-0 w-full">
+  <a
+    href="/create"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="block w-full h-full no-underline"
+  >
+    <div className="mm-impulse-promo-track">
+      <div className="h-[20px] flex items-center justify-center gap-1.5 text-[10px] text-[#888] tracking-[0.3px] flex-shrink-0">
+        <span className="inline-flex items-end gap-[2px] h-[11px]" aria-hidden="true">
+          <span className="w-[2px] h-full bg-[#ff8c00]" />
+          <span className="w-[2px] h-[7px] bg-[#ff8c00]" />
+          <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
+          <span className="w-[2px] h-[4px] bg-[#ff8c00]" />
+          <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
+          <span className="w-[2px] h-[9px] bg-[#2ecc71]" />
+          <span className="w-[2px] h-full bg-[#ff8c00]" />
+        </span>
+        <span>Powered by</span>
+        <span className="font-bold text-white">Music Market</span>
+        <span>&middot;</span>
+        <span className="underline text-[#ff8c00] font-semibold">Create Your Account Now</span>
       </div>
+      <div className="h-[20px] flex items-center justify-center flex-shrink-0">
+        <span className="mm-impulse-promo-hype">More Streams, More Sales, More Fans</span>
+      </div>
+    </div>
+  </a>
+</div>
 
       <audio 
         ref={audioRef} 
