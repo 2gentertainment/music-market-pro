@@ -603,7 +603,7 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
         <button
           type="button"
           onClick={handleBuyTrack}
-          aria-label={`Buy Master Audio $${track.price} — Buy & Support Indie Music. Includes: MP3, Stream Links & Ringtones!`}
+          aria-label={`Buy Single $${track.price} — Buy & Support Indie Music. Includes: MP3, Stream Links & Ringtones!`}
           className="relative overflow-hidden w-full h-12 bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold px-4 rounded-2xl text-sm flex items-center justify-center cursor-pointer shadow-lg shadow-emerald-500/25 transition-all group"
         >
           <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shine pointer-events-none" />
@@ -611,7 +611,7 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
           <span className="relative w-full h-6 overflow-hidden flex items-center justify-center">
             {/* Line 1: Longest hold + price pill */}
             <span className="animate-buy-line-1 absolute inset-0 flex items-center justify-center gap-2 whitespace-nowrap">
-              <span>Buy Master Audio</span>
+              <span>Buy Single</span>
               <span className="bg-emerald-950/20 px-2.5 py-0.5 rounded-lg text-xs font-black">
                 ${track.price}
               </span>
