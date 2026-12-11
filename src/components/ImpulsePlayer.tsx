@@ -629,33 +629,33 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
           </span>
         </button>
 
-        {/* Powered by Music Market Stamp (2G Account Only) */}
-        {isTwoGBrand && (
-          <div className="flex-shrink-0 w-full text-center">
-            <a
-              href="/create"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 text-[10px] text-[#888] hover:text-white transition-colors tracking-[0.3px] no-underline"
-            >
-              <span className="inline-flex items-end gap-[2px] h-[11px]" aria-hidden="true">
-                <span className="w-[2px] h-full bg-[#ff8c00]" />
-                <span className="w-[2px] h-[7px] bg-[#ff8c00]" />
-                <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
-                <span className="w-[2px] h-[4px] bg-[#ff8c00]" />
-                <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
-                <span className="w-[2px] h-[9px] bg-[#2ecc71]" />
-                <span className="w-[2px] h-full bg-[#ff8c00]" />
-              </span>
-              <span>Powered by</span>
-              <span className="font-bold text-white">Music Market</span>
-              <span>&middot;</span>
-              <span className="underline text-[#ff8c00] font-semibold">Create Your Account Now</span>
-            </a>
-          </div>
-        )}
-
       </div>
+
+      {/* Powered by Music Market Stamp Below Card (2G Account Only) */}
+      {isTwoGBrand && (
+        <div className="w-full max-w-[420px] mx-auto pt-2.5 flex-shrink-0 text-center">
+          <a
+            href="/create"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-1.5 text-[10px] text-[#888] hover:text-white transition-colors tracking-[0.3px] no-underline"
+          >
+            <span className="inline-flex items-end gap-[2px] h-[11px]" aria-hidden="true">
+              <span className="w-[2px] h-full bg-[#ff8c00]" />
+              <span className="w-[2px] h-[7px] bg-[#ff8c00]" />
+              <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
+              <span className="w-[2px] h-[4px] bg-[#ff8c00]" />
+              <span className="w-[2px] h-[5px] bg-[#ff8c00]" />
+              <span className="w-[2px] h-[9px] bg-[#2ecc71]" />
+              <span className="w-[2px] h-full bg-[#ff8c00]" />
+            </span>
+            <span>Powered by</span>
+            <span className="font-bold text-white">Music Market</span>
+            <span>&middot;</span>
+            <span className="underline text-[#ff8c00] font-semibold">Create Your Account Now</span>
+          </a>
+        </div>
+      )}
 
       <audio 
         ref={audioRef} 
