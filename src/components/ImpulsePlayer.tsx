@@ -18,6 +18,7 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
   const [duration, setDuration] = useState(0);
   const [loading, setLoading] = useState(true);
   const [resolvedArtistHandle, setResolvedArtistHandle] = useState<string | null>(null);
+  const [isTwoGBrand, setIsTwoGBrand] = useState(false);	
 
 
   useEffect(() => {
@@ -107,8 +108,42 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
             } else {
               setResolvedArtistHandle(rawHandle);
             }
-
           }
+
+          const candidateHandles = Array.from(
+            new Set(
+              [rawHandle, data.artist_handle]
+                .map((h) => String(h || '').trim().toLowerCase())
+                .filter(Boolean)
+            )
+          );
+
+          let matchedTwoG = candidateHandles.some((h) => h.includes('2g'));
+
+          if (!matchedTwoG && candidateHandles.length > 0) {
+            const safeHandles = candidateHandles.map((h) => h.replace(/[,()]/g, ''));
+            const { data: profileMatch } = await _supabase
+              .from('profiles')
+              .select('handle, artist_handle, email, is_super_admin')
+              .or(
+                safeHandles
+                  .map((h) => `handle.ilike.${h},artist_handle.ilike.${h}`)
+                  .join(',')
+              )
+              .limit(1)
+              .maybeSingle();
+
+            if (profileMatch) {
+              matchedTwoG = Boolean(
+                profileMatch.is_super_admin ||
+                  String(profileMatch.email || '').trim().toLowerCase() === 'lakimgolden@gmail.com' ||
+                  String(profileMatch.handle || '').toLowerCase().includes('2g') ||
+                  String(profileMatch.artist_handle || '').toLowerCase().includes('2g')
+              );
+            }
+          }
+
+          setIsTwoGBrand(matchedTwoG);
         }
       } catch (err) {
 
@@ -422,7 +457,14 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
       <div className="w-full max-w-[420px] max-h-full mx-auto bg-neutral-900 border border-neutral-800 rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col items-center justify-between gap-3 sm:gap-4 relative overflow-hidden touch-manipulation">
         
         {/* Header Branding */}
-        <div className="text-center">
+        <div className="flex flex-col items-center gap-1.5 text-center">
+          {isTwoGBrand && (
+            <div className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white/90">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff8c00] shadow-[0_0_8px_#ff8c00]" />
+              <span>2G Entertainment</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#ff8c00] shadow-[0_0_8px_#ff8c00]" />
+            </div>
+          )}
           <span className="text-[10px] bg-[#ff8c00]/15 border border-[#ff8c00]/40 text-[#ff8c00] px-3.5 py-1 rounded-full font-extrabold uppercase tracking-widest shadow-[0_0_15px_rgba(255,140,0,0.25)]">
             Official Single Drop
           </span>
