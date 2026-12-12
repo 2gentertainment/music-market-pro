@@ -35,6 +35,7 @@ export default function DirectBalanceButton({
 }: BalanceCardProps) {
   const isPaid = tier !== 'free';
   const needsPayoutSetup = !stripeAccountId;
+  const normalizedHandle = artistHandle.trim().toLowerCase();
 
   const [timeframe, setTimeframe] = useState<TimeframeKey>('today');
   const [balances, setBalances] = useState<Record<TimeframeKey, number>>({
@@ -45,14 +46,27 @@ export default function DirectBalanceButton({
   });
   const [loading, setLoading] = useState(true);
   const [startingOnboarding, setStartingOnboarding] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!isPaid) {
+      setTimeframe('today');
+    }
+  }, [isPaid]);
+
+  useEffect(() => {
+    let active = true;
+
     async function fetchBalances() {
-      if (!artistHandle || needsPayoutSetup) {
-        setLoading(false);
+      if (!normalizedHandle || needsPayoutSetup) {
+        if (active) setLoading(false);
         return;
       }
-      setLoading(true);
+
+      if (active) {
+        setLoading(true);
+        setErrorMsg(null);
+      }
 
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
@@ -62,22 +76,31 @@ export default function DirectBalanceButton({
           // FREE TIER: Minimal bandwidth — only fetch today's records
           const { data, error } = await _supabase
             .from('artist_earnings')
-            .select('net_amount')
-            .eq('artist_handle', artistHandle)
+            .select('net_amount, artist_handle')
+            .ilike('artist_handle', normalizedHandle)
             .gte('created_at', startOfToday);
 
-          if (!error && data) {
+          if (error) throw error;
+
+          if (active && data) {
             const todayTotal = data.reduce((sum, row) => sum + Number(row.net_amount || 0), 0);
-            setBalances((prev) => ({ ...prev, today: todayTotal }));
+            setBalances({
+              today: todayTotal,
+              '7d': 0,
+              '30d': 0,
+              all: 0,
+            });
           }
         } else {
           // PAID TIER: Single query computes all buckets locally for instant tapping
           const { data, error } = await _supabase
             .from('artist_earnings')
-            .select('net_amount, created_at')
-            .eq('artist_handle', artistHandle);
+            .select('net_amount, created_at, artist_handle')
+            .ilike('artist_handle', normalizedHandle);
 
-          if (!error && data) {
+          if (error) throw error;
+
+          if (active && data) {
             const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
             const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
 
@@ -106,18 +129,26 @@ export default function DirectBalanceButton({
         }
       } catch (err) {
         console.error('Error fetching artist balance:', err);
+        if (active) {
+          setErrorMsg('Could not refresh balance right now.');
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
     fetchBalances();
-  }, [artistHandle, isPaid, needsPayoutSetup]);
+    return () => {
+      active = false;
+    };
+  }, [normalizedHandle, isPaid, needsPayoutSetup]);
 
   async function handleCardClick() {
     if (needsPayoutSetup) {
       if (startingOnboarding) return;
       setStartingOnboarding(true);
+      setErrorMsg(null);
+
       try {
         const res = await fetch(onboardEndpoint, {
           method: 'POST',
@@ -141,7 +172,7 @@ export default function DirectBalanceButton({
         throw new Error(data.error || 'Could not start Stripe payout setup.');
       } catch (err: any) {
         console.error('Payout onboarding error:', err);
-        alert(err.message || 'Failed to launch Stripe payout setup.');
+        setErrorMsg(err.message || 'Failed to launch Stripe payout setup.');
         setStartingOnboarding(false);
       }
       return;
@@ -153,7 +184,8 @@ export default function DirectBalanceButton({
     setTimeframe(TIMEFRAME_ORDER[nextIndex]);
   }
 
-  const activeAmount = balances[timeframe] ?? 0;
+  const displayedTimeframe: TimeframeKey = isPaid ? timeframe : 'today';
+  const activeAmount = balances[displayedTimeframe] ?? 0;
   const isInteractive = needsPayoutSetup ? !startingOnboarding : isPaid;
 
   return (
@@ -161,7 +193,7 @@ export default function DirectBalanceButton({
       type="button"
       onClick={handleCardClick}
       disabled={!isInteractive}
-      className={`p-5 bg-neutral-900 border rounded-xl flex items-center justify-between transition-all text-left w-full touch-manipulation ${
+      className={`p-5 bg-neutral-900 border rounded-xl flex items-center justify-between gap-3 transition-all text-left w-full touch-manipulation ${
         needsPayoutSetup
           ? 'border-emerald-500/40 hover:border-emerald-400 cursor-pointer active:scale-[0.99]'
           : isPaid
@@ -169,14 +201,14 @@ export default function DirectBalanceButton({
             : 'border-neutral-800 cursor-default'
       }`}
     >
-      <div className="space-y-1">
-        <div className="flex items-center gap-2">
+      <div className="space-y-1 min-w-0">
+        <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs text-neutral-500 uppercase tracking-wider font-semibold">
             Direct Balance
           </span>
           {!needsPayoutSetup && (
             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#ff8c00]/15 text-[#ff8c00] border border-[#ff8c00]/30">
-              {TIMEFRAME_LABELS[timeframe]}
+              {TIMEFRAME_LABELS[displayedTimeframe]}
             </span>
           )}
         </div>
@@ -187,7 +219,7 @@ export default function DirectBalanceButton({
               {startingOnboarding ? 'Opening Stripe...' : 'Verify Payout Method'}
             </h3>
             <p className="text-xs text-emerald-400/80">
-              create your stripe payout account
+              Create your Stripe payout account for net earnings
             </p>
           </>
         ) : (
@@ -195,10 +227,19 @@ export default function DirectBalanceButton({
             <h3 className="font-bold text-lg text-emerald-400">
               {loading ? '...' : `$${activeAmount.toFixed(2)}`}
             </h3>
-            <p className="text-xs text-emerald-400/80">
-              {isPaid ? 'Tap card to cycle timeframe' : '24h view • Upgrade for history'}
+            <p className="text-xs text-neutral-400">
+              Net after fees &amp; commission •{' '}
+              <span className="text-emerald-400/90">
+                {isPaid ? 'Tap card to cycle timeframe' : '24h view • Upgrade for history'}
+              </span>
             </p>
           </>
+        )}
+
+        {errorMsg && (
+          <p className="text-[11px] text-red-400 font-medium pt-0.5">
+            {errorMsg}
+          </p>
         )}
       </div>
 
