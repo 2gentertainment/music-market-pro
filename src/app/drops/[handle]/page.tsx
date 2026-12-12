@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { supabase as _supabase } from '@/utils/supabase';
+import { getAnalyticsData } from '@/utils/fetchAnalytics';
 
 export default function ArtistDropCatalogPage() {
   const params = useParams<{ handle: string }>();
@@ -15,6 +16,11 @@ export default function ArtistDropCatalogPage() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [hubStats, setHubStats] = useState<{ totalPlays: number; totalClickThroughs: number }>({
+    totalPlays: 0,
+    totalClickThroughs: 0,
+  });
+  const [loadingStats, setLoadingStats] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -108,6 +114,44 @@ export default function ArtistDropCatalogPage() {
   const resolvedHandle =
     artistProfile?.artist_handle?.trim() || artistProfile?.handle?.trim() || cleanHandle;
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadArtistHubStats() {
+      const targetHandle = String(resolvedHandle || cleanHandle || '')
+        .trim()
+        .replace(/^@+/, '')
+        .toLowerCase();
+
+      if (!targetHandle) {
+        setLoadingStats(false);
+        return;
+      }
+
+      setLoadingStats(true);
+      try {
+        const analytics = await getAnalyticsData('all', targetHandle, false, [targetHandle]);
+        if (!cancelled && analytics) {
+          setHubStats({
+            totalPlays: Number(analytics.totalPlays || 0),
+            totalClickThroughs: Number(analytics.totalClickThroughs || 0),
+          });
+        }
+      } catch (err) {
+        console.error('Error loading artist hub stats:', err);
+      } finally {
+        if (!cancelled) {
+          setLoadingStats(false);
+        }
+      }
+    }
+
+    loadArtistHubStats();
+    return () => {
+      cancelled = true;
+    };
+  }, [resolvedHandle, cleanHandle]);
+
   // Audio / Impulse Player link for this artist
   const audioPlayerUrl = `${origin}/artist/${encodeURIComponent(resolvedHandle)}`;
 
@@ -146,7 +190,7 @@ export default function ArtistDropCatalogPage() {
         <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-w-0 space-y-1">
             <span className="inline-block text-[10px] font-black uppercase tracking-wider text-[#ff8c00] bg-[#ff8c00]/10 border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-md">
-              Artist Drop Catalog
+              Artist Hub
             </span>
             <h1 className="text-2xl font-extrabold text-white truncate pt-0.5">
               {displayArtistName}
@@ -177,6 +221,34 @@ export default function ArtistDropCatalogPage() {
               {copiedKey === 'audio_player' ? 'Copied Audio Player Link!' : 'Copy Audio Player Link'}
             </span>
           </button>
+        </div>
+
+        {/* Artist Plays & Link Reach Card */}
+        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-[10px] font-black uppercase tracking-wider text-[#ff8c00] block">
+              Hub Momentum
+            </span>
+            <div className="flex items-baseline gap-2.5">
+              <span className="text-2xl font-extrabold text-white">
+                {loadingStats ? '—' : hubStats.totalPlays.toLocaleString()}
+              </span>
+              <span className="text-xs font-bold text-neutral-300">Total Plays</span>
+            </div>
+            <p className="text-[11px] text-neutral-400">
+              Every share of your hub and drop links drives listeners straight to your audio.
+            </p>
+          </div>
+
+          <div className="bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 sm:text-right flex-shrink-0">
+            <span className="text-[10px] text-neutral-500 uppercase tracking-wider font-bold block">
+              Stream Click-Throughs
+            </span>
+            <span className="text-lg font-extrabold text-purple-400">
+              {loadingStats ? '—' : hubStats.totalClickThroughs.toLocaleString()}
+            </span>
+            <span className="text-[10px] text-neutral-400 block">DSP &amp; link taps</span>
+          </div>
         </div>
 
         {/* Catalogue & Drop Links Section (Read-Only: No Edit or Delete) */}
