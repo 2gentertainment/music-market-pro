@@ -845,10 +845,29 @@ export default function UploadTrackModal({
                 <label className="text-xs font-semibold text-neutral-300">Audio Master File (.mp3) *</label>
                 <input
                   type="file"
-                  required={uploadMode === 'single' || userTier === 'free'}
-                  onChange={(e) => handleSingleFileSelected(e.target.files?.[0] || null)}
+                  accept=".mp3,audio/mpeg,audio/mp3"
+                  required={(uploadMode === 'single' || userTier === 'free') && !audioFile}
+                  onChange={(e) => {
+                    handleSingleFileSelected(e.target.files?.[0] || null);
+                    e.target.value = '';
+                  }}
                   className="w-full text-xs text-neutral-400 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#ff8c00] file:text-neutral-950 hover:file:bg-[#e07b00] cursor-pointer"
                 />
+                {audioFile && (
+                  <div className="flex items-center justify-between gap-2 bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-[11px]">
+                    <span className="text-emerald-400 font-semibold truncate">
+                      ✓ {audioFile.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setAudioFile(null)}
+                      className="text-neutral-400 hover:text-red-400 font-bold text-xs cursor-pointer flex-shrink-0"
+                      title="Remove selected audio file"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
               </div>
             )}
 
