@@ -31,6 +31,9 @@ function DashboardContent() {
   const [selectedArtistForEdit, setSelectedArtistForEdit] = useState<any | null>(null);
   const [selectedTrackIds, setSelectedTrackIds] = useState<Array<string | number>>([]);
   const [isDeletingBulk, setIsDeletingBulk] = useState(false);
+  const [isBulkPriceModalOpen, setIsBulkPriceModalOpen] = useState(false);
+  const [bulkPriceInput, setBulkPriceInput] = useState('1.29');
+  const [isUpdatingBulkPrice, setIsUpdatingBulkPrice] = useState(false);
 
   const [isTutorialExpanded, setIsTutorialExpanded] = useState(false);
   const tutorialButtonRef = useRef<HTMLAnchorElement>(null);
@@ -776,6 +779,41 @@ function DashboardContent() {
       }
       return [...prev, trackId];
     });
+  };
+
+  const handleBulkUpdateTrackPrice = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (selectedTrackIds.length === 0 || isUpdatingBulkPrice) return;
+
+    const nextPrice = Number.parseFloat(bulkPriceInput);
+    if (!Number.isFinite(nextPrice) || nextPrice < 0) {
+      alert('Please enter a valid non-negative price in USD.');
+      return;
+    }
+
+    setIsUpdatingBulkPrice(true);
+    try {
+      const selectedSet = new Set(selectedTrackIds.map(String));
+      const idsArray = Array.from(selectedSet);
+
+      const { error: dbError } = await _supabase
+        .from('tracks_pro')
+        .update({ price: nextPrice })
+        .in('id', idsArray);
+
+      if (dbError) throw dbError;
+
+      setTracks((prev) =>
+        prev.map((t) => (selectedSet.has(String(t.id)) ? { ...t, price: nextPrice } : t))
+      );
+      setSelectedTrackIds([]);
+      setIsBulkPriceModalOpen(false);
+    } catch (err: any) {
+      console.error('Bulk track price update error:', err);
+      alert(`Failed to update prices for selected tracks: ${err?.message || 'Unknown error'}`);
+    } finally {
+      setIsUpdatingBulkPrice(false);
+    }
   };
 
   const handleDeleteSelectedTracks = async () => {
@@ -1770,14 +1808,28 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                 </span>
               </div>
 
-              <button
-                type="button"
-                disabled={isDeletingBulk}
-                onClick={handleDeleteSelectedTracks}
-                className="bg-red-500/15 hover:bg-red-500/25 text-red-400 font-bold px-3 py-1.5 rounded-lg text-xs border border-red-500/40 cursor-pointer disabled:opacity-50"
-              >
-                {isDeletingBulk ? 'Removing...' : `Delete (${selectedTrackIds.length})`}
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isDeletingBulk || isUpdatingBulkPrice}
+                  onClick={() => {
+                    setBulkPriceInput('1.29');
+                    setIsBulkPriceModalOpen(true);
+                  }}
+                  className="bg-[#ff8c00]/15 hover:bg-[#ff8c00]/25 text-[#ff8c00] font-bold px-3 py-1.5 rounded-lg text-xs border border-[#ff8c00]/40 cursor-pointer disabled:opacity-50"
+                >
+                  Set Price ({selectedTrackIds.length})
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isDeletingBulk || isUpdatingBulkPrice}
+                  onClick={handleDeleteSelectedTracks}
+                  className="bg-red-500/15 hover:bg-red-500/25 text-red-400 font-bold px-3 py-1.5 rounded-lg text-xs border border-red-500/40 cursor-pointer disabled:opacity-50"
+                >
+                  {isDeletingBulk ? 'Removing...' : `Delete (${selectedTrackIds.length})`}
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -2592,7 +2644,98 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
       )}
 
 
-            {/* Unified Analytics Command Modal */}
+            {/* Bulk Price Update Modal */}
+      {isBulkPriceModalOpen && (
+        <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto overscroll-y-contain touch-manipulation">
+          <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-md p-4 sm:p-6 my-auto space-y-5 text-left shadow-2xl max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
+            <div className="flex justify-between items-center border-b border-neutral-800 pb-4">
+              <div>
+                <h3 className="font-extrabold text-xl text-white">Bulk Update Track Price</h3>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  Applying a single price to <span className="text-white font-semibold">{selectedTrackIds.length}</span> selected track(s).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsBulkPriceModalOpen(false)}
+                className="text-neutral-500 hover:text-white font-bold text-lg cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleBulkUpdateTrackPrice} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-neutral-300">New Price Per Track ($ USD)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  value={bulkPriceInput}
+                  onChange={(e) => setBulkPriceInput(e.target.value)}
+                  className="w-full bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-4 py-2.5 text-base sm:text-sm text-white outline-none"
+                  autoFocus
+                />
+              </div>
+
+              {(() => {
+                const parsedBulkPrice = Number.parseFloat(bulkPriceInput);
+                if (!Number.isFinite(parsedBulkPrice) || parsedBulkPrice <= 0 || parsedBulkPrice >= 1.29) {
+                  return null;
+                }
+
+                const platformRate =
+                  userTier === 'label' ? 0.05 : userTier === 'artist' ? 0.10 : 0.15;
+                const platformCut = parsedBulkPrice * platformRate;
+                const stripeEst = parsedBulkPrice * 0.029 + 0.30;
+                const estNet = Math.max(0, parsedBulkPrice - platformCut - stripeEst);
+
+                return (
+                  <div className="p-3.5 bg-amber-500/10 border border-amber-500/40 rounded-xl space-y-2">
+                    <p className="text-xs font-extrabold text-amber-300">
+                      Heads up: Singles under $1.29 get squeezed by fixed fees
+                    </p>
+                    <p className="text-[11px] text-neutral-300 leading-relaxed">
+                      At <span className="font-bold text-white">${parsedBulkPrice.toFixed(2)}</span>, est. Stripe (~2.9% + $0.30 ={' '}
+                      <span className="text-neutral-200 font-semibold">${stripeEst.toFixed(2)}</span>) +{' '}
+                      <span className="text-neutral-200 font-semibold">{Math.round(platformRate * 100)}%</span> platform fee (
+                      <span className="text-neutral-200 font-semibold">${platformCut.toFixed(2)}</span>) leaves ~
+                      <span className="text-emerald-400 font-extrabold">${estNet.toFixed(2)} net</span> per track sale.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setBulkPriceInput('1.29')}
+                      className="px-3 py-1.5 rounded-lg bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 text-[11px] font-extrabold cursor-pointer transition-colors"
+                    >
+                      Bump All to $1.29
+                    </button>
+                  </div>
+                );
+              })()}
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setIsBulkPriceModalOpen(false)}
+                  className="flex-1 bg-neutral-800 hover:bg-neutral-700 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUpdatingBulkPrice}
+                  className="flex-1 bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-extrabold py-2.5 rounded-xl text-xs cursor-pointer disabled:opacity-50"
+                >
+                  {isUpdatingBulkPrice ? 'Updating...' : `Update ${selectedTrackIds.length} Track(s)`}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Unified Analytics Command Modal */}
      <AnalyticsModal
   isOpen={isAnalyticsModalOpen}
   onClose={() => setIsAnalyticsModalOpen(false)}
