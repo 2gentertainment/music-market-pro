@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { supabase as _supabase } from '@/utils/supabase';
 
 interface BalanceCardProps {
@@ -11,6 +11,8 @@ interface BalanceCardProps {
   email?: string | null;
   displayName?: string | null;
   onboardEndpoint?: string;
+  rosterHandles?: string[];
+  rosterArtists?: Array<any>;
 }
 
 type TimeframeKey = 'today' | '7d' | '30d' | 'all';
@@ -32,10 +34,32 @@ export default function DirectBalanceButton({
   email,
   displayName,
   onboardEndpoint = '/api/connect/onboard',
+  rosterHandles = [],
+  rosterArtists = [],
 }: BalanceCardProps) {
   const isPaid = tier !== 'free';
+  const isLabelTier = tier === 'label';
   const needsPayoutSetup = !stripeAccountId;
-  const normalizedHandle = artistHandle.trim().toLowerCase();
+
+  const targetHandles = useMemo(() => {
+    const mainHandle = String(artistHandle || '').trim().toLowerCase();
+    if (!isLabelTier) {
+      return mainHandle ? [mainHandle] : [];
+    }
+
+    const fromRosterArtists = (rosterArtists || []).map((a) =>
+      String(a?.artist_handle || a?.handle || '').trim().toLowerCase()
+    );
+    const fromRosterHandles = (rosterHandles || []).map((h) =>
+      String(h || '').trim().toLowerCase()
+    );
+
+    return Array.from(
+      new Set([mainHandle, ...fromRosterHandles, ...fromRosterArtists].filter(Boolean))
+    );
+  }, [artistHandle, isLabelTier, rosterHandles, rosterArtists]);
+
+  const handlesKey = targetHandles.join('|');
 
   const [timeframe, setTimeframe] = useState<TimeframeKey>('today');
   const [balances, setBalances] = useState<Record<TimeframeKey, number>>({
@@ -58,8 +82,11 @@ export default function DirectBalanceButton({
     let active = true;
 
     async function fetchBalances() {
-      if (!normalizedHandle || needsPayoutSetup) {
-        if (active) setLoading(false);
+      if (targetHandles.length === 0 || needsPayoutSetup) {
+        if (active) {
+          setBalances({ today: 0, '7d': 0, '30d': 0, all: 0 });
+          setLoading(false);
+        }
         return;
       }
 
@@ -70,6 +97,7 @@ export default function DirectBalanceButton({
 
       const now = new Date();
       const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
+      const handleSet = new Set(targetHandles);
 
       try {
         if (!isPaid) {
@@ -77,7 +105,7 @@ export default function DirectBalanceButton({
           const { data, error } = await _supabase
             .from('artist_earnings')
             .select('net_amount, artist_handle')
-            .ilike('artist_handle', normalizedHandle)
+            .ilike('artist_handle', targetHandles[0])
             .gte('created_at', startOfToday);
 
           if (error) throw error;
@@ -91,12 +119,12 @@ export default function DirectBalanceButton({
               all: 0,
             });
           }
-        } else {
-          // PAID TIER: Single query computes all buckets locally for instant tapping
+        } else if (targetHandles.length === 1) {
+          // SINGLE HANDLE (Artist tier or Label with 1 handle): Single query for all buckets
           const { data, error } = await _supabase
             .from('artist_earnings')
             .select('net_amount, created_at, artist_handle')
-            .ilike('artist_handle', normalizedHandle);
+            .ilike('artist_handle', targetHandles[0]);
 
           if (error) throw error;
 
@@ -110,6 +138,43 @@ export default function DirectBalanceButton({
             let allTimeSum = 0;
 
             for (const row of data) {
+              const amt = Number(row.net_amount || 0);
+              const ts = row.created_at;
+
+              allTimeSum += amt;
+              if (ts >= thirtyDaysAgo) thirtyDaySum += amt;
+              if (ts >= sevenDaysAgo) sevenDaySum += amt;
+              if (ts >= startOfToday) todaySum += amt;
+            }
+
+            setBalances({
+              today: todaySum,
+              '7d': sevenDaySum,
+              '30d': thirtyDaySum,
+              all: allTimeSum,
+            });
+          }
+        } else {
+          // LABEL TIER WITH MULTIPLE ARTISTS: Fetch rows and match case-insensitively across roster
+          const { data, error } = await _supabase
+            .from('artist_earnings')
+            .select('net_amount, created_at, artist_handle');
+
+          if (error) throw error;
+
+          if (active && data) {
+            const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString();
+            const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+
+            let todaySum = 0;
+            let sevenDaySum = 0;
+            let thirtyDaySum = 0;
+            let allTimeSum = 0;
+
+            for (const row of data) {
+              const rowHandle = String(row.artist_handle || '').trim().toLowerCase();
+              if (!handleSet.has(rowHandle)) continue;
+
               const amt = Number(row.net_amount || 0);
               const ts = row.created_at;
 
@@ -141,7 +206,7 @@ export default function DirectBalanceButton({
     return () => {
       active = false;
     };
-  }, [normalizedHandle, isPaid, needsPayoutSetup]);
+  }, [handlesKey, isPaid, needsPayoutSetup, targetHandles]);
 
   async function handleCardClick() {
     if (needsPayoutSetup) {
@@ -209,6 +274,11 @@ export default function DirectBalanceButton({
           {!needsPayoutSetup && (
             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#ff8c00]/15 text-[#ff8c00] border border-[#ff8c00]/30">
               {TIMEFRAME_LABELS[displayedTimeframe]}
+            </span>
+          )}
+          {isLabelTier && targetHandles.length > 0 && (
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700">
+              {targetHandles.length} {targetHandles.length === 1 ? 'Artist' : 'Roster'}
             </span>
           )}
         </div>
