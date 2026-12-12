@@ -1284,7 +1284,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-white">Artist & Label Workspace</h1>
           <p className="text-neutral-400 text-sm mt-1">
-            Manage your catalogue, artist roster links, and direct payouts.
+            Manage your catalogue, roster, links, and analytics.
           </p>
         </div>
         
