@@ -51,7 +51,8 @@ export default function UploadTrackModal({
 }: UploadTrackModalProps) {
   const [title, setTitle] = useState('');
   const [genre, setGenre] = useState('Hip-Hop');
-  const [price, setPrice] = useState('0.99');
+  const [price, setPrice] = useState('1.29');
+  const [acknowledgedLowPrice, setAcknowledgedLowPrice] = useState(false);
 
   // Schedule release state (Artist & Label tiers)
   const [scheduleRelease, setScheduleRelease] = useState(false);
@@ -203,6 +204,7 @@ export default function UploadTrackModal({
 
       setErrorMsg(null);
       setUploadProgressText(null);
+      setAcknowledgedLowPrice(false);
       if (userTier === 'free') {
         setUploadMode('single');
         setBatchItems([]);
@@ -417,7 +419,8 @@ export default function UploadTrackModal({
       setBatchItems([]);
       setUploadProgressText(null);
       setGenre('Hip-Hop');
-      setPrice('0.99');
+      setPrice('1.29');
+      setAcknowledgedLowPrice(false);
       setScheduleRelease(false);
       setReleaseDateTime(getDefaultScheduleInputValue());
       setAlbumMode('none');
@@ -585,9 +588,13 @@ export default function UploadTrackModal({
               <input
                 type="number"
                 step="0.01"
+                min="0"
                 required
                 value={price}
-                onChange={(e) => setPrice(e.target.value)}
+                onChange={(e) => {
+                  setPrice(e.target.value);
+                  setAcknowledgedLowPrice(false);
+                }}
                 className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00]"
               />
             </div>
@@ -617,6 +624,58 @@ export default function UploadTrackModal({
               </div>
             )}
           </div>
+
+          {/* Soft Floor Warning Below $1.29 */}
+          {(() => {
+            const parsedPrice = parseFloat(price);
+            if (!Number.isFinite(parsedPrice) || parsedPrice <= 0 || parsedPrice >= 1.29) {
+              return null;
+            }
+
+            const platformRate =
+              userTier === 'label' ? 0.05 : userTier === 'artist' ? 0.10 : 0.15;
+            const platformCut = parsedPrice * platformRate;
+            const stripeEst = parsedPrice * 0.029 + 0.30;
+            const estNet = Math.max(0, parsedPrice - platformCut - stripeEst);
+
+            return (
+              <div className="p-3.5 bg-amber-500/10 border border-amber-500/40 rounded-xl space-y-2.5">
+                <div>
+                  <p className="text-xs font-extrabold text-amber-300">
+                    Heads up: Singles under $1.29 get squeezed by fixed fees
+                  </p>
+                  <p className="text-[11px] text-neutral-300 leading-relaxed mt-1">
+                    At <span className="font-bold text-white">${parsedPrice.toFixed(2)}</span>, est. Stripe processing (~2.9% + $0.30 = <span className="text-neutral-200 font-semibold">${stripeEst.toFixed(2)}</span>) +{' '}
+                    <span className="text-neutral-200 font-semibold">{Math.round(platformRate * 100)}%</span> platform fee (<span className="text-neutral-200 font-semibold">${platformCut.toFixed(2)}</span>) leaves an estimated{' '}
+                    <span className="text-emerald-400 font-extrabold">${estNet.toFixed(2)} net</span> per sale. Your single includes a permanent download locker, stream links &amp; ringtones—pricing at $1.29+ protects your margin.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPrice('1.29');
+                      setAcknowledgedLowPrice(false);
+                    }}
+                    className="px-3 py-1.5 rounded-lg bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 text-[11px] font-extrabold cursor-pointer transition-colors"
+                  >
+                    Bump to $1.29
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAcknowledgedLowPrice(true)}
+                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer transition-colors border ${
+                      acknowledgedLowPrice
+                        ? 'bg-neutral-800 border-emerald-500/50 text-emerald-300'
+                        : 'bg-neutral-950 border-neutral-700 text-neutral-300 hover:text-white'
+                    }`}
+                  >
+                    {acknowledgedLowPrice ? '✓ Low Price Confirmed' : `Keep $${parsedPrice.toFixed(2)} Anyway`}
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Schedule Release Toggle & Date/Time Picker */}
           {canScheduleRelease ? (
