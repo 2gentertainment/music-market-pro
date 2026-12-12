@@ -223,8 +223,8 @@ export default function ArtistDropCatalogPage() {
           </button>
         </div>
 
-        {/* Artist Plays & Link Reach Card */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {/* Artist Total Plays Card */}
+        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="text-[10px] font-black uppercase tracking-wider text-[#ff8c00] block">
               Hub Momentum
@@ -238,16 +238,6 @@ export default function ArtistDropCatalogPage() {
             <p className="text-[11px] text-neutral-400">
               Every share of your hub and drop links drives listeners straight to your audio.
             </p>
-          </div>
-
-          <div className="bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 sm:text-right flex-shrink-0">
-            <span className="text-[10px] text-neutral-500 uppercase tracking-wider font-bold block">
-              Stream Click-Throughs
-            </span>
-            <span className="text-lg font-extrabold text-purple-400">
-              {loadingStats ? '—' : hubStats.totalClickThroughs.toLocaleString()}
-            </span>
-            <span className="text-[10px] text-neutral-400 block">DSP &amp; link taps</span>
           </div>
         </div>
 
