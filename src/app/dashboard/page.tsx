@@ -1472,12 +1472,12 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                 <DirectBalanceButton
           artistHandle={artistHandle || userHandle || customHandle || ''}
           tier={userTier}
-
-  stripeAccountId={stripeAccountId}
-  profileId={userProfileId}
-  email={userEmail}
-  displayName={resolvedHandle}
-  onboardEndpoint="/api/connect/onboard"
+          stripeAccountId={stripeAccountId}
+          profileId={userProfileId}
+          email={userEmail}
+          displayName={resolvedHandle}
+          rosterArtists={userTier === 'label' ? rosterArtistsList : []}
+          onboardEndpoint="/api/connect/onboard"
 />
 
 
