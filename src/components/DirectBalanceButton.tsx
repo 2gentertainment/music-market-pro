@@ -41,10 +41,10 @@ export default function DirectBalanceButton({
   const isLabelTier = tier === 'label';
   const needsPayoutSetup = !stripeAccountId;
 
-  const targetHandles = useMemo(() => {
+  const handlesKey = useMemo(() => {
     const mainHandle = String(artistHandle || '').trim().toLowerCase();
     if (!isLabelTier) {
-      return mainHandle ? [mainHandle] : [];
+      return mainHandle;
     }
 
     const fromRosterArtists = (rosterArtists || []).map((a) =>
@@ -56,10 +56,8 @@ export default function DirectBalanceButton({
 
     return Array.from(
       new Set([mainHandle, ...fromRosterHandles, ...fromRosterArtists].filter(Boolean))
-    );
+    ).join('|');
   }, [artistHandle, isLabelTier, rosterHandles, rosterArtists]);
-
-  const handlesKey = targetHandles.join('|');
 
   const [timeframe, setTimeframe] = useState<TimeframeKey>('today');
   const [balances, setBalances] = useState<Record<TimeframeKey, number>>({
@@ -80,6 +78,7 @@ export default function DirectBalanceButton({
 
   useEffect(() => {
     let active = true;
+    const targetHandles = handlesKey ? handlesKey.split('|') : [];
 
     async function fetchBalances() {
       if (targetHandles.length === 0 || needsPayoutSetup) {
@@ -120,7 +119,7 @@ export default function DirectBalanceButton({
             });
           }
         } else if (targetHandles.length === 1) {
-          // SINGLE HANDLE (Artist tier or Label with 1 handle): Single query for all buckets
+          // SINGLE HANDLE: Single query computes all buckets locally
           const { data, error } = await _supabase
             .from('artist_earnings')
             .select('net_amount, created_at, artist_handle')
@@ -155,7 +154,7 @@ export default function DirectBalanceButton({
             });
           }
         } else {
-          // LABEL TIER WITH MULTIPLE ARTISTS: Fetch rows and match case-insensitively across roster
+          // LABEL TIER WITH MULTIPLE ARTISTS: Roll up matching roster handles case-insensitively
           const { data, error } = await _supabase
             .from('artist_earnings')
             .select('net_amount, created_at, artist_handle');
@@ -206,7 +205,7 @@ export default function DirectBalanceButton({
     return () => {
       active = false;
     };
-  }, [handlesKey, isPaid, needsPayoutSetup, targetHandles]);
+  }, [handlesKey, isPaid, needsPayoutSetup]);
 
   async function handleCardClick() {
     if (needsPayoutSetup) {
@@ -274,11 +273,6 @@ export default function DirectBalanceButton({
           {!needsPayoutSetup && (
             <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#ff8c00]/15 text-[#ff8c00] border border-[#ff8c00]/30">
               {TIMEFRAME_LABELS[displayedTimeframe]}
-            </span>
-          )}
-          {isLabelTier && targetHandles.length > 0 && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 border border-neutral-700">
-              {targetHandles.length} {targetHandles.length === 1 ? 'Artist' : 'Roster'}
             </span>
           )}
         </div>
