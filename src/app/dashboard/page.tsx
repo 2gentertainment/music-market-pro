@@ -2018,7 +2018,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
           <div className="flex justify-between items-center flex-wrap gap-3">
             <div>
               <h3 className="font-semibold text-lg text-[#ff8c00]">Albums & Projects</h3>
-              <p className="text-sm text-neutral-400">Manage your published project groupings and track sequences.</p>
+              <p className="text-sm text-neutral-400">Manage your published projects.</p>
             </div>
                         <div className="flex items-center gap-2 flex-wrap">
               {uniqueAlbums.length > 0 && (
