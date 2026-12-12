@@ -134,6 +134,8 @@ export default function UploadTrackModal({
     );
   };
 
+  const MAX_ARTWORK_BYTES = 5 * 1024 * 1024;
+
   const handleArtworkFileSelected = (file: File | null) => {
     if (!file) {
       setArtworkFile(null);
@@ -142,6 +144,11 @@ export default function UploadTrackModal({
     if (!isJpegFile(file)) {
       setArtworkFile(null);
       setErrorMsg('Please select a .jpg or .jpeg artwork image.');
+      return;
+    }
+    if (file.size > MAX_ARTWORK_BYTES) {
+      setArtworkFile(null);
+      setErrorMsg('Artwork must be 5 MB or smaller (.jpg or .jpeg).');
       return;
     }
     setErrorMsg(null);
@@ -315,6 +322,11 @@ export default function UploadTrackModal({
     if (artworkFile && !isJpegFile(artworkFile)) {
       setArtworkFile(null);
       setErrorMsg('Artwork must be a .jpg or .jpeg file.');
+      return;
+    }
+    if (artworkFile && artworkFile.size > MAX_ARTWORK_BYTES) {
+      setArtworkFile(null);
+      setErrorMsg('Artwork must be 5 MB or smaller (.jpg or .jpeg).');
       return;
     }
 
@@ -856,7 +868,7 @@ export default function UploadTrackModal({
                 {audioFile && (
                   <div className="flex items-center justify-between gap-2 bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-[11px]">
                     <span className="text-emerald-400 font-semibold truncate">
-                      ✓ {audioFile.name}
+                      ✓ {audioFile.name} ({(audioFile.size / (1024 * 1024)).toFixed(1)} MB)
                     </span>
                     <button
                       type="button"
@@ -874,10 +886,10 @@ export default function UploadTrackModal({
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-neutral-300">
                 {(userTier === 'artist' || userTier === 'label') && uploadMode === 'batch'
-                  ? 'Shared Artwork (.jpg/.jpeg)'
+                  ? 'Shared Artwork (.jpg/.jpeg, max 5MB)'
                   : albumMode === 'new'
-                  ? 'Album / Track Artwork (.jpg/.jpeg) *'
-                  : 'Artwork Image (.jpg/.jpeg)'}
+                  ? 'Album / Track Artwork (.jpg/.jpeg, max 5MB) *'
+                  : 'Artwork Image (.jpg/.jpeg, max 5MB)'}
               </label>
               <input
                 type="file"
@@ -891,7 +903,7 @@ export default function UploadTrackModal({
               {artworkFile && (
                 <div className="flex items-center justify-between gap-2 bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-[11px]">
                   <span className="text-emerald-400 font-semibold truncate">
-                    ✓ {artworkFile.name}
+                    ✓ {artworkFile.name} ({(artworkFile.size / (1024 * 1024)).toFixed(1)} MB)
                   </span>
                   <button
                     type="button"
@@ -922,12 +934,15 @@ export default function UploadTrackModal({
                     value={item.title}
                     onChange={(e) => handleBatchTitleChange(item.id, e.target.value)}
                     placeholder="Track title"
-                    className="flex-1 bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
+                    className="flex-1 min-w-0 bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-lg px-2.5 py-1.5 text-base sm:text-xs text-white outline-none"
                   />
+                  <span className="text-[10px] font-semibold text-neutral-400 flex-shrink-0">
+                    {(item.file.size / (1024 * 1024)).toFixed(1)} MB
+                  </span>
                   <button
                     type="button"
                     onClick={() => removeBatchItem(item.id)}
-                    className="text-red-400 hover:text-red-300 text-xs font-bold px-2 py-1 cursor-pointer"
+                    className="text-red-400 hover:text-red-300 text-xs font-bold px-2 py-1 cursor-pointer flex-shrink-0"
                     title="Remove from batch"
                   >
                     ✕
