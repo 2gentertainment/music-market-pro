@@ -125,6 +125,29 @@ export default function UploadTrackModal({
     file.type === 'audio/mpeg' ||
     file.type === 'audio/mp3';
 
+  const isJpegFile = (file: File) => {
+    const lowerName = file.name.toLowerCase();
+    return (
+      lowerName.endsWith('.jpg') ||
+      lowerName.endsWith('.jpeg') ||
+      file.type === 'image/jpeg'
+    );
+  };
+
+  const handleArtworkFileSelected = (file: File | null) => {
+    if (!file) {
+      setArtworkFile(null);
+      return;
+    }
+    if (!isJpegFile(file)) {
+      setArtworkFile(null);
+      setErrorMsg('Please select a .jpg or .jpeg artwork image.');
+      return;
+    }
+    setErrorMsg(null);
+    setArtworkFile(file);
+  };
+
   const handleSingleFileSelected = (file: File | null) => {
     if (!file) {
       setAudioFile(null);
@@ -287,6 +310,12 @@ export default function UploadTrackModal({
         return;
       }
       scheduledIso = parsedDate.toISOString();
+    }
+
+    if (artworkFile && !isJpegFile(artworkFile)) {
+      setArtworkFile(null);
+      setErrorMsg('Artwork must be a .jpg or .jpeg file.');
+      return;
     }
 
     if (!agreedToCopyrightWarranty) {
@@ -826,17 +855,35 @@ export default function UploadTrackModal({
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-neutral-300">
                 {(userTier === 'artist' || userTier === 'label') && uploadMode === 'batch'
-                  ? 'Shared Artwork (.jpg/.png)'
+                  ? 'Shared Artwork (.jpg/.jpeg)'
                   : albumMode === 'new'
-                  ? 'Album / Track Artwork (.jpg/.png) *'
-                  : 'Artwork Image (.jpg/.png)'}
+                  ? 'Album / Track Artwork (.jpg/.jpeg) *'
+                  : 'Artwork Image (.jpg/.jpeg)'}
               </label>
               <input
                 type="file"
-                accept="image/*"
-                onChange={(e) => setArtworkFile(e.target.files?.[0] || null)}
+                accept=".jpg,.jpeg,image/jpeg"
+                onChange={(e) => {
+                  handleArtworkFileSelected(e.target.files?.[0] || null);
+                  e.target.value = '';
+                }}
                 className="w-full text-xs text-neutral-400 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-neutral-800 file:text-neutral-200 hover:file:bg-neutral-700 cursor-pointer"
               />
+              {artworkFile && (
+                <div className="flex items-center justify-between gap-2 bg-neutral-950 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-[11px]">
+                  <span className="text-emerald-400 font-semibold truncate">
+                    ✓ {artworkFile.name}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setArtworkFile(null)}
+                    className="text-neutral-400 hover:text-red-400 font-bold text-xs cursor-pointer flex-shrink-0"
+                    title="Remove selected artwork"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
