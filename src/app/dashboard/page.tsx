@@ -1542,7 +1542,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
           <div className="flex justify-between items-center flex-wrap gap-3">
             <div>
               <h3 className="font-semibold text-lg text-[#ff8c00]">Active Artist Roster</h3>
-              <p className="text-sm text-neutral-400">Manage artists signed under your Label Executive account.</p>
+              <p className="text-sm text-neutral-400">Manage artists signed under your Label.</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
               <button 
@@ -1751,7 +1751,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
           <div className="flex justify-between items-start sm:items-center flex-wrap gap-3">
             <div>
               <h3 className="font-semibold text-lg text-[#ff8c00]">Catalogue & Metadata</h3>
-              <p className="text-sm text-neutral-400">Upload new masters, manage track metadata, and set pricing controls.</p>
+              <p className="text-sm text-neutral-400">Upload/manage tracks, metadata & pricing.</p>
             </div>
 
             <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap justify-end ml-auto">
