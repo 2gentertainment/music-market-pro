@@ -27,6 +27,7 @@ export default function AddToAlbumModal({
   const [selectedAlbum, setSelectedAlbum] = useState<string>(existingAlbums[0] || '');
   const [selectedTrackIds, setSelectedTrackIds] = useState<Set<string>>(new Set());
   const [selectedAlbumArtist, setSelectedAlbumArtist] = useState<string>(''); // 👈 Added artist assignment state
+  const [trackSearchQuery, setTrackSearchQuery] = useState<string>('');
   const [saving, setSaving] = useState(false);
 
   // Sync mode when modal opens
@@ -41,7 +42,8 @@ export default function AddToAlbumModal({
         setSelectedAlbum((prev) => (prev && existingAlbums.includes(prev) ? prev : existingAlbums[0]));
       }
       setNewAlbumName('');
-           setSelectedAlbumArtist(rosterArtists?.[0]?.artist_handle || rosterArtists?.[0]?.handle || '');
+      setTrackSearchQuery('');
+      setSelectedAlbumArtist(rosterArtists?.[0]?.artist_handle || rosterArtists?.[0]?.handle || '');
 
     }
   }, [isOpen, existingAlbums, rosterArtists]);
@@ -210,9 +212,18 @@ export default function AddToAlbumModal({
               onChange={(e) => setSelectedAlbumArtist(e.target.value)}
               className="w-full bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-3 py-2.5 text-base sm:text-xs text-white outline-none cursor-pointer"
             >
-                            {rosterArtists.map((artist) => {
+              {rosterArtists.map((artist) => {
                 const handleToUse = artist.artist_handle || artist.handle;
-                const displayName = artist.name || handleToUse;
+                const formattedHandle = artist.artist_handle
+                  ?.trim()
+                  .replace(/[-_]+/g, ' ')
+                  .replace(/\b\w/g, (ch: string) => ch.toUpperCase());
+                const displayName =
+                  artist.stage_name?.trim() ||
+                  formattedHandle ||
+                  artist.handle?.trim() ||
+                  artist.name?.trim() ||
+                  handleToUse;
                 return (
                   <option key={artist.id || handleToUse} value={handleToUse}>
                     {displayName} (@{handleToUse})
@@ -224,12 +235,69 @@ export default function AddToAlbumModal({
           </div>
         )}
 
-        {/* Tracks List with Multi-Album Indicators */}
-        <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
-          {tracks.length === 0 ? (
-            <div className="text-center py-6 text-neutral-500 text-xs">No tracks available in your catalogue.</div>
-          ) : (
-            tracks.map((track) => {
+        {/* Search Index & Tracks List with Multi-Album Indicators */}
+        <div className="space-y-2.5">
+          {tracks.length > 0 && (
+            <div className="relative flex items-center">
+              <svg
+                className="w-3.5 h-3.5 text-neutral-500 absolute left-3 pointer-events-none"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="text"
+                placeholder="Search tracks by title, artist, or album..."
+                value={trackSearchQuery}
+                onChange={(e) => setTrackSearchQuery(e.target.value)}
+                className="w-full bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl pl-8 pr-16 py-2 text-base sm:text-xs text-white outline-none touch-manipulation"
+              />
+              {trackSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setTrackSearchQuery('')}
+                  className="text-[11px] font-bold text-[#ff8c00] hover:underline absolute right-3 cursor-pointer"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-2 max-h-[50vh] overflow-y-auto pr-1">
+            {(() => {
+              const q = trackSearchQuery.trim().toLowerCase();
+              const visibleTracks = q
+                ? tracks.filter(
+                    (t) =>
+                      t.title?.toLowerCase().includes(q) ||
+                      t.artist_handle?.toLowerCase().includes(q) ||
+                      t.album_name?.toLowerCase().includes(q)
+                  )
+                : tracks;
+
+              if (tracks.length === 0) {
+                return (
+                  <div className="text-center py-6 text-neutral-500 text-xs">
+                    No tracks available in your catalogue.
+                  </div>
+                );
+              }
+
+              if (visibleTracks.length === 0) {
+                return (
+                  <div className="text-center py-6 text-neutral-500 text-xs">
+                    No tracks matching &ldquo;{trackSearchQuery}&rdquo;.
+                  </div>
+                );
+              }
+
+              return visibleTracks.map((track) => {
               const isChecked = selectedTrackIds.has(String(track.id));
               const artUrl = track.artwork_url || (track.artwork_file_path ? `https://chhwujiajdhaihupvuix.supabase.co/storage/v1/object/public/v2-cover-art/${track.artwork_file_path}` : null);
               
@@ -284,8 +352,9 @@ export default function AddToAlbumModal({
                   </span>
                 </div>
               );
-            })
-          )}
+            });
+            })()}
+          </div>
         </div>
 
         <div className="flex gap-3 pt-2">
