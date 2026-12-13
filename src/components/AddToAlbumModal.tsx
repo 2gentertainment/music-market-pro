@@ -316,16 +316,16 @@ export default function AddToAlbumModal({
           </label>
 
           {isSchedulingEnabled && (
-            <div className="space-y-1.5 pl-6">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-neutral-400">
+            <div className="space-y-1.5 pl-4 sm:pl-6 min-w-0 w-full">
+              <div className="flex items-center justify-between gap-2 min-w-0">
+                <span className="text-[11px] text-neutral-400 leading-snug">
                   Album stays hidden on the public player until this time
                 </span>
                 {releaseAtLocal && (
                   <button
                     type="button"
                     onClick={() => setReleaseAtLocal('')}
-                    className="text-[11px] font-bold text-[#ff8c00] hover:underline cursor-pointer"
+                    className="text-[11px] font-bold text-[#ff8c00] hover:underline cursor-pointer flex-shrink-0"
                   >
                     Clear
                   </button>
@@ -335,7 +335,7 @@ export default function AddToAlbumModal({
                 type="datetime-local"
                 value={releaseAtLocal}
                 onChange={(e) => setReleaseAtLocal(e.target.value)}
-                className="w-full bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+                className="block w-full min-w-0 max-w-full box-border bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-3 py-2 text-sm sm:text-xs text-white outline-none"
               />
             </div>
           )}
