@@ -22,6 +22,7 @@ interface TrackMetricRow {
 }
 
 type Timeframe = 'today' | '7d' | '30d' | 'all';
+type TrackSortBy = 'plays' | 'clickThroughs' | 'revenue';
 
 const PLATFORM_GENRES = [
   'Hip-Hop',
@@ -49,6 +50,7 @@ export default function AnalyticsModal({
 }: AnalyticsModalProps) {
   
   const [timeframe, setTimeframe] = useState<Timeframe>('7d');
+  const [trackSortBy, setTrackSortBy] = useState<TrackSortBy>('plays');
   const [loading, setLoading] = useState(true);
   
   // Roster Filter State for Label / Super-Admin tiers (default to 'all' for super admins)
@@ -638,7 +640,34 @@ export default function AnalyticsModal({
 
             {/* Track-Level Micro Breakdown Table */}
             <div className="space-y-3 pt-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400">Catalogue Breakdown</h4>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400">Catalogue Breakdown</h4>
+
+                {trackStats.length > 1 && (
+                  <div className="flex bg-neutral-950 p-1 rounded-xl border border-neutral-800 self-start sm:self-auto">
+                    {(
+                      [
+                        { key: 'plays', label: 'Most Played' },
+                        ...(!isFreeTier ? [{ key: 'clickThroughs' as const, label: 'Most Click-Throughs' }] : []),
+                        { key: 'revenue', label: 'Highest Earnings' },
+                      ] as Array<{ key: TrackSortBy; label: string }>
+                    ).map((tab) => (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setTrackSortBy(tab.key)}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                          trackSortBy === tab.key
+                            ? 'bg-purple-600 text-white'
+                            : 'text-neutral-400 hover:text-white'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               
               {trackStats.length === 0 ? (
                 <div className="text-neutral-500 text-xs py-6 text-center bg-neutral-950 rounded-xl border border-neutral-800">
@@ -646,7 +675,29 @@ export default function AnalyticsModal({
                 </div>
               ) : (
                 <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                  {trackStats.map((track) => {
+                  {[...trackStats]
+                    .sort((a, b) => {
+                      const idA = String(a.id || '');
+                      const idB = String(b.id || '');
+                      const statsA = metrics.trackBreakdown[idA] ||
+                        metrics.trackBreakdown[idA.toLowerCase()] || {
+                          plays: 0,
+                          clickThroughs: 0,
+                          revenue: 0,
+                        };
+                      const statsB = metrics.trackBreakdown[idB] ||
+                        metrics.trackBreakdown[idB.toLowerCase()] || {
+                          plays: 0,
+                          clickThroughs: 0,
+                          revenue: 0,
+                        };
+
+                      const activeKey: TrackSortBy =
+                        isFreeTier && trackSortBy === 'clickThroughs' ? 'plays' : trackSortBy;
+
+                      return Number(statsB[activeKey] || 0) - Number(statsA[activeKey] || 0);
+                    })
+                    .map((track) => {
                     const rawId = String(track.id || '');
                     const stats =
                       metrics.trackBreakdown[rawId] ||
