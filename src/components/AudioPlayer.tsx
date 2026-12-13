@@ -106,6 +106,7 @@ export default function AudioPlayer({
   // Album / Project View State
   const [viewMode, setViewMode] = useState<'tracks' | 'albums'>('tracks');
   const [selectedAlbum, setSelectedAlbum] = useState<string | null>(null);
+  const [hiddenScheduledAlbums, setHiddenScheduledAlbums] = useState<Set<string>>(new Set());
 
   // Buy Light Box Modal State
   const [buyModalOpen, setBuyModalOpen] = useState(false);
@@ -445,6 +446,12 @@ export default function AudioPlayer({
       };
     });
 
+    const normalizeAlbumKey = (val: unknown) =>
+      String(val || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ');
+
     const albumArtworkMap: Record<string, string> = {};
     const scheduledFutureAlbumKeys = new Set<string>();
     const nowMs = Date.now();
@@ -456,7 +463,7 @@ export default function AudioPlayer({
 
       if (!albumMetaErr && Array.isArray(albumMetaRows)) {
         albumMetaRows.forEach((meta) => {
-          const albumKey = String(meta?.album_name || '').trim().toLowerCase();
+          const albumKey = normalizeAlbumKey(meta?.album_name);
           if (!albumKey) return;
 
           if (!demoMode && meta?.release_at) {
@@ -505,14 +512,14 @@ export default function AudioPlayer({
               .map((s: string) => s.trim())
               .filter(Boolean);
             const unreleasedCount = rawAlbums.filter((name) =>
-              scheduledFutureAlbumKeys.has(name.toLowerCase())
+              scheduledFutureAlbumKeys.has(normalizeAlbumKey(name))
             ).length;
 
             if (unreleasedCount === 0) return track;
             if (unreleasedCount === rawAlbums.length) return null;
 
             const releasedAlbums = rawAlbums.filter(
-              (name) => !scheduledFutureAlbumKeys.has(name.toLowerCase())
+              (name) => !scheduledFutureAlbumKeys.has(normalizeAlbumKey(name))
             );
             return {
               ...track,
@@ -558,14 +565,18 @@ export default function AudioPlayer({
       });
     }
 
+    setHiddenScheduledAlbums(new Set(scheduledFutureAlbumKeys));
+
     const urlParams = new URLSearchParams(window.location.search);
     const targetTrackParam = urlParams.get('track');
-    const targetAlbumParam = urlParams.get('album')?.trim().toLowerCase();
+    const targetAlbumParam = normalizeAlbumKey(urlParams.get('album'));
+    const isTargetAlbumScheduled =
+      !demoMode && targetAlbumParam ? scheduledFutureAlbumKeys.has(targetAlbumParam) : false;
 
     let playlistToLoad = filteredData;
     let initialSelectedAlbum: string | null = null;
 
-    if (targetAlbumParam) {
+    if (targetAlbumParam && !isTargetAlbumScheduled) {
       let matchedCanonicalName: string | null = null;
       const albumTracks = filteredData.filter((t) => {
         if (!t.album_name) return false;
@@ -573,7 +584,7 @@ export default function AudioPlayer({
           .split(',')
           .map((s: string) => s.trim())
           .filter(Boolean);
-        const found = parts.find((p) => p.toLowerCase() === targetAlbumParam);
+        const found = parts.find((p) => normalizeAlbumKey(p) === targetAlbumParam);
         if (found && !matchedCanonicalName) {
           matchedCanonicalName = found;
         }
@@ -995,7 +1006,11 @@ export default function AudioPlayer({
           ? String(t.album_name)
               .split(',')
               .map((s: string) => s.trim())
-              .filter(Boolean)
+              .filter((name) => {
+                if (!name) return false;
+                const norm = name.trim().toLowerCase().replace(/\s+/g, ' ');
+                return demoMode || !hiddenScheduledAlbums.has(norm);
+              })
           : []
       )
     )
