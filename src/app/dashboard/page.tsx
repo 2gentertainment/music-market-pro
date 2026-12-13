@@ -62,6 +62,7 @@ function DashboardContent() {
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [selectedAlbumForSettings, setSelectedAlbumForSettings] = useState<string | null>(null);
   const [albumMetaMap, setAlbumMetaMap] = useState<Record<string, string>>({});
+  const [albumScheduleMap, setAlbumScheduleMap] = useState<Record<string, string>>({});
   const resolvedHandle = userHandle || artistHandle || customHandle || '';
   const queryBase = `tier=${encodeURIComponent(userTier)}&handle=${encodeURIComponent(resolvedHandle)}&account_id=${encodeURIComponent(accountId || '')}${userProfileId ? `&profile_id=${encodeURIComponent(userProfileId)}` : ''}`;
 
@@ -510,6 +511,9 @@ function DashboardContent() {
 
         if (albumMetaData) {
           const metaMap: Record<string, string> = {};
+          const scheduleMap: Record<string, string> = {};
+          const nowMs = Date.now();
+
           albumMetaData.forEach((meta) => {
             let resolvedUrl = meta.artwork_url;
             if (!resolvedUrl && meta.artwork_file_path) {
@@ -524,8 +528,21 @@ function DashboardContent() {
               metaMap[meta.album_name] = bustedUrl;
               metaMap[meta.album_name.trim().toLowerCase()] = bustedUrl;
             }
+
+            if (meta.album_name && meta.release_at) {
+              const releaseMs = Date.parse(String(meta.release_at));
+              if (!Number.isNaN(releaseMs) && releaseMs > nowMs) {
+                const formattedDate = new Date(releaseMs).toLocaleDateString(undefined, {
+                  month: 'short',
+                  day: 'numeric',
+                });
+                scheduleMap[meta.album_name] = formattedDate;
+                scheduleMap[meta.album_name.trim().toLowerCase()] = formattedDate;
+              }
+            }
           });
           setAlbumMetaMap(metaMap);
+          setAlbumScheduleMap(scheduleMap);
         }
       }
     } catch (err: any) {
@@ -1877,6 +1894,17 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
 
 
                             const isTrackSelected = selectedTrackIds.some((id) => String(id) === String(track.id));
+                            const trackReleaseMs = track.release_at ? Date.parse(String(track.release_at)) : NaN;
+                            const isTrackScheduled =
+                              Boolean(track.is_scheduled) ||
+                              (!Number.isNaN(trackReleaseMs) && trackReleaseMs > Date.now());
+                            const scheduledTrackLabel =
+                              !Number.isNaN(trackReleaseMs) && trackReleaseMs > Date.now()
+                                ? new Date(trackReleaseMs).toLocaleDateString(undefined, {
+                                    month: 'short',
+                                    day: 'numeric',
+                                  })
+                                : null;
 
                             return (
                 <div key={track.id} className="bg-neutral-950 border border-neutral-800/80 p-3.5 sm:p-4 rounded-xl flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4">
@@ -1904,6 +1932,11 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                           {track.is_archived && (
                             <span className="text-[9px] bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded-md font-extrabold uppercase tracking-wider flex-shrink-0">
                               Archived (10-Track Cap)
+                            </span>
+                          )}
+                          {isTrackScheduled && (
+                            <span className="text-[9px] bg-[#ff8c00]/10 text-[#ff8c00] border border-[#ff8c00]/30 px-2 py-0.5 rounded-md font-extrabold uppercase tracking-wider flex-shrink-0">
+                              {scheduledTrackLabel ? `Scheduled · ${scheduledTrackLabel}` : 'Scheduled'}
                             </span>
                           )}
                         </div>
@@ -2109,6 +2142,10 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                 const firstTrackWithArt = albumTracksList.find(t => t.artwork_url || t.artwork_file_path);
                 const trackArtUrl = firstTrackWithArt?.artwork_url || (firstTrackWithArt?.artwork_file_path && supabaseUrl ? `${supabaseUrl}/storage/v1/object/public/v2-cover-art/${firstTrackWithArt.artwork_file_path}` : null);
                 const albumCoverUrl = masterArtUrl || trackArtUrl;
+                const scheduledAlbumLabel =
+                  albumScheduleMap[albumName] ||
+                  albumScheduleMap[albumName?.trim().toLowerCase()] ||
+                  null;
 
 
                 return (
@@ -2122,7 +2159,14 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                         )}
                       </div>
                       <div className="truncate">
-                        <h4 className="text-sm font-bold text-white truncate">{albumName}</h4>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <h4 className="text-sm font-bold text-white truncate">{albumName}</h4>
+                          {scheduledAlbumLabel && (
+                            <span className="text-[9px] bg-[#ff8c00]/10 text-[#ff8c00] border border-[#ff8c00]/30 px-2 py-0.5 rounded-md font-extrabold uppercase tracking-wider flex-shrink-0">
+                              Scheduled · {scheduledAlbumLabel}
+                            </span>
+                          )}
+                        </div>
                         <span className="text-[11px] text-neutral-400 truncate block">{albumTracksList.length} Tracks Assigned</span>
                       </div>
                     </div>
