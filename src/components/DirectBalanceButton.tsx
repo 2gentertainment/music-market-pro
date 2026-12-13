@@ -292,7 +292,7 @@ export default function DirectBalanceButton({
               {loading ? '...' : `$${activeAmount.toFixed(2)}`}
             </h3>
             <p className="text-xs text-neutral-400">
-              Net after commission •{' '}
+              Net after commissions •{' '}
               <span className="text-emerald-400/90">
                 {isPaid ? 'Tap card to cycle timeframe' : '24h view • Upgrade for history'}
               </span>
