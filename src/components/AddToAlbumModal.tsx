@@ -25,9 +25,11 @@ export default function AddToAlbumModal({
   const [isCreatingNew, setIsCreatingNew] = useState<boolean>(existingAlbums.length === 0);
   const [newAlbumName, setNewAlbumName] = useState<string>('');
   const [selectedAlbum, setSelectedAlbum] = useState<string>(existingAlbums[0] || '');
-  const [selectedTrackIds, setSelectedTrackIds] = useState<Set<string>>(new Set());
+  const [selectedTrackIds, setSelectedTrackIds] = useState<string[]>([]);
   const [selectedAlbumArtist, setSelectedAlbumArtist] = useState<string>(''); // 👈 Added artist assignment state
   const [trackSearchQuery, setTrackSearchQuery] = useState<string>('');
+  const [isSchedulingEnabled, setIsSchedulingEnabled] = useState<boolean>(false);
+  const [releaseAtLocal, setReleaseAtLocal] = useState<string>('');
   const [saving, setSaving] = useState(false);
 
   // Sync mode when modal opens
@@ -36,19 +38,21 @@ export default function AddToAlbumModal({
       if (existingAlbums.length === 0) {
         setIsCreatingNew(true);
         setSelectedAlbum('');
-        setSelectedTrackIds(new Set());
+        setSelectedTrackIds([]);
       } else {
         setIsCreatingNew(false);
         setSelectedAlbum((prev) => (prev && existingAlbums.includes(prev) ? prev : existingAlbums[0]));
       }
       setNewAlbumName('');
       setTrackSearchQuery('');
+      setIsSchedulingEnabled(false);
+      setReleaseAtLocal('');
       setSelectedAlbumArtist(rosterArtists?.[0]?.artist_handle || rosterArtists?.[0]?.handle || '');
 
     }
   }, [isOpen, existingAlbums, rosterArtists]);
 
-  // Pre-check tracks that already belong to the selected album
+  // Pre-check tracks that already belong to the selected album (respecting existing album_order)
   useEffect(() => {
     if (!isCreatingNew && selectedAlbum) {
       const currentInAlbum = tracks
@@ -56,10 +60,11 @@ export default function AddToAlbumModal({
           const list = t.album_name ? t.album_name.split(',').map((s: string) => s.trim()) : [];
           return list.includes(selectedAlbum);
         })
+        .sort((a, b) => (a.album_order ?? 9999) - (b.album_order ?? 9999))
         .map((t) => String(t.id));
-      setSelectedTrackIds(new Set(currentInAlbum));
+      setSelectedTrackIds(currentInAlbum);
     } else if (isCreatingNew) {
-      setSelectedTrackIds(new Set());
+      setSelectedTrackIds([]);
     }
   }, [selectedAlbum, isCreatingNew, tracks, isOpen]);
 
@@ -78,13 +83,9 @@ export default function AddToAlbumModal({
 
   const toggleTrackSelection = (trackId: string | number) => {
     const idStr = String(trackId);
-    const next = new Set(selectedTrackIds);
-    if (next.has(idStr)) {
-      next.delete(idStr);
-    } else {
-      next.add(idStr);
-    }
-    setSelectedTrackIds(next);
+    setSelectedTrackIds((prev) =>
+      prev.includes(idStr) ? prev.filter((id) => id !== idStr) : [...prev, idStr]
+    );
   };
 
   const handleSave = async () => {
@@ -97,9 +98,14 @@ export default function AddToAlbumModal({
 
     setSaving(true);
     try {
+      const selectionOrderMap = new Map<string, number>();
+      selectedTrackIds.forEach((id, idx) => {
+        selectionOrderMap.set(String(id), idx);
+      });
+
       const updatedTracks = tracks.map(track => {
         const idStr = String(track.id);
-        const isSelected = selectedTrackIds.has(idStr);
+        const isSelected = selectionOrderMap.has(idStr);
         
         // Parse existing comma-separated albums into a clean list
         const existingAlbumsList = track.album_name 
@@ -107,12 +113,14 @@ export default function AddToAlbumModal({
           : [];
 
         let newArtistHandle = track.artist_handle;
+        let nextAlbumOrder = track.album_order;
 
         if (isSelected) {
           // Add targetAlbum if not already present
           if (!existingAlbumsList.includes(targetAlbum)) {
             existingAlbumsList.push(targetAlbum);
           }
+          nextAlbumOrder = selectionOrderMap.get(idStr) ?? 0;
           // 👇 If label tier and creating a new album, explicitly assign the chosen roster artist handle
           if (userTier === 'label' && isCreatingNew && selectedAlbumArtist) {
             newArtistHandle = selectedAlbumArtist;
@@ -126,19 +134,71 @@ export default function AddToAlbumModal({
         }
 
         const newAlbumString = existingAlbumsList.length > 0 ? existingAlbumsList.join(', ') : null;
-        return { ...track, album_name: newAlbumString, artist_handle: newArtistHandle };
+        return {
+          ...track,
+          album_name: newAlbumString,
+          artist_handle: newArtistHandle,
+          album_order: nextAlbumOrder,
+        };
       });
 
       // Save changes to Supabase for modified tracks
       for (const track of updatedTracks) {
         const originalTrack = tracks.find(t => t.id === track.id);
-        if (originalTrack?.album_name !== track.album_name || originalTrack?.artist_handle !== track.artist_handle) {
+        if (
+          originalTrack?.album_name !== track.album_name ||
+          originalTrack?.artist_handle !== track.artist_handle ||
+          originalTrack?.album_order !== track.album_order
+        ) {
           const { error } = await _supabase
             .from('tracks_pro')
-            .update({ album_name: track.album_name, artist_handle: track.artist_handle })
+            .update({
+              album_name: track.album_name,
+              artist_handle: track.artist_handle,
+              album_order: track.album_order,
+            })
             .eq('id', track.id);
           if (error) throw error;
         }
+      }
+
+      if (isSchedulingEnabled && releaseAtLocal.trim()) {
+        const parsedMs = Date.parse(releaseAtLocal);
+        if (Number.isNaN(parsedMs)) {
+          alert('Please enter a valid scheduled release date and time.');
+          setSaving(false);
+          return;
+        }
+
+        const { data: { session } } = await _supabase.auth.getSession();
+        const firstSelectedTrackId = selectedTrackIds[0];
+        const firstSelectedTrack = firstSelectedTrackId
+          ? updatedTracks.find((t) => String(t.id) === String(firstSelectedTrackId))
+          : undefined;
+        const resolvedAlbumHandle = (
+          (userTier === 'label' && isCreatingNew && selectedAlbumArtist)
+            ? selectedAlbumArtist
+            : firstSelectedTrack?.artist_handle ||
+              rosterArtists?.[0]?.artist_handle ||
+              rosterArtists?.[0]?.handle ||
+              ''
+        ).trim();
+
+        const { error: metaErr } = await _supabase
+          .from('albums_meta')
+          .upsert(
+            [
+              {
+                user_id: session?.user?.id,
+                artist_handle: resolvedAlbumHandle,
+                album_name: targetAlbum,
+                release_at: new Date(parsedMs).toISOString(),
+              },
+            ],
+            { onConflict: 'artist_handle,album_name' }
+          );
+
+        if (metaErr) throw metaErr;
       }
 
       onTracksUpdated(updatedTracks);
@@ -235,6 +295,52 @@ export default function AddToAlbumModal({
           </div>
         )}
 
+        {/* Optional Release Schedule Toggle */}
+        <div className="space-y-2 pt-1">
+          <label className="flex items-center gap-2.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={isSchedulingEnabled}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setIsSchedulingEnabled(checked);
+                if (!checked) {
+                  setReleaseAtLocal('');
+                }
+              }}
+              className="w-4 h-4 rounded accent-[#ff8c00] cursor-pointer"
+            />
+            <span className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
+              Schedule Release Date &amp; Time
+            </span>
+          </label>
+
+          {isSchedulingEnabled && (
+            <div className="space-y-1.5 pl-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] text-neutral-400">
+                  Album stays hidden on the public player until this time
+                </span>
+                {releaseAtLocal && (
+                  <button
+                    type="button"
+                    onClick={() => setReleaseAtLocal('')}
+                    className="text-[11px] font-bold text-[#ff8c00] hover:underline cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <input
+                type="datetime-local"
+                value={releaseAtLocal}
+                onChange={(e) => setReleaseAtLocal(e.target.value)}
+                className="w-full bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
+              />
+            </div>
+          )}
+        </div>
+
         {/* Search Index & Tracks List with Multi-Album Indicators */}
         <div className="space-y-2.5">
           {tracks.length > 0 && (
@@ -298,7 +404,7 @@ export default function AddToAlbumModal({
               }
 
               return visibleTracks.map((track) => {
-              const isChecked = selectedTrackIds.has(String(track.id));
+              const isChecked = selectedTrackIds.includes(String(track.id));
               const artUrl = track.artwork_url || (track.artwork_file_path ? `https://chhwujiajdhaihupvuix.supabase.co/storage/v1/object/public/v2-cover-art/${track.artwork_file_path}` : null);
               
               const trackAlbums = track.album_name ? track.album_name.split(',').map((s: string) => s.trim()) : [];
