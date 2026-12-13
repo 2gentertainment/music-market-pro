@@ -448,20 +448,50 @@ export default function AudioPlayer({
 
     const urlParams = new URLSearchParams(window.location.search);
     const targetTrackParam = urlParams.get('track');
+    const targetAlbumParam = urlParams.get('album')?.trim().toLowerCase();
 
-    if (targetTrackParam) {
+    let playlistToLoad = filteredData;
+    let initialSelectedAlbum: string | null = null;
+
+    if (targetAlbumParam) {
+      let matchedCanonicalName: string | null = null;
+      const albumTracks = filteredData.filter((t) => {
+        if (!t.album_name) return false;
+        const parts = String(t.album_name)
+          .split(',')
+          .map((s: string) => s.trim())
+          .filter(Boolean);
+        const found = parts.find((p) => p.toLowerCase() === targetAlbumParam);
+        if (found && !matchedCanonicalName) {
+          matchedCanonicalName = found;
+        }
+        return Boolean(found);
+      });
+
+      if (albumTracks.length > 0) {
+        playlistToLoad = [...albumTracks].sort(
+          (a, b) => (a.album_order ?? 99) - (b.album_order ?? 99)
+        );
+        initialSelectedAlbum = matchedCanonicalName || urlParams.get('album')!.trim();
+      }
+    } else if (targetTrackParam) {
       const trackIndex = filteredData.findIndex((t) => String(t.id) === String(targetTrackParam));
       if (trackIndex !== -1) {
-        const sharedTrack = filteredData.splice(trackIndex, 1)[0];
-        filteredData.unshift(sharedTrack);
+        const copy = [...filteredData];
+        const [sharedTrack] = copy.splice(trackIndex, 1);
+        copy.unshift(sharedTrack);
+        playlistToLoad = copy;
       }
     }
 
     setMasterPlaylist(filteredData);
-    setActivePlaylist(filteredData);
-    if (filteredData.length > 0) {
-      loadTrack(filteredData[0], 0, false);
-      if (isShuffled) resetShufflePool(0, filteredData.length);
+    setActivePlaylist(playlistToLoad);
+    setSelectedAlbum(initialSelectedAlbum);
+    setViewMode('tracks');
+
+    if (playlistToLoad.length > 0) {
+      loadTrack(playlistToLoad[0], 0, false);
+      if (isShuffled) resetShufflePool(0, playlistToLoad.length);
     } else {
       setCurrentIndex(0);
       setCurrentTime(0);
