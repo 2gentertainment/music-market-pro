@@ -2127,7 +2127,36 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-end w-full sm:w-auto gap-1.5 pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-900">
+                    <div className="flex items-center justify-end w-full sm:w-auto gap-1.5 flex-wrap pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-900">
+                      {(() => {
+                        const firstAlbumTrack = albumTracksList[0];
+                        const albumTargetHandle = (
+                          firstAlbumTrack?.artist_handle ||
+                          artistHandle ||
+                          labelCorporateHandle ||
+                          ''
+                        ).trim();
+                        const albumShareUrl = `${baseUrl}/artist/${encodeURIComponent(
+                          albumTargetHandle
+                        )}?album=${encodeURIComponent(albumName)}`;
+                        const albumCopyKey = `album_link_${idx}_${albumName}`;
+                        const isAlbumLinkCopied = copiedKey === albumCopyKey;
+
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(albumShareUrl, albumCopyKey)}
+                            className="bg-neutral-900 hover:bg-neutral-800 text-[#ff8c00] px-3 py-2 rounded-lg text-xs font-bold cursor-pointer border border-neutral-800 hover:border-[#ff8c00]/40 transition-all flex items-center gap-1.5 shadow-sm whitespace-nowrap"
+                            title="Copy Direct Album Link"
+                          >
+                            <svg className="w-3.5 h-3.5 text-[#ff8c00]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                            <span>{isAlbumLinkCopied ? 'Copied!' : 'Copy Link'}</span>
+                          </button>
+                        );
+                      })()}
+
                       <button
                         onClick={() => setSelectedAlbumForReorder(albumName)}
                         className="bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white px-3 py-2 rounded-lg text-xs cursor-pointer border border-neutral-800 hover:border-neutral-700 transition-all flex items-center gap-1.5 shadow-sm"
