@@ -412,21 +412,6 @@ export default function LabelStorefront({ profile, tracks, labelHandle }: LabelS
     };
   }, [tracks]);
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const targetTrackParam = urlParams.get('track');
-
-    if (targetTrackParam && workingTracks.length > 0) {
-      const trackIndex = workingTracks.findIndex((t) => String(t.id) === String(targetTrackParam));
-      if (trackIndex !== -1) {
-        const sharedTrack = workingTracks.splice(trackIndex, 1)[0];
-        workingTracks.unshift(sharedTrack);
-      }
-    }
-
-    setSortedTracks(workingTracks);
-    setCurrentTrack(workingTracks[0] || null);
-  }, [tracks]);
-
   function getVisitorId(): string {
     if (typeof window === 'undefined') return 'server';
     let vid = localStorage.getItem('mm_visitor_id');
