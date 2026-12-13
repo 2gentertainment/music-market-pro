@@ -161,17 +161,26 @@ export default function AudioPlayer({
   }, []);
 
   useEffect(() => {
-    if (initialTracks && initialTracks.length > 0) {
-      const nextSignature = `${artistHandle || ''}::${initialTracks
-        .map((t) => `${t.id}:${t.track_order ?? ''}:${t.audio_file_path ?? ''}`)
-        .join('|')}`;
-      if (nextSignature !== playlistSignatureRef.current) {
-        playlistSignatureRef.current = nextSignature;
-        processTracks(initialTracks);
+    let active = true;
+
+    async function syncTracks() {
+      if (initialTracks && initialTracks.length > 0) {
+        const nextSignature = `${artistHandle || ''}::${initialTracks
+          .map((t) => `${t.id}:${t.track_order ?? ''}:${t.audio_file_path ?? ''}`)
+          .join('|')}`;
+        if (nextSignature !== playlistSignatureRef.current) {
+          playlistSignatureRef.current = nextSignature;
+          await processTracks(initialTracks);
+        }
+      } else if (active) {
+        await initPlayer();
       }
-    } else {
-      initPlayer();
     }
+
+    syncTracks();
+    return () => {
+      active = false;
+    };
   }, [artistHandle, initialTracks]);
 
   useEffect(() => {
@@ -574,91 +583,6 @@ export default function AudioPlayer({
         .join('|')}`;
       playlistSignatureRef.current = nextSignature;
       await processTracks(data);
-    }
-  }
-
-    let filteredData = formattedTracks.filter((track) => !track.deleted_at);
-
-    if (artistHandle && (!initialTracks || initialTracks.length === 0) && currentTier !== 'label') {
-      const cleanSlug = artistHandle.toLowerCase().trim();
-      filteredData = formattedTracks.filter((track) => {
-        const textHandle = track.artist_handle ? track.artist_handle.toLowerCase().trim() : '';
-        return textHandle === cleanSlug;
-      });
-    }
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const targetTrackParam = urlParams.get('track');
-    const targetAlbumParam = urlParams.get('album')?.trim().toLowerCase();
-
-    let playlistToLoad = filteredData;
-    let initialSelectedAlbum: string | null = null;
-
-    if (targetAlbumParam) {
-      let matchedCanonicalName: string | null = null;
-      const albumTracks = filteredData.filter((t) => {
-        if (!t.album_name) return false;
-        const parts = String(t.album_name)
-          .split(',')
-          .map((s: string) => s.trim())
-          .filter(Boolean);
-        const found = parts.find((p) => p.toLowerCase() === targetAlbumParam);
-        if (found && !matchedCanonicalName) {
-          matchedCanonicalName = found;
-        }
-        return Boolean(found);
-      });
-
-      if (albumTracks.length > 0) {
-        playlistToLoad = [...albumTracks].sort(
-          (a, b) => (a.album_order ?? 99) - (b.album_order ?? 99)
-        );
-        initialSelectedAlbum = matchedCanonicalName || urlParams.get('album')!.trim();
-      }
-    } else if (targetTrackParam) {
-      const trackIndex = filteredData.findIndex((t) => String(t.id) === String(targetTrackParam));
-      if (trackIndex !== -1) {
-        const copy = [...filteredData];
-        const [sharedTrack] = copy.splice(trackIndex, 1);
-        copy.unshift(sharedTrack);
-        playlistToLoad = copy;
-      }
-    }
-
-    setMasterPlaylist(filteredData);
-    setActivePlaylist(playlistToLoad);
-    setSelectedAlbum(initialSelectedAlbum);
-    setViewMode('tracks');
-
-    if (playlistToLoad.length > 0) {
-      loadTrack(playlistToLoad[0], 0, false);
-      if (isShuffled) resetShufflePool(0, playlistToLoad.length);
-    } else {
-      setCurrentIndex(0);
-      setCurrentTime(0);
-      setDuration(0);
-    }
-  }
-
-  async function initPlayer() {
-    let query = _supabase
-      .from('tracks_pro')
-      .select('*')
-      .is('deleted_at', null)
-      .order('track_order', { ascending: true, nullsFirst: false });
-
-    if (artistHandle) {
-      query = query.ilike('artist_handle', artistHandle.trim());
-    }
-
-    const { data, error } = await query;
-
-    if (!error && data) {
-      const nextSignature = `${artistHandle || ''}::${data
-        .map((t) => `${t.id}:${t.track_order ?? ''}:${t.audio_file_path ?? ''}`)
-        .join('|')}`;
-      playlistSignatureRef.current = nextSignature;
-      processTracks(data);
     }
   }
 
