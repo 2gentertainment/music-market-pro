@@ -61,7 +61,11 @@ export default function DynamicStorefrontRouter() {
   const searchParams = useSearchParams();
   const dropTrackId = searchParams.get('drop');
   const sharedTrackId = searchParams.get('track');
-  const forcePlayerView = searchParams.get('view') === 'player' || Boolean(sharedTrackId);
+  const albumParam = searchParams.get('album');
+  const forcePlayerView =
+    searchParams.get('view') === 'player' ||
+    Boolean(sharedTrackId) ||
+    Boolean(albumParam);
 
 
   const rawSlug = params?.slug;
