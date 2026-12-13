@@ -173,6 +173,30 @@ export default function ArtistDropCatalogPage() {
     formattedHandleTitle ||
     'Artist';
 
+  const trackIncludesAlbum = (track: any, albumName: string) =>
+    Boolean(track.album_name) &&
+    String(track.album_name)
+      .split(',')
+      .map((s: string) => s.trim())
+      .includes(albumName);
+
+  const uniqueAlbums = Array.from(
+    new Set(
+      tracks.flatMap((t) =>
+        t.album_name
+          ? String(t.album_name)
+              .split(',')
+              .map((s: string) => s.trim())
+              .filter(Boolean)
+          : []
+      )
+    )
+  ).sort((a, b) => {
+    const indexA = tracks.find((t) => trackIncludesAlbum(t, a))?.album_index ?? 9999;
+    const indexB = tracks.find((t) => trackIncludesAlbum(t, b))?.album_index ?? 9999;
+    return indexA - indexB;
+  });
+
   const filteredTracks = tracks.filter((t) => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
@@ -240,6 +264,86 @@ export default function ArtistDropCatalogPage() {
             </p>
           </div>
         </div>
+
+        {/* Albums & Projects Section */}
+        {!loading && uniqueAlbums.length > 0 && (
+          <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 className="font-semibold text-lg text-[#ff8c00]">Albums &amp; Projects</h2>
+              <p className="text-sm text-neutral-400">
+                Copy a direct link to send listeners straight into a specific album in the player.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {uniqueAlbums.map((albumName, idx) => {
+                const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+                const albumTracks = tracks.filter((t) => trackIncludesAlbum(t, albumName));
+                const firstWithArt = albumTracks.find((t) => t.artwork_url || t.artwork_file_path);
+                const albumArtUrl =
+                  firstWithArt?.artwork_url ||
+                  (firstWithArt?.artwork_file_path && supabaseUrl
+                    ? `${supabaseUrl}/storage/v1/object/public/v2-cover-art/${firstWithArt.artwork_file_path}`
+                    : null);
+
+                const albumShareUrl = `${origin}/artist/${encodeURIComponent(
+                  resolvedHandle
+                )}?album=${encodeURIComponent(albumName)}`;
+                const albumCopyKey = `album_${idx}_${albumName}`;
+                const isAlbumCopied = copiedKey === albumCopyKey;
+
+                return (
+                  <div
+                    key={albumCopyKey}
+                    className="bg-neutral-950 border border-neutral-800/80 p-3.5 sm:p-4 rounded-xl flex items-center justify-between gap-3 sm:gap-4"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-11 h-11 rounded-xl bg-neutral-900 border border-neutral-800 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                        {albumArtUrl ? (
+                          <img
+                            src={albumArtUrl}
+                            alt={albumName}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-[8px] font-black text-neutral-600">PROJECT</span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-white truncate">{albumName}</h3>
+                        <span className="text-xs text-neutral-500 truncate block">
+                          {albumTracks.length} Track{albumTracks.length === 1 ? '' : 's'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(albumShareUrl, albumCopyKey)}
+                      className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-bold px-3 py-2 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 hover:border-[#ff8c00]/50 transition-all whitespace-nowrap flex items-center gap-1.5 flex-shrink-0"
+                    >
+                      <svg
+                        className="w-3.5 h-3.5 text-[#ff8c00]"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M13 10V3L4 14h7v7l9-11h-7z"
+                        />
+                      </svg>
+                      <span>{isAlbumCopied ? 'Copied!' : 'Copy Album Link'}</span>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Catalogue & Drop Links Section (Read-Only: No Edit or Delete) */}
         <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-6 space-y-5">
