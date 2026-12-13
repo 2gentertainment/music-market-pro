@@ -2582,16 +2582,22 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
           onClose={() => setSelectedAlbumForReorder(null)}
           albumName={selectedAlbumForReorder}
           albumTracks={tracks
-            .filter(t => t.album_name === selectedAlbumForReorder)
+            .filter((t) =>
+              t.album_name
+                ? String(t.album_name)
+                    .split(',')
+                    .map((s: string) => s.trim())
+                    .includes(selectedAlbumForReorder)
+                : false
+            )
             .sort((a, b) => (a.album_order ?? 0) - (b.album_order ?? 0))}
           onSave={(updatedAlbumTracks) => {
-            const updatedTracks = tracks.map(t => {
-              const matched = updatedAlbumTracks.find(u => u.id === t.id);
+            const updatedTracks = tracks.map((t) => {
+              const matched = updatedAlbumTracks.find((u) => String(u.id) === String(t.id));
               return matched ? { ...t, album_order: matched.album_order } : t;
             });
 
             setTracks(updatedTracks);
-            verifyAndLoadWorkspace();
           }}
         />
       )}
