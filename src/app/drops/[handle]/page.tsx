@@ -17,6 +17,16 @@ export default function ArtistDropCatalogPage() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
+  const [analyticsTimeframe, setAnalyticsTimeframe] = useState<'today' | '7d' | '30d' | 'all'>('7d');
+  const [modalStats, setModalStats] = useState<{
+    totalPlays: number;
+    trackBreakdown: Record<string, { plays: number }>;
+  }>({
+    totalPlays: 0,
+    trackBreakdown: {},
+  });
+  const [loadingModalStats, setLoadingModalStats] = useState(false);
   const [hubStats, setHubStats] = useState<{ totalPlays: number; totalClickThroughs: number }>({
     totalPlays: 0,
     totalClickThroughs: 0,
@@ -180,6 +190,45 @@ export default function ArtistDropCatalogPage() {
     };
   }, [resolvedHandle, cleanHandle]);
 
+  useEffect(() => {
+    if (!isAnalyticsOpen) return;
+    let cancelled = false;
+
+    async function loadModalAnalytics() {
+      const targetHandle = String(resolvedHandle || cleanHandle || '')
+        .trim()
+        .replace(/^@+/, '')
+        .toLowerCase();
+
+      setLoadingModalStats(true);
+      try {
+        const analytics = await getAnalyticsData(
+          analyticsTimeframe,
+          targetHandle || undefined,
+          false,
+          targetHandle ? [targetHandle] : []
+        );
+        if (!cancelled && analytics) {
+          setModalStats({
+            totalPlays: Number(analytics.totalPlays || 0),
+            trackBreakdown: analytics.trackBreakdown || {},
+          });
+        }
+      } catch (err) {
+        console.error('Error loading drop modal analytics:', err);
+      } finally {
+        if (!cancelled) {
+          setLoadingModalStats(false);
+        }
+      }
+    }
+
+    loadModalAnalytics();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAnalyticsOpen, analyticsTimeframe, resolvedHandle, cleanHandle]);
+
   // Audio / Impulse Player link for this artist
   const audioPlayerUrl = `${origin}/artist/${encodeURIComponent(resolvedHandle)}`;
 
@@ -239,40 +288,58 @@ export default function ArtistDropCatalogPage() {
     <main className="min-h-screen w-full bg-neutral-950 text-white px-3 py-6 sm:px-6 sm:py-8 flex flex-col items-center touch-manipulation selection:bg-[#ff8c00] selection:text-black">
       <div className="w-full max-w-4xl space-y-6 text-left">
         {/* Top Artist Header & Copy Audio Player Link */}
-        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <span className="inline-block text-[10px] font-black uppercase tracking-wider text-[#ff8c00] bg-[#ff8c00]/10 border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-md">
-              Artist Hub
-            </span>
-            <h1 className="text-2xl font-extrabold text-white truncate pt-0.5">
-              {displayArtistName}
-            </h1>
-            <p className="text-xs text-[#ff8c00] font-bold truncate">@{resolvedHandle}</p>
+        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0 space-y-1">
+              <span className="inline-block text-[10px] font-black uppercase tracking-wider text-[#ff8c00] bg-[#ff8c00]/10 border border-[#ff8c00]/30 px-2.5 py-0.5 rounded-md">
+                Artist Hub
+              </span>
+              <h1 className="text-2xl font-extrabold text-white truncate pt-0.5">
+                {displayArtistName}
+              </h1>
+              <p className="text-xs text-[#ff8c00] font-bold truncate">@{resolvedHandle}</p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsAnalyticsOpen(true)}
+              className="w-[38px] h-[38px] rounded-[10px] bg-[#1e1e1e] hover:bg-[#252525] border border-[#333] hover:border-purple-500 flex items-center justify-center transition-all cursor-pointer shadow-md flex-shrink-0"
+              title="Play Analytics"
+              aria-label="Play Analytics"
+            >
+              <svg className="w-4 h-4" fill="none" strokeWidth="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path stroke="#ff8c00" strokeLinecap="round" strokeLinejoin="round" d="M6 20v-6" />
+                <path stroke="#2ecc71" strokeLinecap="round" strokeLinejoin="round" d="M12 20V4" />
+                <path stroke="#ff8c00" strokeLinecap="round" strokeLinejoin="round" d="M18 20V10" />
+              </svg>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => handleCopy(audioPlayerUrl, 'audio_player')}
-            className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-extrabold px-4 py-2.5 rounded-xl text-xs border border-[#ff8c00]/40 cursor-pointer transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap flex-shrink-0"
-          >
-            <svg
-              className="w-4 h-4 text-[#ff8c00]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
+          <div>
+            <button
+              type="button"
+              onClick={() => handleCopy(audioPlayerUrl, 'audio_player')}
+              className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-extrabold px-4 py-2.5 rounded-xl text-xs border border-[#ff8c00]/40 cursor-pointer transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap flex-shrink-0"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-              />
-            </svg>
-            <span>
-              {copiedKey === 'audio_player' ? 'Copied Audio Player Link!' : 'Copy Audio Player Link'}
-            </span>
-          </button>
+              <svg
+                className="w-4 h-4 text-[#ff8c00]"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                />
+              </svg>
+              <span>
+                {copiedKey === 'audio_player' ? 'Copied Audio Player Link!' : 'Copy Audio Player Link'}
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Artist Total Plays Card */}
@@ -577,6 +644,124 @@ export default function ArtistDropCatalogPage() {
           )}
         </div>
       </div>
+
+      {isAnalyticsOpen && (
+        <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/85 backdrop-blur-md flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto overscroll-y-contain touch-manipulation">
+          <div className="bg-neutral-900 border border-purple-500/35 rounded-3xl w-full max-w-xl p-4 sm:p-6 my-auto space-y-5 text-left shadow-2xl max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
+            <div className="flex items-start justify-between gap-4 border-b border-neutral-800 pb-4">
+              <div>
+                <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-md border bg-purple-500/20 text-purple-400 border-purple-500/30">
+                  Drop Analytics
+                </span>
+                <h3 className="font-extrabold text-xl text-white mt-1">
+                  Plays for @{resolvedHandle}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAnalyticsOpen(false)}
+                className="text-neutral-500 hover:text-white font-bold text-lg cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex bg-neutral-950 p-1.5 rounded-xl border border-neutral-800 w-fit">
+              {(['today', '7d', '30d', 'all'] as const).map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => setAnalyticsTimeframe(tf)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                    analyticsTimeframe === tf
+                      ? 'bg-purple-600 text-white shadow-md'
+                      : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  {tf === '7d' ? '7D' : tf === '30d' ? '30D' : tf === 'today' ? 'Today' : 'All'}
+                </button>
+              ))}
+            </div>
+
+            {loadingModalStats ? (
+              <div className="text-center py-10 text-neutral-500 text-xs">Loading play stats...</div>
+            ) : (
+              <>
+                <div className="p-4 bg-neutral-950 border border-neutral-800 rounded-2xl space-y-1">
+                  <span className="text-[10px] text-neutral-500 uppercase tracking-wider font-bold">
+                    Total Plays
+                  </span>
+                  <h4 className="text-2xl font-extrabold text-white">
+                    {modalStats.totalPlays.toLocaleString()}
+                  </h4>
+                  <p className="text-[11px] text-neutral-400">Audio player interactions</p>
+                </div>
+
+                <div className="space-y-2.5">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400">
+                    Catalogue Breakdown
+                  </h4>
+
+                  {tracks.length === 0 ? (
+                    <div className="text-neutral-500 text-xs py-6 text-center bg-neutral-950 rounded-xl border border-neutral-800">
+                      No tracks found for @{resolvedHandle}.
+                    </div>
+                  ) : (
+                    <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+                      {[...tracks]
+                        .sort((a, b) => {
+                          const idA = String(a.id || '');
+                          const idB = String(b.id || '');
+                          const playsA = Number(
+                            (modalStats.trackBreakdown[idA] || modalStats.trackBreakdown[idA.toLowerCase()])?.plays || 0
+                          );
+                          const playsB = Number(
+                            (modalStats.trackBreakdown[idB] || modalStats.trackBreakdown[idB.toLowerCase()])?.plays || 0
+                          );
+                          return playsB - playsA;
+                        })
+                        .map((track) => {
+                          const rawId = String(track.id || '');
+                          const plays = Number(
+                            (modalStats.trackBreakdown[rawId] || modalStats.trackBreakdown[rawId.toLowerCase()])?.plays || 0
+                          );
+
+                          return (
+                            <div
+                              key={track.id}
+                              className="bg-neutral-950 border border-neutral-800 p-3 rounded-xl flex items-center justify-between gap-4"
+                            >
+                              <div className="min-w-0">
+                                <h5 className="text-xs font-bold text-white truncate">{track.title}</h5>
+                                <span className="text-[10px] text-neutral-500 truncate block">
+                                  {track.album_name || 'Single Release'}
+                                </span>
+                              </div>
+                              <div className="text-right flex-shrink-0">
+                                <span className="text-[10px] text-neutral-500 block">Plays</span>
+                                <span className="text-xs font-bold text-white">{plays}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setIsAnalyticsOpen(false)}
+                className="w-full bg-neutral-800 hover:bg-neutral-700 text-white font-bold py-2.5 rounded-xl text-xs cursor-pointer transition-all"
+              >
+                Close Analytics
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
