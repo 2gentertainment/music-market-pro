@@ -167,7 +167,10 @@ export default function AudioPlayer({
     async function syncTracks() {
       if (initialTracks && initialTracks.length > 0) {
         const nextSignature = `${artistHandle || ''}::${initialTracks
-          .map((t) => `${t.id}:${t.track_order ?? ''}:${t.audio_file_path ?? ''}`)
+          .map(
+            (t) =>
+              `${t.id}:${t.track_order ?? ''}:${t.album_name ?? ''}:${t.release_at ?? ''}:${t.audio_file_path ?? ''}`
+          )
           .join('|')}`;
         if (nextSignature !== playlistSignatureRef.current) {
           playlistSignatureRef.current = nextSignature;
