@@ -25,10 +25,11 @@ export default function AlbumTrackOrderModal({
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
+    if (!isOpen) return;
     setTracks(
       [...albumTracks].sort((a, b) => (a.album_order ?? 0) - (b.album_order ?? 0))
     );
-  }, [albumTracks, isOpen]);
+  }, [isOpen, albumName]);
 
   if (!isOpen) return null;
 
