@@ -116,11 +116,13 @@ export default function AddToAlbumModal({
         let nextAlbumOrder = track.album_order;
 
         if (isSelected) {
-          // Add targetAlbum if not already present
+          // Add targetAlbum if not already present (keeps existing albums intact for deluxe/multi-project releases)
           if (!existingAlbumsList.includes(targetAlbum)) {
             existingAlbumsList.push(targetAlbum);
           }
-          nextAlbumOrder = selectionOrderMap.get(idStr) ?? 0;
+          if (isCreatingNew || track.album_order === null || track.album_order === undefined) {
+            nextAlbumOrder = selectionOrderMap.get(idStr) ?? 0;
+          }
           // 👇 If label tier and creating a new album, explicitly assign the chosen roster artist handle
           if (userTier === 'label' && isCreatingNew && selectedAlbumArtist) {
             newArtistHandle = selectedAlbumArtist;
