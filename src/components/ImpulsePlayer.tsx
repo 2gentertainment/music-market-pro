@@ -36,6 +36,54 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
         if (error) throw error;
 
         if (data) {
+          const nowMs = Date.now();
+          const trackReleaseMs = data?.release_at ? Date.parse(String(data.release_at)) : NaN;
+          const isTrackScheduled =
+            Boolean(data?.is_scheduled) ||
+            (!Number.isNaN(trackReleaseMs) && trackReleaseMs > nowMs);
+
+          if (isTrackScheduled) {
+            setTrack(null);
+            return;
+          }
+
+          if (data?.album_name) {
+            const albumNames = String(data.album_name)
+              .split(',')
+              .map((s: string) => s.trim())
+              .filter(Boolean);
+
+            if (albumNames.length > 0) {
+              const { data: albumMetaRows } = await _supabase
+                .from('albums_meta')
+                .select('album_name, release_at');
+
+              const futureAlbumKeys = new Set<string>();
+              if (Array.isArray(albumMetaRows)) {
+                albumMetaRows.forEach((meta) => {
+                  const key = String(meta?.album_name || '')
+                    .trim()
+                    .toLowerCase()
+                    .replace(/\s+/g, ' ');
+                  if (!key || !meta?.release_at) return;
+                  const releaseMs = Date.parse(String(meta.release_at));
+                  if (!Number.isNaN(releaseMs) && releaseMs > nowMs) {
+                    futureAlbumKeys.add(key);
+                  }
+                });
+              }
+
+              const allAlbumsUnreleased = albumNames.every((name) =>
+                futureAlbumKeys.has(name.trim().toLowerCase().replace(/\s+/g, ' '))
+              );
+
+              if (allAlbumsUnreleased) {
+                setTrack(null);
+                return;
+              }
+            }
+          }
+
           let audioUrl = data.audio_file_path;
           if (audioUrl && !audioUrl.startsWith('http')) {
             audioUrl = _supabase.storage.from('v2-audio-vault').getPublicUrl(audioUrl).data.publicUrl;
