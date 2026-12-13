@@ -223,7 +223,62 @@ export default function DynamicStorefrontRouter() {
         const validV2Tracks = (trackData || []).filter(
           (t) => t.audio_file_path && !t.audio_file_path.includes('v1-legacy')
         );
-        setTracks(validV2Tracks);
+
+        const normalizeAlbum = (val: unknown) =>
+          String(val || '')
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, ' ');
+
+        const nowMs = Date.now();
+        const futureAlbumKeys = new Set<string>();
+
+        try {
+          const { data: albumMetaRows } = await _supabase
+            .from('albums_meta')
+            .select('album_name, release_at');
+
+          if (Array.isArray(albumMetaRows)) {
+            albumMetaRows.forEach((meta) => {
+              const key = normalizeAlbum(meta?.album_name);
+              if (!key || !meta?.release_at) return;
+              const releaseMs = Date.parse(String(meta.release_at));
+              if (!Number.isNaN(releaseMs) && releaseMs > nowMs) {
+                futureAlbumKeys.add(key);
+              }
+            });
+          }
+        } catch (err) {
+          console.error('Error checking albums_meta schedule on slug page:', err);
+        }
+
+        const scheduledFilteredTracks = validV2Tracks
+          .map((t: any) => {
+            const trackReleaseMs = t?.release_at ? Date.parse(String(t.release_at)) : NaN;
+            const isTrackScheduled =
+              Boolean(t?.is_scheduled) ||
+              (!Number.isNaN(trackReleaseMs) && trackReleaseMs > nowMs);
+            if (isTrackScheduled) return null;
+
+            if (!t.album_name || futureAlbumKeys.size === 0) return t;
+
+            const parts = String(t.album_name)
+              .split(',')
+              .map((s: string) => s.trim())
+              .filter(Boolean);
+
+            const releasedParts = parts.filter((p) => !futureAlbumKeys.has(normalizeAlbum(p)));
+            if (releasedParts.length === 0) return null;
+
+            return {
+              ...t,
+              album_name: releasedParts.join(', '),
+            };
+          })
+          .filter(Boolean) as Track[];
+
+        if (cancelled) return;
+        setTracks(scheduledFilteredTracks);
       } catch (err) {
         if (!cancelled) {
           console.error('Error loading storefront:', err);
