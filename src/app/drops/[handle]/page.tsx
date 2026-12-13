@@ -11,6 +11,7 @@ export default function ArtistDropCatalogPage() {
   const cleanHandle = rawHandle.replace(/^@+/, '');
 
   const [tracks, setTracks] = useState<Array<any>>([]);
+  const [albumScheduleMap, setAlbumScheduleMap] = useState<Record<string, string>>({});
   const [artistProfile, setArtistProfile] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -80,6 +81,10 @@ export default function ArtistDropCatalogPage() {
 
         if (error) throw error;
 
+        const { data: albumMetaRows } = await _supabase
+          .from('albums_meta')
+          .select('album_name, artist_handle, release_at');
+
         if (!cancelled) {
           const filtered = (data || []).filter((t) => {
             if (t.audio_file_path && String(t.audio_file_path).includes('v1-legacy')) {
@@ -92,6 +97,29 @@ export default function ArtistDropCatalogPage() {
             return targetHandlesLower.has(rowHandle);
           });
           setTracks(filtered);
+
+          const nextScheduleMap: Record<string, string> = {};
+          const nowMs = Date.now();
+          (albumMetaRows || []).forEach((meta) => {
+            const metaHandle = String(meta.artist_handle || '')
+              .trim()
+              .replace(/^@+/, '')
+              .toLowerCase();
+            if (metaHandle && targetHandlesLower.size > 0 && !targetHandlesLower.has(metaHandle)) {
+              return;
+            }
+            if (!meta.album_name || !meta.release_at) return;
+            const releaseMs = Date.parse(String(meta.release_at));
+            if (!Number.isNaN(releaseMs) && releaseMs > nowMs) {
+              const formattedDate = new Date(releaseMs).toLocaleDateString(undefined, {
+                month: 'short',
+                day: 'numeric',
+              });
+              nextScheduleMap[meta.album_name] = formattedDate;
+              nextScheduleMap[meta.album_name.trim().toLowerCase()] = formattedDate;
+            }
+          });
+          setAlbumScheduleMap(nextScheduleMap);
         }
       } catch (err) {
         console.error('Error loading artist drop catalog:', err);
@@ -291,6 +319,10 @@ export default function ArtistDropCatalogPage() {
                 )}?album=${encodeURIComponent(albumName)}`;
                 const albumCopyKey = `album_${idx}_${albumName}`;
                 const isAlbumCopied = copiedKey === albumCopyKey;
+                const scheduledAlbumLabel =
+                  albumScheduleMap[albumName] ||
+                  albumScheduleMap[albumName?.trim().toLowerCase()] ||
+                  null;
 
                 return (
                   <div
@@ -310,7 +342,14 @@ export default function ArtistDropCatalogPage() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-bold text-white truncate">{albumName}</h3>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <h3 className="text-sm font-bold text-white truncate">{albumName}</h3>
+                          {scheduledAlbumLabel && (
+                            <span className="text-[9px] bg-[#ff8c00]/10 text-[#ff8c00] border border-[#ff8c00]/30 px-2 py-0.5 rounded-md font-extrabold uppercase tracking-wider flex-shrink-0">
+                              Scheduled · {scheduledAlbumLabel}
+                            </span>
+                          )}
+                        </div>
                         <span className="text-xs text-neutral-500 truncate block">
                           {albumTracks.length} Track{albumTracks.length === 1 ? '' : 's'}
                         </span>
@@ -434,6 +473,17 @@ export default function ArtistDropCatalogPage() {
 
                 const dropCopyKey = `drop_${track.id}`;
                 const isDropCopied = copiedKey === dropCopyKey;
+                const trackReleaseMs = track.release_at ? Date.parse(String(track.release_at)) : NaN;
+                const isTrackScheduled =
+                  Boolean(track.is_scheduled) ||
+                  (!Number.isNaN(trackReleaseMs) && trackReleaseMs > Date.now());
+                const scheduledTrackLabel =
+                  !Number.isNaN(trackReleaseMs) && trackReleaseMs > Date.now()
+                    ? new Date(trackReleaseMs).toLocaleDateString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                      })
+                    : null;
 
                 return (
                   <div
@@ -454,7 +504,14 @@ export default function ArtistDropCatalogPage() {
                           )}
                         </div>
                         <div className="min-w-0">
-                          <h3 className="text-sm font-bold text-white truncate">{track.title}</h3>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <h3 className="text-sm font-bold text-white truncate">{track.title}</h3>
+                            {isTrackScheduled && (
+                              <span className="text-[9px] bg-[#ff8c00]/10 text-[#ff8c00] border border-[#ff8c00]/30 px-2 py-0.5 rounded-md font-extrabold uppercase tracking-wider flex-shrink-0">
+                                {scheduledTrackLabel ? `Scheduled · ${scheduledTrackLabel}` : 'Scheduled'}
+                              </span>
+                            )}
+                          </div>
                           <span className="text-xs text-neutral-500 truncate block">
                             {track.album_name ? `Album: ${track.album_name}` : 'Direct Download Enabled'}
                             {trackHandle ? ` • @${trackHandle}` : ''}
