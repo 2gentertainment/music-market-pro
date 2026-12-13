@@ -17,6 +17,10 @@ export default function ArtistDropCatalogPage() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [showAllTracks, setShowAllTracks] = useState(false);
+  const [albumSearchQuery, setAlbumSearchQuery] = useState('');
+  const [isAlbumSearchOpen, setIsAlbumSearchOpen] = useState(false);
+  const [showAllAlbums, setShowAllAlbums] = useState(false);
   const [isAnalyticsOpen, setIsAnalyticsOpen] = useState(false);
   const [analyticsTimeframe, setAnalyticsTimeframe] = useState<'today' | '7d' | '30d' | 'all'>('7d');
   const [modalStats, setModalStats] = useState<{
@@ -274,6 +278,29 @@ export default function ArtistDropCatalogPage() {
     return indexA - indexB;
   });
 
+  const TRACK_PREVIEW_LIMIT = 6;
+  const ALBUM_PREVIEW_LIMIT = 4;
+
+  const filteredAlbums = uniqueAlbums.filter((albumName) => {
+    const q = albumSearchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const matchesAlbumName = albumName.toLowerCase().includes(q);
+    const matchesTrackInAlbum = tracks
+      .filter((t) => trackIncludesAlbum(t, albumName))
+      .some(
+        (t) =>
+          t.title?.toLowerCase().includes(q) ||
+          t.artist_handle?.toLowerCase().includes(q)
+      );
+    return matchesAlbumName || matchesTrackInAlbum;
+  });
+
+  const isFilteringAlbums = Boolean(albumSearchQuery.trim());
+  const visibleAlbums =
+    showAllAlbums || isFilteringAlbums
+      ? filteredAlbums
+      : filteredAlbums.slice(0, ALBUM_PREVIEW_LIMIT);
+
   const filteredTracks = tracks.filter((t) => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
@@ -283,6 +310,12 @@ export default function ArtistDropCatalogPage() {
       t.artist_handle?.toLowerCase().includes(q)
     );
   });
+
+  const isFilteringTracks = Boolean(searchQuery.trim());
+  const visibleTracks =
+    showAllTracks || isFilteringTracks
+      ? filteredTracks
+      : filteredTracks.slice(0, TRACK_PREVIEW_LIMIT);
 
   return (
     <main className="min-h-screen w-full bg-neutral-950 text-white px-3 py-6 sm:px-6 sm:py-8 flex flex-col items-center touch-manipulation selection:bg-[#ff8c00] selection:text-black">
@@ -363,15 +396,92 @@ export default function ArtistDropCatalogPage() {
         {/* Albums & Projects Section */}
         {!loading && uniqueAlbums.length > 0 && (
           <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-5 sm:p-6 space-y-4">
-            <div>
-              <h2 className="font-semibold text-lg text-[#ff8c00]">Albums &amp; Projects</h2>
-              <p className="text-sm text-neutral-400">
-                Copy a direct link to send listeners straight into a specific album in the player.
-              </p>
+            <div className="flex justify-between items-start sm:items-center flex-wrap gap-3">
+              <div>
+                <h2 className="font-semibold text-lg text-[#ff8c00]">
+                  Albums &amp; Projects ({uniqueAlbums.length})
+                </h2>
+                <p className="text-sm text-neutral-400">
+                  Copy a direct link to send listeners straight into a specific album in the player.
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {filteredAlbums.length > ALBUM_PREVIEW_LIMIT && !isFilteringAlbums && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllAlbums((prev) => !prev)}
+                    className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-bold px-3 py-2 rounded-xl text-xs border border-neutral-700 cursor-pointer transition-all"
+                  >
+                    {showAllAlbums ? 'Show Less' : `Show All (${filteredAlbums.length})`}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsAlbumSearchOpen((prev) => {
+                      const next = !prev;
+                      if (!next) setAlbumSearchQuery('');
+                      return next;
+                    });
+                  }}
+                  className={`font-bold px-3 py-2 rounded-xl text-xs border cursor-pointer transition-all flex items-center gap-1.5 ${
+                    isAlbumSearchOpen
+                      ? 'bg-[#ff8c00] text-neutral-950 border-[#ff8c00]'
+                      : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-neutral-700'
+                  }`}
+                >
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <span>{isAlbumSearchOpen ? 'Hide Search' : 'Search'}</span>
+                </button>
+              </div>
             </div>
 
-            <div className="space-y-3">
-              {uniqueAlbums.map((albumName, idx) => {
+            {isAlbumSearchOpen && (
+              <div className="bg-neutral-950 p-4 rounded-xl border border-neutral-800 space-y-2">
+                <div className="flex justify-between items-center">
+                  <label className="text-xs text-neutral-400 font-bold uppercase tracking-wider">
+                    Album Index Search
+                  </label>
+                  {albumSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setAlbumSearchQuery('')}
+                      className="text-xs text-[#ff8c00] hover:underline cursor-pointer"
+                    >
+                      Clear filter
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  placeholder="Search projects by title or song..."
+                  value={albumSearchQuery}
+                  onChange={(e) => setAlbumSearchQuery(e.target.value)}
+                  className="w-full bg-neutral-900 border border-neutral-800 focus:border-[#ff8c00] px-4 py-2.5 rounded-xl text-base sm:text-xs text-white outline-none touch-manipulation"
+                  autoFocus
+                />
+              </div>
+            )}
+
+            {visibleAlbums.length === 0 ? (
+              <div className="text-center py-6 text-neutral-500 text-xs bg-neutral-950 rounded-xl border border-neutral-800">
+                No albums or projects matching &ldquo;{albumSearchQuery}&rdquo;
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {visibleAlbums.map((albumName, idx) => {
                 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
                 const albumTracks = tracks.filter((t) => trackIncludesAlbum(t, albumName));
                 const firstWithArt = albumTracks.find((t) => t.artwork_url || t.artwork_file_path);
@@ -448,6 +558,17 @@ export default function ArtistDropCatalogPage() {
                 );
               })}
             </div>
+            )}
+
+            {!showAllAlbums && !isFilteringAlbums && filteredAlbums.length > ALBUM_PREVIEW_LIMIT && (
+              <button
+                type="button"
+                onClick={() => setShowAllAlbums(true)}
+                className="w-full py-2.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-800 text-xs font-bold text-[#ff8c00] cursor-pointer transition-all"
+              >
+                Show All {filteredAlbums.length} Albums &amp; Projects
+              </button>
+            )}
           </div>
         )}
 
@@ -461,28 +582,46 @@ export default function ArtistDropCatalogPage() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsSearchOpen(!isSearchOpen)}
-              className={`font-bold px-3 py-2 rounded-xl text-xs border cursor-pointer transition-all flex items-center gap-1.5 ${
-                isSearchOpen
-                  ? 'bg-[#ff8c00] text-neutral-950 border-[#ff8c00]'
-                  : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-neutral-700'
-              }`}
-            >
-              <svg
-                className="w-3.5 h-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
+            <div className="flex items-center gap-2">
+              {filteredTracks.length > TRACK_PREVIEW_LIMIT && !isFilteringTracks && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllTracks((prev) => !prev)}
+                  className="bg-neutral-800 hover:bg-neutral-700 text-[#ff8c00] font-bold px-3 py-2 rounded-xl text-xs border border-neutral-700 cursor-pointer transition-all"
+                >
+                  {showAllTracks ? 'Show Less' : `Show All (${filteredTracks.length})`}
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSearchOpen((prev) => {
+                    const next = !prev;
+                    if (!next) setSearchQuery('');
+                    return next;
+                  });
+                }}
+                className={`font-bold px-3 py-2 rounded-xl text-xs border cursor-pointer transition-all flex items-center gap-1.5 ${
+                  isSearchOpen
+                    ? 'bg-[#ff8c00] text-neutral-950 border-[#ff8c00]'
+                    : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border-neutral-700'
+                }`}
               >
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-              <span>{isSearchOpen ? 'Hide Search' : 'Search'}</span>
-            </button>
+                <svg
+                  className="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <span>{isSearchOpen ? 'Hide Search' : 'Search'}</span>
+              </button>
+            </div>
           </div>
 
           {isSearchOpen && (
@@ -522,7 +661,7 @@ export default function ArtistDropCatalogPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {filteredTracks.map((track) => {
+              {visibleTracks.map((track) => {
                 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
                 const trackHandle = (track.artist_handle || resolvedHandle).trim();
                 const dropUrl = `${origin}/artist/${encodeURIComponent(trackHandle)}?drop=${track.id}`;
@@ -640,6 +779,16 @@ export default function ArtistDropCatalogPage() {
                   </div>
                 );
               })}
+
+              {!showAllTracks && !isFilteringTracks && filteredTracks.length > TRACK_PREVIEW_LIMIT && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllTracks(true)}
+                  className="w-full py-2.5 rounded-xl bg-neutral-950 hover:bg-neutral-800 border border-neutral-800 text-xs font-bold text-[#ff8c00] cursor-pointer transition-all"
+                >
+                  Show All {filteredTracks.length} Tracks
+                </button>
+              )}
             </div>
           )}
         </div>
