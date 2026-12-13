@@ -446,16 +446,25 @@ export default function AudioPlayer({
     });
 
     const albumArtworkMap: Record<string, string> = {};
+    const scheduledFutureAlbumKeys = new Set<string>();
+    const nowMs = Date.now();
 
     try {
       const { data: albumMetaRows, error: albumMetaErr } = await _supabase
         .from('albums_meta')
-        .select('album_name, artwork_url, artwork_file_path');
+        .select('album_name, artwork_url, artwork_file_path, release_at');
 
       if (!albumMetaErr && Array.isArray(albumMetaRows)) {
         albumMetaRows.forEach((meta) => {
           const albumKey = String(meta?.album_name || '').trim().toLowerCase();
           if (!albumKey) return;
+
+          if (!demoMode && meta?.release_at) {
+            const releaseMs = Date.parse(String(meta.release_at));
+            if (!Number.isNaN(releaseMs) && releaseMs > nowMs) {
+              scheduledFutureAlbumKeys.add(albumKey);
+            }
+          }
 
           let metaArtUrl = meta?.artwork_url || null;
           if (!metaArtUrl && meta?.artwork_file_path) {
@@ -472,10 +481,48 @@ export default function AudioPlayer({
         });
       }
     } catch (metaFetchErr) {
-      console.error('Error loading albums_meta for player artwork:', metaFetchErr);
+      console.error('Error loading albums_meta for player artwork/schedule:', metaFetchErr);
     }
 
-    baseFormattedTracks.forEach((track) => {
+    const releaseFilteredTracks = !demoMode
+      ? baseFormattedTracks
+          .map((track) => {
+            const trackReleaseMs = track?.release_at ? Date.parse(String(track.release_at)) : NaN;
+            const isTrackScheduled =
+              Boolean(track?.is_scheduled) ||
+              (!Number.isNaN(trackReleaseMs) && trackReleaseMs > nowMs);
+
+            if (isTrackScheduled) {
+              return null;
+            }
+
+            if (!track.album_name || scheduledFutureAlbumKeys.size === 0) {
+              return track;
+            }
+
+            const rawAlbums = String(track.album_name)
+              .split(',')
+              .map((s: string) => s.trim())
+              .filter(Boolean);
+            const unreleasedCount = rawAlbums.filter((name) =>
+              scheduledFutureAlbumKeys.has(name.toLowerCase())
+            ).length;
+
+            if (unreleasedCount === 0) return track;
+            if (unreleasedCount === rawAlbums.length) return null;
+
+            const releasedAlbums = rawAlbums.filter(
+              (name) => !scheduledFutureAlbumKeys.has(name.toLowerCase())
+            );
+            return {
+              ...track,
+              album_name: releasedAlbums.length > 0 ? releasedAlbums.join(', ') : null,
+            };
+          })
+          .filter(Boolean)
+      : baseFormattedTracks;
+
+    releaseFilteredTracks.forEach((track) => {
       if (!track.album_name || !track.artwork_url) return;
       const albumNames = String(track.album_name)
         .split(',')
@@ -488,7 +535,7 @@ export default function AudioPlayer({
       });
     });
 
-    const formattedTracks = baseFormattedTracks.map((track) => {
+    const formattedTracks = releaseFilteredTracks.map((track) => {
       if (!track.album_name) return track;
       const matchedAlbumArt = String(track.album_name)
         .split(',')
