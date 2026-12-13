@@ -472,7 +472,7 @@ function DashboardContent() {
                 if (trackData) {
           let finalTracks = trackData;
 
-          if (resolvedTier === 'free') {
+          if (resolvedTier === 'free' && !devTier) {
             const sortedTracks = [...trackData].sort((a, b) => (a.track_order ?? 0) - (b.track_order ?? 0));
 
             const excessTracks = sortedTracks.slice(10);
