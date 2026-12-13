@@ -213,7 +213,7 @@ export default function AddToAlbumModal({
 
   return (
     <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto overscroll-y-contain touch-manipulation">
-      <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg p-4 sm:p-6 my-auto space-y-5 sm:space-y-6 text-left shadow-2xl max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
+      <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg p-4 sm:p-6 my-auto space-y-5 sm:space-y-6 text-left shadow-2xl max-h-[88dvh] overflow-y-auto overflow-x-hidden overscroll-y-contain touch-manipulation">
         <div className="flex justify-between items-center border-b border-neutral-800 pb-4">
           <div>
             <h3 className="font-extrabold text-xl text-white">Manage Project Album Songs</h3>
@@ -331,12 +331,15 @@ export default function AddToAlbumModal({
                   </button>
                 )}
               </div>
-              <input
-                type="datetime-local"
-                value={releaseAtLocal}
-                onChange={(e) => setReleaseAtLocal(e.target.value)}
-                className="block w-full min-w-0 max-w-full box-border bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-3 py-2 text-sm sm:text-xs text-white outline-none"
-              />
+              <div className="w-full min-w-0 overflow-hidden rounded-xl border border-neutral-800 focus-within:border-[#ff8c00] bg-neutral-950">
+                <input
+                  type="datetime-local"
+                  value={releaseAtLocal}
+                  onChange={(e) => setReleaseAtLocal(e.target.value)}
+                  style={{ maxWidth: '100%', width: '100%' }}
+                  className="block w-0 min-w-full max-w-full box-border bg-transparent px-3 py-2 text-sm sm:text-xs text-white outline-none appearance-none"
+                />
+              </div>
             </div>
           )}
         </div>
