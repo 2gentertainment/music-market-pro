@@ -329,9 +329,88 @@ export default function LabelStorefront({ profile, tracks, labelHandle }: LabelS
   };
 
   useEffect(() => {
-    const activeTracks = tracks.filter((t: any) => !t.deleted_at);
-    const formatted = formatTrackUrls(activeTracks);
-    let workingTracks = [...formatted];
+    let cancelled = false;
+
+    async function applyReleaseSchedule() {
+      const nowMs = Date.now();
+      const activeTracks = tracks.filter((t: any) => !t.deleted_at);
+      const formatted = formatTrackUrls(activeTracks);
+
+      const normalizeAlbum = (val: unknown) =>
+        String(val || '')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, ' ');
+
+      const futureAlbumKeys = new Set<string>();
+      try {
+        const { data: albumMetaRows } = await _supabase
+          .from('albums_meta')
+          .select('album_name, release_at');
+
+        if (Array.isArray(albumMetaRows)) {
+          albumMetaRows.forEach((meta) => {
+            const key = normalizeAlbum(meta?.album_name);
+            if (!key || !meta?.release_at) return;
+            const releaseMs = Date.parse(String(meta.release_at));
+            if (!Number.isNaN(releaseMs) && releaseMs > nowMs) {
+              futureAlbumKeys.add(key);
+            }
+          });
+        }
+      } catch (err) {
+        console.error('Error checking albums_meta schedule on LabelStorefront:', err);
+      }
+
+      const filteredBySchedule = formatted
+        .map((t: any) => {
+          const trackReleaseMs = t?.release_at ? Date.parse(String(t.release_at)) : NaN;
+          const isTrackScheduled =
+            Boolean(t?.is_scheduled) ||
+            (!Number.isNaN(trackReleaseMs) && trackReleaseMs > nowMs);
+          if (isTrackScheduled) return null;
+
+          if (!t.album_name || futureAlbumKeys.size === 0) return t;
+
+          const parts = String(t.album_name)
+            .split(',')
+            .map((s: string) => s.trim())
+            .filter(Boolean);
+
+          const releasedParts = parts.filter((p) => !futureAlbumKeys.has(normalizeAlbum(p)));
+          if (releasedParts.length === 0) return null;
+
+          return {
+            ...t,
+            album_name: releasedParts.join(', '),
+          };
+        })
+        .filter(Boolean) as Track[];
+
+      if (cancelled) return;
+
+      let workingTracks = [...filteredBySchedule];
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const targetTrackParam = urlParams.get('track');
+
+      if (targetTrackParam && workingTracks.length > 0) {
+        const trackIndex = workingTracks.findIndex((t) => String(t.id) === String(targetTrackParam));
+        if (trackIndex !== -1) {
+          const sharedTrack = workingTracks.splice(trackIndex, 1)[0];
+          workingTracks.unshift(sharedTrack);
+        }
+      }
+
+      setSortedTracks(workingTracks);
+      setCurrentTrack(workingTracks[0] || null);
+    }
+
+    applyReleaseSchedule();
+    return () => {
+      cancelled = true;
+    };
+  }, [tracks]);
 
     const urlParams = new URLSearchParams(window.location.search);
     const targetTrackParam = urlParams.get('track');
