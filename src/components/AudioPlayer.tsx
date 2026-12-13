@@ -415,8 +415,8 @@ export default function AudioPlayer({
     }
   }
 
-  function processTracks(data: any[]) {
-    const formattedTracks = data.map((track) => {
+  async function processTracks(data: any[]) {
+    const baseFormattedTracks = data.map((track) => {
       let audioUrl = track.audio_file_path;
       if (audioUrl && !audioUrl.startsWith('http')) {
         audioUrl = _supabase.storage.from('v2-audio-vault').getPublicUrl(audioUrl).data.publicUrl;
@@ -435,6 +435,147 @@ export default function AudioPlayer({
         artwork_url: artUrl,
       };
     });
+
+    const albumArtworkMap: Record<string, string> = {};
+
+    try {
+      const { data: albumMetaRows, error: albumMetaErr } = await _supabase
+        .from('albums_meta')
+        .select('album_name, artwork_url, artwork_file_path');
+
+      if (!albumMetaErr && Array.isArray(albumMetaRows)) {
+        albumMetaRows.forEach((meta) => {
+          const albumKey = String(meta?.album_name || '').trim().toLowerCase();
+          if (!albumKey) return;
+
+          let metaArtUrl = meta?.artwork_url || null;
+          if (!metaArtUrl && meta?.artwork_file_path) {
+            metaArtUrl = meta.artwork_file_path.startsWith('http')
+              ? meta.artwork_file_path
+              : _supabase.storage
+                  .from('v2-cover-art')
+                  .getPublicUrl(meta.artwork_file_path).data.publicUrl;
+          }
+
+          if (metaArtUrl && !albumArtworkMap[albumKey]) {
+            albumArtworkMap[albumKey] = metaArtUrl;
+          }
+        });
+      }
+    } catch (metaFetchErr) {
+      console.error('Error loading albums_meta for player artwork:', metaFetchErr);
+    }
+
+    baseFormattedTracks.forEach((track) => {
+      if (!track.album_name || !track.artwork_url) return;
+      const albumNames = String(track.album_name)
+        .split(',')
+        .map((s: string) => s.trim().toLowerCase())
+        .filter(Boolean);
+      albumNames.forEach((albumKey) => {
+        if (!albumArtworkMap[albumKey]) {
+          albumArtworkMap[albumKey] = track.artwork_url;
+        }
+      });
+    });
+
+    const formattedTracks = baseFormattedTracks.map((track) => {
+      if (!track.album_name) return track;
+      const matchedAlbumArt = String(track.album_name)
+        .split(',')
+        .map((s: string) => s.trim().toLowerCase())
+        .map((key) => albumArtworkMap[key])
+        .find(Boolean);
+
+      return matchedAlbumArt
+        ? { ...track, artwork_url: matchedAlbumArt }
+        : track;
+    });
+
+    let filteredData = formattedTracks.filter((track) => !track.deleted_at);
+
+    if (artistHandle && (!initialTracks || initialTracks.length === 0) && currentTier !== 'label') {
+      const cleanSlug = artistHandle.toLowerCase().trim();
+      filteredData = formattedTracks.filter((track) => {
+        const textHandle = track.artist_handle ? track.artist_handle.toLowerCase().trim() : '';
+        return textHandle === cleanSlug;
+      });
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetTrackParam = urlParams.get('track');
+    const targetAlbumParam = urlParams.get('album')?.trim().toLowerCase();
+
+    let playlistToLoad = filteredData;
+    let initialSelectedAlbum: string | null = null;
+
+    if (targetAlbumParam) {
+      let matchedCanonicalName: string | null = null;
+      const albumTracks = filteredData.filter((t) => {
+        if (!t.album_name) return false;
+        const parts = String(t.album_name)
+          .split(',')
+          .map((s: string) => s.trim())
+          .filter(Boolean);
+        const found = parts.find((p) => p.toLowerCase() === targetAlbumParam);
+        if (found && !matchedCanonicalName) {
+          matchedCanonicalName = found;
+        }
+        return Boolean(found);
+      });
+
+      if (albumTracks.length > 0) {
+        playlistToLoad = [...albumTracks].sort(
+          (a, b) => (a.album_order ?? 99) - (b.album_order ?? 99)
+        );
+        initialSelectedAlbum = matchedCanonicalName || urlParams.get('album')!.trim();
+      }
+    } else if (targetTrackParam) {
+      const trackIndex = filteredData.findIndex((t) => String(t.id) === String(targetTrackParam));
+      if (trackIndex !== -1) {
+        const copy = [...filteredData];
+        const [sharedTrack] = copy.splice(trackIndex, 1);
+        copy.unshift(sharedTrack);
+        playlistToLoad = copy;
+      }
+    }
+
+    setMasterPlaylist(filteredData);
+    setActivePlaylist(playlistToLoad);
+    setSelectedAlbum(initialSelectedAlbum);
+    setViewMode('tracks');
+
+    if (playlistToLoad.length > 0) {
+      loadTrack(playlistToLoad[0], 0, false);
+      if (isShuffled) resetShufflePool(0, playlistToLoad.length);
+    } else {
+      setCurrentIndex(0);
+      setCurrentTime(0);
+      setDuration(0);
+    }
+  }
+
+  async function initPlayer() {
+    let query = _supabase
+      .from('tracks_pro')
+      .select('*')
+      .is('deleted_at', null)
+      .order('track_order', { ascending: true, nullsFirst: false });
+
+    if (artistHandle) {
+      query = query.ilike('artist_handle', artistHandle.trim());
+    }
+
+    const { data, error } = await query;
+
+    if (!error && data) {
+      const nextSignature = `${artistHandle || ''}::${data
+        .map((t) => `${t.id}:${t.track_order ?? ''}:${t.audio_file_path ?? ''}`)
+        .join('|')}`;
+      playlistSignatureRef.current = nextSignature;
+      await processTracks(data);
+    }
+  }
 
     let filteredData = formattedTracks.filter((track) => !track.deleted_at);
 
