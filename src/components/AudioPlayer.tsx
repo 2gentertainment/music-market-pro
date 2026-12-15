@@ -169,7 +169,7 @@ export default function AudioPlayer({
         const nextSignature = `${artistHandle || ''}::${initialTracks
           .map(
             (t) =>
-              `${t.id}:${t.track_order ?? ''}:${t.album_name ?? ''}:${t.release_at ?? ''}:${t.audio_file_path ?? ''}`
+              `${t.id}:${t.track_order ?? ''}:${t.album_name ?? ''}:${t.is_scheduled ?? ''}:${t.release_at ?? ''}:${t.audio_file_path ?? ''}`
           )
           .join('|')}`;
         if (nextSignature !== playlistSignatureRef.current) {
@@ -498,9 +498,9 @@ export default function AudioPlayer({
       ? baseFormattedTracks
           .map((track) => {
             const trackReleaseMs = track?.release_at ? Date.parse(String(track.release_at)) : NaN;
+            const hasFutureRelease = !Number.isNaN(trackReleaseMs) && trackReleaseMs > nowMs;
             const isTrackScheduled =
-              Boolean(track?.is_scheduled) ||
-              (!Number.isNaN(trackReleaseMs) && trackReleaseMs > nowMs);
+              hasFutureRelease || (Boolean(track?.is_scheduled) && Number.isNaN(trackReleaseMs));
 
             if (isTrackScheduled) {
               return null;
