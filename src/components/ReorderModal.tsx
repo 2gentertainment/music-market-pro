@@ -11,13 +11,17 @@ interface ReorderModalProps {
 }
 
 export default function ReorderModal({ isOpen, onClose, tracks: initialTracks, onSave }: ReorderModalProps) {
-  const [tracks, setTracks] = useState(initialTracks);
+  const [tracks, setTracks] = useState<Array<any>>(initialTracks);
   const [saving, setSaving] = useState(false);
   const [draggedItemIndex, setDraggedItemIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+  const wasOpenRef = React.useRef(false);
 
   useEffect(() => {
-    setTracks(initialTracks);
+    if (isOpen && !wasOpenRef.current) {
+      setTracks(Array.isArray(initialTracks) ? [...initialTracks] : []);
+    }
+    wasOpenRef.current = isOpen;
   }, [initialTracks, isOpen]);
 
   useEffect(() => {
@@ -93,25 +97,38 @@ export default function ReorderModal({ isOpen, onClose, tracks: initialTracks, o
   };
 
   const handleSaveSequence = async () => {
+    if (saving || tracks.length === 0) return;
     setSaving(true);
     try {
-      // Domain 1 Isolation: Update ONLY track_order
-      const updatePromises = tracks.map((track, i) => 
+      const normalizedTracks = tracks.map((track, i) => ({
+        ...track,
+        track_order: i,
+      }));
+
+      // Domain 1 Isolation: Update ONLY track_order per row
+      const updatePromises = normalizedTracks.map((track) =>
         _supabase
           .from('tracks_pro')
-          .update({ track_order: i })
+          .update({ track_order: track.track_order })
           .eq('id', track.id)
+          .select('id, track_order')
+          .single()
       );
 
       const results = await Promise.all(updatePromises);
-      const firstError = results.find(r => r.error)?.error;
+      const firstError = results.find((r) => r.error)?.error;
       if (firstError) throw firstError;
 
-      onSave(tracks);
+      const failedCount = results.filter((r) => !r.data).length;
+      if (failedCount > 0) {
+        throw new Error(`Updated ${results.length - failedCount} of ${results.length} tracks.`);
+      }
+
+      onSave(normalizedTracks);
       onClose();
     } catch (err) {
       console.error('Error saving track sequence:', err);
-      alert('Failed to update track order.');
+      alert('Failed to update track order. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -170,8 +187,8 @@ export default function ReorderModal({ isOpen, onClose, tracks: initialTracks, o
                       : 'border-neutral-800 hover:border-neutral-700'
                   }`}
                 >
-                  <div className="flex items-center gap-3 truncate max-w-[320px]">
-                    <span className="text-neutral-600 font-mono text-xs select-none flex-shrink-0">⋮⋮</span>
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 pr-2">
+                    <span className="hidden sm:inline text-neutral-600 font-mono text-xs select-none flex-shrink-0">⋮⋮</span>
                     <span className="text-neutral-500 font-bold text-xs w-5 flex-shrink-0">{idx + 1}.</span>
                     <div className="w-8 h-8 rounded-lg bg-neutral-900 border border-neutral-800 overflow-hidden flex-shrink-0 flex items-center justify-center">
                       {artUrl ? (
@@ -183,20 +200,22 @@ export default function ReorderModal({ isOpen, onClose, tracks: initialTracks, o
                     <span className="text-xs font-bold text-white truncate">{track.title}</span>
                   </div>
                   
-                  <div className="flex items-center gap-1 flex-shrink-0">
+                  <div className="flex items-center gap-1.5 flex-shrink-0">
                     <button
                       type="button"
-                      disabled={idx === 0}
+                      disabled={saving || idx === 0}
                       onClick={() => moveTrack(idx, 'up')}
-                      className="p-1.5 rounded-lg bg-neutral-900 text-neutral-300 hover:bg-neutral-800 disabled:opacity-30 cursor-pointer text-xs border border-neutral-800"
+                      className="w-8 h-8 sm:w-auto sm:px-2 sm:py-1.5 rounded-lg bg-neutral-900 text-neutral-300 hover:bg-neutral-800 active:bg-neutral-700 disabled:opacity-30 cursor-pointer text-xs border border-neutral-800 flex items-center justify-center touch-manipulation"
+                      aria-label={`Move ${track.title} up`}
                     >
                       ▲
                     </button>
                     <button
                       type="button"
-                      disabled={idx === tracks.length - 1}
+                      disabled={saving || idx === tracks.length - 1}
                       onClick={() => moveTrack(idx, 'down')}
-                      className="p-1.5 rounded-lg bg-neutral-900 text-neutral-300 hover:bg-neutral-800 disabled:opacity-30 cursor-pointer text-xs border border-neutral-800"
+                      className="w-8 h-8 sm:w-auto sm:px-2 sm:py-1.5 rounded-lg bg-neutral-900 text-neutral-300 hover:bg-neutral-800 active:bg-neutral-700 disabled:opacity-30 cursor-pointer text-xs border border-neutral-800 flex items-center justify-center touch-manipulation"
+                      aria-label={`Move ${track.title} down`}
                     >
                       ▼
                     </button>
