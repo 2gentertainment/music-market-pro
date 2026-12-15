@@ -465,11 +465,15 @@ export default function AudioPlayer({
     try {
       const { data: albumMetaRows, error: albumMetaErr } = await _supabase
         .from('albums_meta')
-        .select('album_name, artwork_url, artwork_file_path, release_at');
+        .select('*');
+
+      if (albumMetaErr) {
+        console.error('albums_meta query error in AudioPlayer (check RLS / select policy):', albumMetaErr);
+      }
 
       if (!albumMetaErr && Array.isArray(albumMetaRows)) {
-        albumMetaRows.forEach((meta) => {
-          const albumKey = normalizeAlbumKey(meta?.album_name);
+        albumMetaRows.forEach((meta: any) => {
+          const albumKey = normalizeAlbumKey(meta?.album_name ?? meta?.title ?? meta?.name);
           if (!albumKey) return;
 
           if (!demoMode && meta?.release_at) {
@@ -479,17 +483,33 @@ export default function AudioPlayer({
             }
           }
 
-          let metaArtUrl = meta?.artwork_url || null;
-          if (!metaArtUrl && meta?.artwork_file_path) {
-            metaArtUrl = meta.artwork_file_path.startsWith('http')
-              ? meta.artwork_file_path
+          let metaArtUrl =
+            meta?.artwork_url ||
+            meta?.cover_url ||
+            meta?.cover_art_url ||
+            meta?.image_url ||
+            null;
+
+          const rawStoragePath =
+            meta?.artwork_file_path ||
+            meta?.cover_file_path ||
+            meta?.cover_path ||
+            meta?.artwork_path ||
+            null;
+
+          if (!metaArtUrl && rawStoragePath) {
+            metaArtUrl = String(rawStoragePath).startsWith('http')
+              ? String(rawStoragePath)
               : _supabase.storage
                   .from('v2-cover-art')
-                  .getPublicUrl(meta.artwork_file_path).data.publicUrl;
+                  .getPublicUrl(String(rawStoragePath)).data.publicUrl;
           }
 
           if (metaArtUrl) {
-            albumArtworkMap[albumKey] = metaArtUrl;
+            const cacheBust = meta?.updated_at
+              ? `${metaArtUrl.includes('?') ? '&' : '?'}v=${encodeURIComponent(String(meta.updated_at))}`
+              : '';
+            albumArtworkMap[albumKey] = `${metaArtUrl}${cacheBust}`;
           }
         });
       }
