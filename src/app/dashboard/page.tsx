@@ -1947,7 +1947,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                           )}
                         </div>
                         <span className="text-xs text-neutral-500 truncate block">
-                          {track.album_name ? `Album: ${track.album_name}` : 'Direct Download Enabled'}{' '}
+                          {track.album_name ? `Album: ${track.album_name}` : 'Single Release'}
                           {(() => {
                             const cleanTrackHandle = track.artist_handle?.trim();
                             const cleanUserHandle = userHandle?.trim();
@@ -1962,7 +1962,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                                 ? cleanMainHandle || cleanTrackHandle
                                 : cleanTrackHandle;
 
-                            return shownHandle ? `• @${shownHandle}` : '';
+                            return shownHandle ? `${track.album_name ? ' ' : ' '}• @${shownHandle}` : '';
                           })()}
                         </span>
                       </div>
