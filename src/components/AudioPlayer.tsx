@@ -121,6 +121,8 @@ export default function AudioPlayer({
   const currentTrackRef = useRef<any>(null);
   const currentIndexRef = useRef<number>(0);
   const activePlaylistRef = useRef<any[]>([]);
+  const rawSourceTracksRef = useRef<any[]>([]);
+  const releaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isShuffledRef = useRef<boolean>(false);
   const isRepeatedRef = useRef<boolean>(false);
   const shufflePoolRef = useRef<number[]>([]);
@@ -154,11 +156,58 @@ export default function AudioPlayer({
     shufflePoolRef.current = shufflePool;
   }, [shufflePool]);
 
+  function clearReleaseTimer() {
+    if (releaseTimerRef.current) {
+      clearTimeout(releaseTimerRef.current);
+      releaseTimerRef.current = null;
+    }
+  }
+
+  function scheduleNextReleaseCheck(sourceTracks: any[], albumMetaRows: any[] = []) {
+    clearReleaseTimer();
+    if (demoMode) return;
+
+    const nowMs = Date.now();
+    const futureTimes: number[] = [];
+
+    for (const track of sourceTracks || []) {
+      if (track?.release_at) {
+        const ms = Date.parse(String(track.release_at));
+        if (!Number.isNaN(ms) && ms > nowMs) {
+          futureTimes.push(ms);
+        }
+      }
+    }
+
+    for (const meta of albumMetaRows || []) {
+      if (meta?.release_at) {
+        const ms = Date.parse(String(meta.release_at));
+        if (!Number.isNaN(ms) && ms > nowMs) {
+          futureTimes.push(ms);
+        }
+      }
+    }
+
+    if (futureTimes.length === 0) return;
+
+    const earliestMs = Math.min(...futureTimes);
+    const delayMs = Math.max(250, earliestMs - nowMs + 250);
+
+    releaseTimerRef.current = setTimeout(async () => {
+      if (rawSourceTracksRef.current.length > 0) {
+        await processTracks(rawSourceTracksRef.current);
+      } else {
+        await initPlayer();
+      }
+    }, delayMs);
+  }
+
   useEffect(() => {
     return () => {
       if (stallTimerRef.current) {
         clearTimeout(stallTimerRef.current);
       }
+      clearReleaseTimer();
     };
   }, []);
 
@@ -432,6 +481,7 @@ export default function AudioPlayer({
   }
 
   async function processTracks(data: any[]) {
+    rawSourceTracksRef.current = data;
     const baseFormattedTracks = data.map((track) => {
       let audioUrl = track.audio_file_path;
       if (audioUrl && !audioUrl.startsWith('http')) {
@@ -516,6 +566,8 @@ export default function AudioPlayer({
     } catch (metaFetchErr) {
       console.error('Error loading albums_meta for player artwork/schedule:', metaFetchErr);
     }
+
+    scheduleNextReleaseCheck(data, []);
 
     const releaseFilteredTracks = !demoMode
       ? baseFormattedTracks
