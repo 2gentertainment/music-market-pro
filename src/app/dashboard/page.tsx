@@ -525,9 +525,14 @@ function DashboardContent() {
             }
 
             if (resolvedUrl && meta.album_name) {
-              const bustedUrl = `${resolvedUrl}?t=${Date.now()}`;
-              metaMap[meta.album_name] = bustedUrl;
-              metaMap[meta.album_name.trim().toLowerCase()] = bustedUrl;
+              const cleanAlbumName = String(meta.album_name).trim();
+              const lowerAlbumName = cleanAlbumName.toLowerCase();
+              if (!metaMap[cleanAlbumName]) {
+                metaMap[cleanAlbumName] = resolvedUrl;
+              }
+              if (!metaMap[lowerAlbumName]) {
+                metaMap[lowerAlbumName] = resolvedUrl;
+              }
             }
 
             if (meta.album_name && meta.release_at) {
@@ -2138,8 +2143,12 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                   t.album_name?.split(',').map((s: string) => s.trim()).includes(albumName)
                 );
 
-                const masterArtUrl = albumMetaMap[albumName] || albumMetaMap[albumName?.trim().toLowerCase()];
-                const albumCoverUrl = masterArtUrl || null;
+                const trimmedAlbumName = String(albumName || '').trim();
+                const masterArtUrl =
+                  albumMetaMap[trimmedAlbumName] ||
+                  albumMetaMap[trimmedAlbumName.toLowerCase()] ||
+                  null;
+                const albumCoverUrl = masterArtUrl;
                 const scheduledAlbumLabel =
                   albumScheduleMap[albumName] ||
                   albumScheduleMap[albumName?.trim().toLowerCase()] ||
