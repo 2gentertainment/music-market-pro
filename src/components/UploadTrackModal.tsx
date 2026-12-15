@@ -396,7 +396,8 @@ export default function UploadTrackModal({
         let albumArtPath: string | null = null;
 
         if (albumArtworkFile) {
-          const albumArtFileName = `album-master-${Date.now()}-${albumArtworkFile.name}`;
+          const safeAlbumArtName = albumArtworkFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const albumArtFileName = `album-master-${Date.now()}-${safeAlbumArtName}`;
           const { data: albumArtUpload, error: albumArtError } = await _supabase.storage
             .from('v2-cover-art')
             .upload(albumArtFileName, albumArtworkFile);
@@ -416,6 +417,10 @@ export default function UploadTrackModal({
           albumMetaFields.artwork_file_path = albumArtPath;
         }
 
+        if (isScheduledDrop && scheduledIso) {
+          albumMetaFields.release_at = scheduledIso;
+        }
+
         const existingMatchQuery = _supabase
           .from('albums_meta')
           .select('id')
@@ -425,17 +430,15 @@ export default function UploadTrackModal({
           ? await existingMatchQuery.ilike('artist_handle', resolvedHandle)
           : await existingMatchQuery;
 
-        if (lookupError) {
-          console.error('Failed to look up existing albums_meta row:', lookupError);
-        } else if (matchedMetaRows && matchedMetaRows.length > 0) {
+        if (lookupError) throw lookupError;
+
+        if (matchedMetaRows && matchedMetaRows.length > 0) {
           const { error: updateMetaError } = await _supabase
             .from('albums_meta')
             .update(albumMetaFields)
             .eq('id', matchedMetaRows[0].id);
 
-          if (updateMetaError) {
-            console.error('Failed to update albums_meta row:', updateMetaError);
-          }
+          if (updateMetaError) throw updateMetaError;
         } else {
           const { error: insertMetaError } = await _supabase
             .from('albums_meta')
@@ -446,9 +449,7 @@ export default function UploadTrackModal({
               },
             ]);
 
-          if (insertMetaError) {
-            console.error('Failed to insert albums_meta row:', insertMetaError);
-          }
+          if (insertMetaError) throw insertMetaError;
         }
       }
 
@@ -1012,10 +1013,8 @@ export default function UploadTrackModal({
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-neutral-300">
                 {(userTier === 'artist' || userTier === 'label') && uploadMode === 'batch'
-                  ? 'Shared Artwork (.jpg/.jpeg, max 5MB)'
-                  : albumMode === 'new'
-                  ? 'Album / Track Artwork (.jpg/.jpeg, max 5MB) *'
-                  : 'Artwork Image (.jpg/.jpeg, max 5MB)'}
+                  ? 'Shared Track Artwork (.jpg/.jpeg, max 5MB)'
+                  : 'Track Artwork (.jpg/.jpeg, max 5MB)'}
               </label>
               <input
                 type="file"
