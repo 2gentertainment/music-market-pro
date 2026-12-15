@@ -17,45 +17,7 @@ export default function AlbumSettingsModal({
   onSaved: () => void;
 }) {
   const [coverFile, setCoverFile] = useState<File | null>(null);
-  const [releaseAtLocal, setReleaseAtLocal] = useState<string>('');
-  const [initialReleaseAtIso, setInitialReleaseAtIso] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-
-  const toLocalDateTimeInput = (isoValue?: string | null) => {
-    if (!isoValue) return '';
-    const parsed = new Date(isoValue);
-    if (Number.isNaN(parsed.getTime())) return '';
-    const offsetMs = parsed.getTimezoneOffset() * 60000;
-    return new Date(parsed.getTime() - offsetMs).toISOString().slice(0, 16);
-  };
-
-  useEffect(() => {
-    if (!isOpen || !albumName) return;
-    let cancelled = false;
-
-    async function loadAlbumSchedule() {
-      let query = _supabase
-        .from('albums_meta')
-        .select('release_at')
-        .ilike('album_name', albumName.trim());
-
-      if (artistHandle?.trim()) {
-        query = query.ilike('artist_handle', artistHandle.trim());
-      }
-
-      const { data } = await query.limit(1).maybeSingle();
-      if (cancelled) return;
-
-      const existingIso = data?.release_at || null;
-      setInitialReleaseAtIso(existingIso);
-      setReleaseAtLocal(toLocalDateTimeInput(existingIso));
-    }
-
-    loadAlbumSchedule();
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen, albumName, artistHandle]);
 
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
@@ -71,41 +33,31 @@ export default function AlbumSettingsModal({
   if (!isOpen) return null;
 
   const handleSave = async () => {
-    const nextReleaseAtIso = releaseAtLocal.trim()
-      ? new Date(releaseAtLocal).toISOString()
-      : null;
-
-    if (releaseAtLocal.trim() && Number.isNaN(Date.parse(releaseAtLocal))) {
-      alert('Please enter a valid release date and time.');
-      return;
-    }
-
-    const scheduleChanged = nextReleaseAtIso !== initialReleaseAtIso;
-
-    if (!coverFile && !scheduleChanged) {
+    if (!coverFile) {
       onClose();
       return;
     }
 
     setSaving(true);
     try {
+      const cleanAlbumName = albumName.trim();
+      const cleanHandle = artistHandle?.trim() || null;
       const { data: { session } } = await _supabase.auth.getSession();
+
+      const safeName = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const fileName = `album-master-${Date.now()}-${safeName}`;
+      const { data: uploadData, error: uploadError } = await _supabase.storage
+        .from('v2-cover-art')
+        .upload(fileName, coverFile);
+
+      if (uploadError) throw uploadError;
+
       const payload: Record<string, any> = {
         user_id: session?.user?.id,
-        artist_handle: artistHandle,
-        album_name: albumName,
-        release_at: nextReleaseAtIso,
+        artist_handle: cleanHandle,
+        album_name: cleanAlbumName,
+        artwork_file_path: uploadData?.path || fileName,
       };
-
-      if (coverFile) {
-        const fileName = `album-master-${Date.now()}-${coverFile.name}`;
-        const { data: uploadData, error: uploadError } = await _supabase.storage
-          .from('v2-cover-art')
-          .upload(fileName, coverFile);
-
-        if (uploadError) throw uploadError;
-        payload.artwork_file_path = uploadData.path;
-      }
 
       const { error: dbError } = await _supabase
         .from('albums_meta')
@@ -113,16 +65,7 @@ export default function AlbumSettingsModal({
 
       if (dbError) throw dbError;
 
-      setInitialReleaseAtIso(nextReleaseAtIso);
-      alert(
-        coverFile && scheduleChanged
-          ? 'Project cover art and release schedule updated!'
-          : coverFile
-          ? 'Project master cover updated successfully!'
-          : nextReleaseAtIso
-          ? 'Album release schedule saved!'
-          : 'Album schedule cleared — set to live now.'
-      );
+      alert('Project master cover updated successfully!');
       onSaved();
       onClose();
     } catch (err: any) {
@@ -140,7 +83,7 @@ export default function AlbumSettingsModal({
         <div className="flex justify-between items-center border-b border-neutral-800 pb-4">
           <div>
             <h3 className="font-extrabold text-lg text-white">Project Cover Art</h3>
-            <p className="text-xs text-neutral-400 mt-0.5">Manage master artwork for "{albumName}".</p>
+            <p className="text-xs text-neutral-400 mt-0.5">Manage master artwork for &ldquo;{albumName}&rdquo;.</p>
           </div>
           <button onClick={onClose} className="text-neutral-500 hover:text-white font-bold text-lg cursor-pointer">✕</button>
         </div>
@@ -157,32 +100,6 @@ export default function AlbumSettingsModal({
           />
         </div>
 
-        <div className="space-y-2 pt-2 border-t border-neutral-800">
-          <div className="flex items-center justify-between gap-2">
-            <label className="text-xs font-bold text-[#ff8c00] uppercase tracking-wider">
-              Scheduled Release Date &amp; Time
-            </label>
-            {releaseAtLocal && (
-              <button
-                type="button"
-                onClick={() => setReleaseAtLocal('')}
-                className="text-[11px] font-bold text-neutral-400 hover:text-white cursor-pointer"
-              >
-                Clear Schedule
-              </button>
-            )}
-          </div>
-          <input
-            type="datetime-local"
-            value={releaseAtLocal}
-            onChange={(e) => setReleaseAtLocal(e.target.value)}
-            className="w-full bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-3 py-2 text-base sm:text-xs text-white outline-none"
-          />
-          <p className="text-[11px] text-neutral-400">
-            Leave blank for immediate release. When set to a future time, the album can stay hidden on the public player until that time arrives.
-          </p>
-        </div>
-
         <div className="flex gap-3 pt-2">
           <button
             type="button"
@@ -193,11 +110,11 @@ export default function AlbumSettingsModal({
           </button>
           <button
             type="button"
-            disabled={saving || (!coverFile && (releaseAtLocal.trim() ? new Date(releaseAtLocal).toISOString() : null) === initialReleaseAtIso)}
+            disabled={saving || !coverFile}
             onClick={handleSave}
             className="flex-1 bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-extrabold py-2.5 rounded-xl text-xs cursor-pointer disabled:opacity-50"
           >
-            {saving ? 'Saving...' : 'Save Settings'}
+            {saving ? 'Saving...' : 'Save Cover Art'}
           </button>
         </div>
       </div>
