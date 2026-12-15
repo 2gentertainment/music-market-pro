@@ -633,8 +633,12 @@ export default function UploadTrackModal({
                 required
                 value={price}
                 onChange={(e) => {
-                  setPrice(e.target.value);
+                  const nextPriceValue = e.target.value;
+                  setPrice(nextPriceValue);
                   setAcknowledgedLowPrice(false);
+                  if (parseFloat(nextPriceValue) === 0) {
+                    setAgreedToCopyrightWarranty(false);
+                  }
                 }}
                 className="w-full bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00]"
               />
@@ -1002,19 +1006,21 @@ export default function UploadTrackModal({
             </div>
           )}
 
-          <div className="border-t border-neutral-800 pt-4 flex items-start gap-3 text-left">
-            <input
-              type="checkbox"
-              id="uploadWarranty"
-              required
-              checked={agreedToCopyrightWarranty}
-              onChange={(e) => setAgreedToCopyrightWarranty(e.target.checked)}
-              className="mt-1 w-4 h-4 rounded border-neutral-800 bg-neutral-950 text-[#ff8c00] focus:ring-[#ff8c00] cursor-pointer accent-[#ff8c00] flex-shrink-0"
-            />
-            <label htmlFor="uploadWarranty" className="text-[11px] text-neutral-400 leading-relaxed cursor-pointer">
-              I warrant that I own 100% of the rights or hold explicit, valid licenses for this master audio and instrumental. I agree to indemnify and hold harmless <span className="text-white font-medium">2G Entertainment</span> and <span className="text-white font-medium">Music Market</span> from any copyright infringement claims, damages, or liabilities arising from this upload.
-            </label>
-          </div>
+          {parseFloat(price) !== 0 && (
+            <div className="border-t border-neutral-800 pt-4 flex items-start gap-3 text-left">
+              <input
+                type="checkbox"
+                id="uploadWarranty"
+                required={parseFloat(price) !== 0}
+                checked={agreedToCopyrightWarranty}
+                onChange={(e) => setAgreedToCopyrightWarranty(e.target.checked)}
+                className="mt-1 w-4 h-4 rounded border-neutral-800 bg-neutral-950 text-[#ff8c00] focus:ring-[#ff8c00] cursor-pointer accent-[#ff8c00] flex-shrink-0"
+              />
+              <label htmlFor="uploadWarranty" className="text-[11px] text-neutral-400 leading-relaxed cursor-pointer">
+                I warrant that I own 100% of the rights or hold explicit, valid licenses for this master audio and instrumental. I agree to indemnify and hold harmless <span className="text-white font-medium">2G Entertainment</span> and <span className="text-white font-medium">Music Market</span> from any copyright infringement claims, damages, or liabilities arising from this upload.
+              </label>
+            </div>
+          )}
 
           <div className="flex gap-3 pt-2">
             <button
