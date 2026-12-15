@@ -12,6 +12,7 @@ export default function ArtistDropCatalogPage() {
 
   const [tracks, setTracks] = useState<Array<any>>([]);
   const [albumScheduleMap, setAlbumScheduleMap] = useState<Record<string, string>>({});
+  const [albumArtworkMap, setAlbumArtworkMap] = useState<Record<string, string>>({});
   const [artistProfile, setArtistProfile] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -97,7 +98,7 @@ export default function ArtistDropCatalogPage() {
 
         const { data: albumMetaRows } = await _supabase
           .from('albums_meta')
-          .select('album_name, artist_handle, release_at');
+          .select('album_name, artist_handle, release_at, artwork_file_path');
 
         if (!cancelled) {
           const filtered = (data || []).filter((t) => {
@@ -134,6 +135,33 @@ export default function ArtistDropCatalogPage() {
             }
           });
           setAlbumScheduleMap(nextScheduleMap);
+
+          const nextArtworkMap: Record<string, string> = {};
+          const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+          (albumMetaRows || []).forEach((meta: any) => {
+            const metaHandle = String(meta.artist_handle || '')
+              .trim()
+              .replace(/^@+/, '')
+              .toLowerCase();
+            if (metaHandle && targetHandlesLower.size > 0 && !targetHandlesLower.has(metaHandle)) {
+              return;
+            }
+            const cleanName = String(meta?.album_name || '').trim();
+            if (!cleanName || !meta?.artwork_file_path) return;
+
+            const resolvedArtUrl = String(meta.artwork_file_path).startsWith('http')
+              ? String(meta.artwork_file_path)
+              : supabaseUrl
+              ? `${supabaseUrl}/storage/v1/object/public/v2-cover-art/${meta.artwork_file_path}`
+              : _supabase.storage.from('v2-cover-art').getPublicUrl(String(meta.artwork_file_path))
+                  .data.publicUrl;
+
+            if (resolvedArtUrl) {
+              nextArtworkMap[cleanName] = resolvedArtUrl;
+              nextArtworkMap[cleanName.toLowerCase()] = resolvedArtUrl;
+            }
+          });
+          setAlbumArtworkMap(nextArtworkMap);
         }
       } catch (err) {
         console.error('Error loading artist drop catalog:', err);
@@ -485,11 +513,16 @@ export default function ArtistDropCatalogPage() {
                 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
                 const albumTracks = tracks.filter((t) => trackIncludesAlbum(t, albumName));
                 const firstWithArt = albumTracks.find((t) => t.artwork_url || t.artwork_file_path);
-                const albumArtUrl =
+                const fallbackTrackArtUrl =
                   firstWithArt?.artwork_url ||
                   (firstWithArt?.artwork_file_path && supabaseUrl
                     ? `${supabaseUrl}/storage/v1/object/public/v2-cover-art/${firstWithArt.artwork_file_path}`
                     : null);
+                const trimmedAlbumKey = String(albumName || '').trim();
+                const albumArtUrl =
+                  albumArtworkMap[trimmedAlbumKey] ||
+                  albumArtworkMap[trimmedAlbumKey.toLowerCase()] ||
+                  fallbackTrackArtUrl;
 
                 const albumShareUrl = `${origin}/artist/${encodeURIComponent(
                   resolvedHandle
@@ -671,11 +704,23 @@ export default function ArtistDropCatalogPage() {
                       ? track.audio_file_path
                       : `${supabaseUrl}/storage/v1/object/public/v2-audio-vault/${track.audio_file_path}`
                     : null;
-                const artworkUrl =
+                const directTrackArtworkUrl =
                   track.artwork_url ||
                   (track.artwork_file_path && supabaseUrl
                     ? `${supabaseUrl}/storage/v1/object/public/v2-cover-art/${track.artwork_file_path}`
                     : null);
+                const firstTrackAlbumName = track.album_name
+                  ? String(track.album_name)
+                      .split(',')
+                      .map((s: string) => s.trim())
+                      .find(Boolean) || ''
+                  : '';
+                const matchedAlbumCoverUrl = firstTrackAlbumName
+                  ? albumArtworkMap[firstTrackAlbumName] ||
+                    albumArtworkMap[firstTrackAlbumName.toLowerCase()] ||
+                    null
+                  : null;
+                const artworkUrl = directTrackArtworkUrl || matchedAlbumCoverUrl;
 
                 const dropCopyKey = `drop_${track.id}`;
                 const isDropCopied = copiedKey === dropCopyKey;
