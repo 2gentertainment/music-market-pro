@@ -63,6 +63,7 @@ export default function UploadTrackModal({
   const [selectedExistingAlbum, setSelectedExistingAlbum] = useState('');
   const [customAlbumName, setCustomAlbumName] = useState('');
   const [albumPrice, setAlbumPrice] = useState('7.99');
+  const [albumArtworkFile, setAlbumArtworkFile] = useState<File | null>(null);
 
   const [uploadMode, setUploadMode] = useState<'single' | 'batch'>('single');
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -153,6 +154,25 @@ export default function UploadTrackModal({
     }
     setErrorMsg(null);
     setArtworkFile(file);
+  };
+
+  const handleAlbumArtworkFileSelected = (file: File | null) => {
+    if (!file) {
+      setAlbumArtworkFile(null);
+      return;
+    }
+    if (!isJpegFile(file)) {
+      setAlbumArtworkFile(null);
+      setErrorMsg('Please select a .jpg or .jpeg album cover image.');
+      return;
+    }
+    if (file.size > MAX_ARTWORK_BYTES) {
+      setAlbumArtworkFile(null);
+      setErrorMsg('Album cover must be 5 MB or smaller (.jpg or .jpeg).');
+      return;
+    }
+    setErrorMsg(null);
+    setAlbumArtworkFile(file);
   };
 
   const handleSingleFileSelected = (file: File | null) => {
@@ -330,6 +350,19 @@ export default function UploadTrackModal({
       return;
     }
 
+    if (albumMode === 'new' && albumArtworkFile) {
+      if (!isJpegFile(albumArtworkFile)) {
+        setAlbumArtworkFile(null);
+        setErrorMsg('Album cover must be a .jpg or .jpeg file.');
+        return;
+      }
+      if (albumArtworkFile.size > MAX_ARTWORK_BYTES) {
+        setAlbumArtworkFile(null);
+        setErrorMsg('Album cover must be 5 MB or smaller (.jpg or .jpeg).');
+        return;
+      }
+    }
+
     if (!agreedToCopyrightWarranty) {
       setErrorMsg('You must warrant that you own or hold valid licenses for this audio and instrumental before publishing.');
       return;
@@ -358,6 +391,43 @@ export default function UploadTrackModal({
         userTier === 'label'
           ? selectedArtistHandle.trim() || null
           : artistHandle?.trim() || normalizedRosterOptions[0]?.value || null;
+
+      if ((userTier === 'artist' || userTier === 'label') && albumMode === 'new' && finalAlbumName) {
+        let albumArtPath: string | null = null;
+        let albumArtUrl: string | null = null;
+
+        if (albumArtworkFile) {
+          const albumArtFileName = `album-${Date.now()}-${albumArtworkFile.name}`;
+          const { data: albumArtUpload, error: albumArtError } = await _supabase.storage
+            .from('v2-cover-art')
+            .upload(albumArtFileName, albumArtworkFile);
+
+          if (albumArtError) throw albumArtError;
+          albumArtPath = albumArtUpload?.path || albumArtFileName;
+          albumArtUrl = _supabase.storage.from('v2-cover-art').getPublicUrl(albumArtPath).data.publicUrl;
+        }
+
+        const albumMetaPayload: any = {
+          album_name: finalAlbumName,
+          album_price: parseFloat(albumPrice) || 7.99,
+          artist_handle: resolvedHandle,
+          user_id: userId,
+          updated_at: new Date().toISOString(),
+        };
+
+        if (albumArtPath) {
+          albumMetaPayload.artwork_file_path = albumArtPath;
+          albumMetaPayload.artwork_url = albumArtUrl;
+        }
+
+        const { error: albumMetaUpsertError } = await _supabase
+          .from('albums_meta')
+          .upsert(albumMetaPayload, { onConflict: 'album_name' });
+
+        if (albumMetaUpsertError) {
+          console.error('Failed to save album cover in albums_meta:', albumMetaUpsertError);
+        }
+      }
 
       const itemsToPublish = isPaidBatch
         ? batchItems.map((item, idx) => ({
@@ -468,6 +538,7 @@ export default function UploadTrackModal({
       setSelectedExistingAlbum('');
       setCustomAlbumName('');
       setAlbumPrice('7.99');
+      setAlbumArtworkFile(null);
       setAudioFile(null);
       setArtworkFile(null);
       setSpotifyUrl('');
@@ -814,7 +885,7 @@ export default function UploadTrackModal({
           {albumMode === 'new' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-neutral-950 border border-[#ff8c00]/40 rounded-xl animate-fadeIn">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[#ff8c00]">New Album Name</label>
+                <label className="text-xs font-bold text-[#ff8c00]">New Album Name *</label>
                 <input
                   type="text"
                   required
@@ -836,10 +907,38 @@ export default function UploadTrackModal({
                   className="w-full bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-2 text-base sm:text-sm text-white focus:outline-none focus:border-[#ff8c00]"
                 />
               </div>
-              <div className="sm:col-span-2 pt-1">
-                <p className="text-[10px] text-emerald-400 font-medium">
-                  💡 Tip: The artwork uploaded below will serve as the lead cover art for this new album project.
-                </p>
+              <div className="sm:col-span-2 space-y-1.5 pt-1 border-t border-neutral-800/80">
+                <label className="text-xs font-bold text-[#ff8c00] block">
+                  Album Cover Artwork (.jpg/.jpeg, max 5MB)
+                </label>
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,image/jpeg"
+                  onChange={(e) => {
+                    handleAlbumArtworkFileSelected(e.target.files?.[0] || null);
+                    e.target.value = '';
+                  }}
+                  className="w-full text-xs text-neutral-400 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#ff8c00] file:text-neutral-950 hover:file:bg-[#e07b00] cursor-pointer"
+                />
+                {albumArtworkFile ? (
+                  <div className="flex items-center justify-between gap-2 bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-1.5 text-[11px]">
+                    <span className="text-emerald-400 font-semibold truncate">
+                      ✓ {albumArtworkFile.name} ({(albumArtworkFile.size / (1024 * 1024)).toFixed(1)} MB)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setAlbumArtworkFile(null)}
+                      className="text-neutral-400 hover:text-red-400 font-bold text-xs cursor-pointer flex-shrink-0"
+                      title="Remove album cover"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-[10px] text-neutral-400">
+                    Sets the dedicated cover art for this album project so it doesn&apos;t borrow single artwork.
+                  </p>
+                )}
               </div>
             </div>
           )}
