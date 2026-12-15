@@ -515,12 +515,13 @@ function DashboardContent() {
           const nowMs = Date.now();
 
           albumMetaData.forEach((meta) => {
-            let resolvedUrl = meta.artwork_url;
-            if (!resolvedUrl && meta.artwork_file_path) {
-              const { data: publicURLData } = _supabase.storage
-                .from('v2-cover-art')
-                .getPublicUrl(meta.artwork_file_path);
-              resolvedUrl = publicURLData.publicUrl;
+            let resolvedUrl: string | null = null;
+            if (meta.artwork_file_path) {
+              resolvedUrl = String(meta.artwork_file_path).startsWith('http')
+                ? String(meta.artwork_file_path)
+                : _supabase.storage
+                    .from('v2-cover-art')
+                    .getPublicUrl(String(meta.artwork_file_path)).data.publicUrl;
             }
 
             if (resolvedUrl && meta.album_name) {
@@ -2137,11 +2138,8 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                   t.album_name?.split(',').map((s: string) => s.trim()).includes(albumName)
                 );
 
-                                const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
                 const masterArtUrl = albumMetaMap[albumName] || albumMetaMap[albumName?.trim().toLowerCase()];
-                const firstTrackWithArt = albumTracksList.find(t => t.artwork_url || t.artwork_file_path);
-                const trackArtUrl = firstTrackWithArt?.artwork_url || (firstTrackWithArt?.artwork_file_path && supabaseUrl ? `${supabaseUrl}/storage/v1/object/public/v2-cover-art/${firstTrackWithArt.artwork_file_path}` : null);
-                const albumCoverUrl = masterArtUrl || trackArtUrl;
+                const albumCoverUrl = masterArtUrl || null;
                 const scheduledAlbumLabel =
                   albumScheduleMap[albumName] ||
                   albumScheduleMap[albumName?.trim().toLowerCase()] ||
