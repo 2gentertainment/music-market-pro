@@ -170,11 +170,13 @@ export default function AudioPlayer({
         const nextSignature = `${artistHandle || ''}::${initialTracks
           .map(
             (t) =>
-              `${t.id}:${t.track_order ?? ''}:${t.album_name ?? ''}:${t.is_scheduled ?? ''}:${t.release_at ?? ''}:${t.audio_file_path ?? ''}`
+              `${t.id}:${t.track_order ?? ''}:${t.album_name ?? ''}:${t.artwork_file_path ?? ''}:${t.artwork_url ?? ''}:${t.is_scheduled ?? ''}:${t.release_at ?? ''}:${t.audio_file_path ?? ''}`
           )
           .join('|')}`;
         if (nextSignature !== playlistSignatureRef.current) {
           playlistSignatureRef.current = nextSignature;
+          if (active) await processTracks(initialTracks);
+        } else if (active) {
           await processTracks(initialTracks);
         }
       } else if (active) {
@@ -486,7 +488,7 @@ export default function AudioPlayer({
                   .getPublicUrl(meta.artwork_file_path).data.publicUrl;
           }
 
-          if (metaArtUrl && !albumArtworkMap[albumKey]) {
+          if (metaArtUrl) {
             albumArtworkMap[albumKey] = metaArtUrl;
           }
         });
@@ -533,8 +535,8 @@ export default function AudioPlayer({
           .filter(Boolean)
       : baseFormattedTracks;
 
-    // Only map album cover art from albums_meta for tracks assigned to an album;
-    // standalone singles (no album_name) always keep their own artwork_url.
+    // Default album tracks ONLY to the artwork set for that album in albums_meta.
+    // Standalone singles (no album_name) keep their own track artwork_url untouched.
     const formattedTracks = releaseFilteredTracks.map((track) => {
       if (!track.album_name) return track;
       const matchedAlbumArt = String(track.album_name)
@@ -1353,10 +1355,7 @@ export default function AudioPlayer({
                   trackIncludesAlbum(t, albumName)
                 );
                 const albumKey = albumName.trim().toLowerCase().replace(/\s+/g, ' ');
-                const albumThumb =
-                  albumCoverArtMap[albumKey] ||
-                  albumTracks.find((t) => t.artwork_url)?.artwork_url ||
-                  FALLBACK_COVER_ART;
+                const albumThumb = albumCoverArtMap[albumKey] || FALLBACK_COVER_ART;
 
                 return (
                   <div
