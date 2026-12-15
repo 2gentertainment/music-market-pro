@@ -252,33 +252,88 @@ export default function DynamicStorefrontRouter() {
           console.error('Error checking albums_meta schedule on slug page:', err);
         }
 
-        const scheduledFilteredTracks = validV2Tracks
-          .map((t: any) => {
-            const trackReleaseMs = t?.release_at ? Date.parse(String(t.release_at)) : NaN;
-            const isTrackScheduled =
-              Boolean(t?.is_scheduled) ||
-              (!Number.isNaN(trackReleaseMs) && trackReleaseMs > nowMs);
-            if (isTrackScheduled) return null;
+        const filterReleasedTracks = (
+          sourceTracks: any[],
+          albumRows: Array<{ album_name?: string | null; release_at?: string | null }>
+        ): { released: Track[]; nextReleaseMs: number | null } => {
+          const currentNow = Date.now();
+          const upcomingTimestamps: number[] = [];
+          const activeFutureAlbums = new Set<string>();
 
-            if (!t.album_name || futureAlbumKeys.size === 0) return t;
+          for (const meta of albumRows) {
+            const key = normalizeAlbum(meta?.album_name);
+            if (!key || !meta?.release_at) continue;
+            const releaseMs = Date.parse(String(meta.release_at));
+            if (!Number.isNaN(releaseMs) && releaseMs > currentNow) {
+              activeFutureAlbums.add(key);
+              upcomingTimestamps.push(releaseMs);
+            }
+          }
 
-            const parts = String(t.album_name)
-              .split(',')
-              .map((s: string) => s.trim())
-              .filter(Boolean);
+          const released = sourceTracks
+            .map((t: any) => {
+              const trackReleaseMs = t?.release_at ? Date.parse(String(t.release_at)) : NaN;
+              const hasFutureRelease = !Number.isNaN(trackReleaseMs) && trackReleaseMs > currentNow;
 
-            const releasedParts = parts.filter((p) => !futureAlbumKeys.has(normalizeAlbum(p)));
-            if (releasedParts.length === 0) return null;
+              if (hasFutureRelease) {
+                upcomingTimestamps.push(trackReleaseMs);
+                return null;
+              }
 
-            return {
-              ...t,
-              album_name: releasedParts.join(', '),
-            };
-          })
-          .filter(Boolean) as Track[];
+              const isTrackScheduled =
+                Boolean(t?.is_scheduled) && Number.isNaN(trackReleaseMs);
+              if (isTrackScheduled) return null;
 
-        if (cancelled) return;
-        setTracks(scheduledFilteredTracks);
+              if (!t.album_name || activeFutureAlbums.size === 0) return t;
+
+              const parts = String(t.album_name)
+                .split(',')
+                .map((s: string) => s.trim())
+                .filter(Boolean);
+
+              const releasedParts = parts.filter((p) => !activeFutureAlbums.has(normalizeAlbum(p)));
+              if (releasedParts.length === 0) return null;
+
+              return {
+                ...t,
+                album_name: releasedParts.join(', '),
+              };
+            })
+            .filter(Boolean) as Track[];
+
+          const nextReleaseMs =
+            upcomingTimestamps.length > 0 ? Math.min(...upcomingTimestamps) : null;
+
+          return { released, nextReleaseMs };
+        };
+
+        let fetchedAlbumRows: Array<{ album_name?: string | null; release_at?: string | null }> = [];
+        try {
+          const { data: albumMetaRows } = await _supabase
+            .from('albums_meta')
+            .select('album_name, release_at');
+
+          if (Array.isArray(albumMetaRows)) {
+            fetchedAlbumRows = albumMetaRows;
+          }
+        } catch (err) {
+          console.error('Error checking albums_meta schedule on slug page:', err);
+        }
+
+        const applyReleaseSchedule = () => {
+          if (cancelled) return;
+          const { released, nextReleaseMs } = filterReleasedTracks(validV2Tracks, fetchedAlbumRows);
+          setTracks(released);
+
+          if (nextReleaseMs !== null) {
+            const delay = Math.max(250, nextReleaseMs - Date.now() + 250);
+            releaseUnlockTimer = setTimeout(() => {
+              applyReleaseSchedule();
+            }, delay);
+          }
+        };
+
+        applyReleaseSchedule();
       } catch (err) {
         if (!cancelled) {
           console.error('Error loading storefront:', err);
@@ -290,12 +345,14 @@ export default function DynamicStorefrontRouter() {
       }
     }
 
+    let releaseUnlockTimer: ReturnType<typeof setTimeout> | null = null;
     loadStorefrontData();
 
     const handleTierChange = () => loadStorefrontData();
     window.addEventListener('mm_tier_changed', handleTierChange);
     return () => {
       cancelled = true;
+      if (releaseUnlockTimer) clearTimeout(releaseUnlockTimer);
       window.removeEventListener('mm_tier_changed', handleTierChange);
     };
   }, [dropTrackId, primarySlug, secondarySlug, targetArtistHandle]);
