@@ -1895,9 +1895,9 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
 
                             const isTrackSelected = selectedTrackIds.some((id) => String(id) === String(track.id));
                             const trackReleaseMs = track.release_at ? Date.parse(String(track.release_at)) : NaN;
+                            const hasFutureRelease = !Number.isNaN(trackReleaseMs) && trackReleaseMs > Date.now();
                             const isTrackScheduled =
-                              Boolean(track.is_scheduled) ||
-                              (!Number.isNaN(trackReleaseMs) && trackReleaseMs > Date.now());
+                              hasFutureRelease || (Boolean(track.is_scheduled) && Number.isNaN(trackReleaseMs));
                             const scheduledTrackLabel =
                               !Number.isNaN(trackReleaseMs) && trackReleaseMs > Date.now()
                                 ? new Date(trackReleaseMs).toLocaleDateString(undefined, {
