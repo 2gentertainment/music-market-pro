@@ -107,6 +107,7 @@ export default function AudioPlayer({
   const [viewMode, setViewMode] = useState<'tracks' | 'albums'>('tracks');
   const [selectedAlbum, setSelectedAlbum] = useState<string | null>(null);
   const [hiddenScheduledAlbums, setHiddenScheduledAlbums] = useState<Set<string>>(new Set());
+  const [albumCoverArtMap, setAlbumCoverArtMap] = useState<Record<string, string>>({});
 
   // Buy Light Box Modal State
   const [buyModalOpen, setBuyModalOpen] = useState(false);
@@ -532,24 +533,14 @@ export default function AudioPlayer({
           .filter(Boolean)
       : baseFormattedTracks;
 
-    releaseFilteredTracks.forEach((track) => {
-      if (!track.album_name || !track.artwork_url) return;
-      const albumNames = String(track.album_name)
-        .split(',')
-        .map((s: string) => s.trim().toLowerCase())
-        .filter(Boolean);
-      albumNames.forEach((albumKey) => {
-        if (!albumArtworkMap[albumKey]) {
-          albumArtworkMap[albumKey] = track.artwork_url;
-        }
-      });
-    });
-
+    // Only map album cover art from albums_meta for tracks assigned to an album;
+    // standalone singles (no album_name) always keep their own artwork_url.
     const formattedTracks = releaseFilteredTracks.map((track) => {
       if (!track.album_name) return track;
       const matchedAlbumArt = String(track.album_name)
         .split(',')
-        .map((s: string) => s.trim().toLowerCase())
+        .map((s: string) => normalizeAlbumKey(s))
+        .filter(Boolean)
         .map((key) => albumArtworkMap[key])
         .find(Boolean);
 
@@ -557,6 +548,8 @@ export default function AudioPlayer({
         ? { ...track, artwork_url: matchedAlbumArt }
         : track;
     });
+
+    setAlbumCoverArtMap(albumArtworkMap);
 
     let filteredData = formattedTracks.filter((track) => !track.deleted_at);
 
@@ -1145,7 +1138,12 @@ export default function AudioPlayer({
         }`}
       >
         <img
-          src={currentTrack?.artwork_url || FALLBACK_COVER_ART}
+          src={
+            (selectedAlbum &&
+              albumCoverArtMap[selectedAlbum.trim().toLowerCase().replace(/\s+/g, ' ')]) ||
+            currentTrack?.artwork_url ||
+            FALLBACK_COVER_ART
+          }
           alt="Artwork"
           className="w-full h-full object-cover"
         />
@@ -1354,8 +1352,11 @@ export default function AudioPlayer({
                 const albumTracks = albumSourceTracks.filter((t) =>
                   trackIncludesAlbum(t, albumName)
                 );
+                const albumKey = albumName.trim().toLowerCase().replace(/\s+/g, ' ');
                 const albumThumb =
-                  albumTracks.find((t) => t.artwork_url)?.artwork_url || FALLBACK_COVER_ART;
+                  albumCoverArtMap[albumKey] ||
+                  albumTracks.find((t) => t.artwork_url)?.artwork_url ||
+                  FALLBACK_COVER_ART;
 
                 return (
                   <div
@@ -1410,7 +1411,14 @@ export default function AudioPlayer({
               >
                 <div className="flex items-center gap-[10px] overflow-hidden flex-1">
                   <img
-                    src={track.artwork_url || FALLBACK_COVER_ART}
+                    src={
+                      (selectedAlbum &&
+                        albumCoverArtMap[
+                          selectedAlbum.trim().toLowerCase().replace(/\s+/g, ' ')
+                        ]) ||
+                      track.artwork_url ||
+                      FALLBACK_COVER_ART
+                    }
                     className="w-[32px] h-[32px] rounded-[5px] object-cover flex-shrink-0"
                     alt=""
                   />
