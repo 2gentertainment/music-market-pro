@@ -394,38 +394,61 @@ export default function UploadTrackModal({
 
       if ((userTier === 'artist' || userTier === 'label') && albumMode === 'new' && finalAlbumName) {
         let albumArtPath: string | null = null;
-        let albumArtUrl: string | null = null;
 
         if (albumArtworkFile) {
-          const albumArtFileName = `album-${Date.now()}-${albumArtworkFile.name}`;
+          const albumArtFileName = `album-master-${Date.now()}-${albumArtworkFile.name}`;
           const { data: albumArtUpload, error: albumArtError } = await _supabase.storage
             .from('v2-cover-art')
             .upload(albumArtFileName, albumArtworkFile);
 
           if (albumArtError) throw albumArtError;
           albumArtPath = albumArtUpload?.path || albumArtFileName;
-          albumArtUrl = _supabase.storage.from('v2-cover-art').getPublicUrl(albumArtPath).data.publicUrl;
         }
 
-        const albumMetaPayload: any = {
+        const albumMetaFields: Record<string, any> = {
+          artist_handle: resolvedHandle,
           album_name: finalAlbumName,
           album_price: parseFloat(albumPrice) || 7.99,
-          artist_handle: resolvedHandle,
           user_id: userId,
-          updated_at: new Date().toISOString(),
         };
 
         if (albumArtPath) {
-          albumMetaPayload.artwork_file_path = albumArtPath;
-          albumMetaPayload.artwork_url = albumArtUrl;
+          albumMetaFields.artwork_file_path = albumArtPath;
         }
 
-        const { error: albumMetaUpsertError } = await _supabase
+        const existingMatchQuery = _supabase
           .from('albums_meta')
-          .upsert(albumMetaPayload, { onConflict: 'album_name' });
+          .select('id')
+          .ilike('album_name', finalAlbumName);
 
-        if (albumMetaUpsertError) {
-          console.error('Failed to save album cover in albums_meta:', albumMetaUpsertError);
+        const { data: matchedMetaRows, error: lookupError } = resolvedHandle
+          ? await existingMatchQuery.ilike('artist_handle', resolvedHandle)
+          : await existingMatchQuery;
+
+        if (lookupError) {
+          console.error('Failed to look up existing albums_meta row:', lookupError);
+        } else if (matchedMetaRows && matchedMetaRows.length > 0) {
+          const { error: updateMetaError } = await _supabase
+            .from('albums_meta')
+            .update(albumMetaFields)
+            .eq('id', matchedMetaRows[0].id);
+
+          if (updateMetaError) {
+            console.error('Failed to update albums_meta row:', updateMetaError);
+          }
+        } else {
+          const { error: insertMetaError } = await _supabase
+            .from('albums_meta')
+            .insert([
+              {
+                ...albumMetaFields,
+                created_at: new Date().toISOString(),
+              },
+            ]);
+
+          if (insertMetaError) {
+            console.error('Failed to insert albums_meta row:', insertMetaError);
+          }
         }
       }
 
