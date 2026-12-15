@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { supabase as _supabase } from '@/utils/supabase';
 
 interface ReorderModalProps {
@@ -15,7 +15,7 @@ export default function ReorderModal({ isOpen, onClose, tracks: initialTracks, o
   const [saving, setSaving] = useState(false);
   const [draggedItemIndex, setDraggedItemIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
-  const wasOpenRef = React.useRef(false);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) {
@@ -112,7 +112,6 @@ export default function ReorderModal({ isOpen, onClose, tracks: initialTracks, o
           .update({ track_order: track.track_order })
           .eq('id', track.id)
           .select('id, track_order')
-          .single()
       );
 
       const results = await Promise.all(updatePromises);
@@ -135,9 +134,9 @@ export default function ReorderModal({ isOpen, onClose, tracks: initialTracks, o
   };
 
   return (
-    <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center z-50 p-3 sm:p-4 overflow-y-auto overscroll-y-contain touch-manipulation">
-      <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg p-4 sm:p-6 my-auto space-y-5 sm:space-y-6 text-left shadow-2xl max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
-        <div className="flex justify-between items-center border-b border-neutral-800 pb-4 gap-3">
+    <div className="fixed inset-0 h-[100dvh] w-full bg-neutral-950/80 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4 overflow-hidden overscroll-contain touch-manipulation">
+      <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-lg p-4 sm:p-6 flex flex-col gap-4 sm:gap-5 text-left shadow-2xl max-h-[88dvh] overflow-hidden touch-manipulation">
+        <div className="flex justify-between items-center border-b border-neutral-800 pb-3.5 gap-3 shrink-0">
           <div>
             <h3 className="font-extrabold text-xl text-white">Reorder Primary Tracks</h3>
             <p className="text-xs text-neutral-400 mt-0.5">Drag and drop, shuffle, or use arrows to adjust your track sequence.</p>
@@ -166,7 +165,7 @@ export default function ReorderModal({ isOpen, onClose, tracks: initialTracks, o
           </div>
         </div>
 
-        <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+        <div className="space-y-2 flex-1 min-h-0 overflow-y-auto overscroll-y-contain pr-1">
           {tracks.length === 0 ? (
             <div className="text-center py-6 text-neutral-500 text-xs">No tracks found.</div>
           ) : (
@@ -226,7 +225,7 @@ export default function ReorderModal({ isOpen, onClose, tracks: initialTracks, o
           )}
         </div>
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex gap-3 pt-1 shrink-0">
           <button
             type="button"
             onClick={onClose}
