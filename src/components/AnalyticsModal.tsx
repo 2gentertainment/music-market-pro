@@ -67,6 +67,8 @@ export default function AnalyticsModal({
     totalPlays: number;
     totalClickThroughs: number;
     salesCount: number;
+    albumSalesCount: number;
+    albumRevenue: number;
     trackBreakdown: Record<string, TrackMetricRow>;
     tierCounts: { free: number; artist: number; label: number };
     commissionAuditLog: any[];
@@ -78,6 +80,8 @@ export default function AnalyticsModal({
     totalPlays: 0,
     totalClickThroughs: 0,
     salesCount: 0,
+    albumSalesCount: 0,
+    albumRevenue: 0,
     trackBreakdown: {},
     tierCounts: { free: 0, artist: 0, label: 0 },
     commissionAuditLog: [],
@@ -85,6 +89,9 @@ export default function AnalyticsModal({
   });
 
   const [trackStats, setTrackStats] = useState<any[]>([]);
+  const [albumBreakdown, setAlbumBreakdown] = useState<
+    Array<{ albumName: string; artistHandle: string; sales: number; revenue: number }>
+  >([]);
 
   const hasElevatedView = Boolean(isAdminView || isSuperAdmin);
   const isFreeTier = userTier === 'free' && !hasElevatedView;
@@ -149,6 +156,69 @@ export default function AnalyticsModal({
 
       // Fetch Macro & Super-Admin Telemetry
       const data = await getAnalyticsData(timeframe, effectiveHandle, querySuperAdmin, normalizedRosterHandles);
+
+      let albumPurchaseQuery = supabase
+        .from('purchases')
+        .select('id, artist_handle, item_id, amount_paid, created_at')
+        .eq('item_type', 'album')
+        .order('created_at', { ascending: false });
+
+      if (querySuperAdmin) {
+        // Super-Admin Global Master View sees all album purchases across the platform
+      } else if (effectiveHandle) {
+        albumPurchaseQuery = albumPurchaseQuery.ilike('artist_handle', effectiveHandle.trim());
+      } else if (hasElevatedView) {
+        if (normalizedRosterHandles.length > 0) {
+          albumPurchaseQuery = albumPurchaseQuery.in('artist_handle', normalizedRosterHandles);
+        } else {
+          albumPurchaseQuery = albumPurchaseQuery.eq('artist_handle', '__none__');
+        }
+      } else if (normalizedArtistHandle) {
+        albumPurchaseQuery = albumPurchaseQuery.ilike('artist_handle', normalizedArtistHandle);
+      } else {
+        albumPurchaseQuery = albumPurchaseQuery.eq('artist_handle', '__none__');
+      }
+
+      const purchaseStartIso = getTimeframeStartIso(timeframe);
+      if (purchaseStartIso) {
+        albumPurchaseQuery = albumPurchaseQuery.gte('created_at', purchaseStartIso);
+      }
+
+      const { data: albumPurchases } = await albumPurchaseQuery;
+      const validAlbumPurchases = Array.isArray(albumPurchases) ? albumPurchases : [];
+
+      const computedAlbumRevenue = validAlbumPurchases.reduce(
+        (sum, row) => sum + Number(row?.amount_paid || 0),
+        0
+      );
+      const computedAlbumSalesCount = validAlbumPurchases.length;
+
+      const groupedAlbumsMap = new Map<
+        string,
+        { albumName: string; artistHandle: string; sales: number; revenue: number }
+      >();
+
+      for (const row of validAlbumPurchases) {
+        const albumLabel = String(row?.item_id || 'Untitled Album').trim() || 'Untitled Album';
+        const handleLabel = String(row?.artist_handle || effectiveHandle || artistHandle || 'unknown')
+          .trim()
+          .toLowerCase();
+        const key = `${handleLabel}::${albumLabel.toLowerCase()}`;
+        const existing = groupedAlbumsMap.get(key) || {
+          albumName: albumLabel,
+          artistHandle: handleLabel,
+          sales: 0,
+          revenue: 0,
+        };
+        existing.sales += 1;
+        existing.revenue += Number(row?.amount_paid || 0);
+        groupedAlbumsMap.set(key, existing);
+      }
+
+      setAlbumBreakdown(
+        Array.from(groupedAlbumsMap.values()).sort((a, b) => b.revenue - a.revenue)
+      );
+
       setMetrics({
         totalGross: data.totalGross,
         totalNet: data.totalNet,
@@ -156,6 +226,8 @@ export default function AnalyticsModal({
         totalPlays: data.totalPlays,
         totalClickThroughs: data.totalClickThroughs,
         salesCount: data.salesCount,
+        albumSalesCount: computedAlbumSalesCount,
+        albumRevenue: computedAlbumRevenue,
         trackBreakdown: data.trackBreakdown || {},
         tierCounts: data.tierCounts || { free: 0, artist: 0, label: 0 },
         commissionAuditLog: data.commissionAuditLog || [],
@@ -635,6 +707,54 @@ export default function AnalyticsModal({
                   </div>
 
                 </div>
+              </div>
+            )}
+
+            {/* Album & Deluxe Sales Breakdown */}
+            {!isFreeTier && (
+              <div className="p-4 bg-neutral-950 border border-neutral-800 rounded-2xl space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] text-emerald-400 uppercase tracking-wider font-bold block">
+                      Album &amp; Deluxe Sales
+                    </span>
+                    <h4 className="text-lg font-extrabold text-white">
+                      {metrics.albumSalesCount} {metrics.albumSalesCount === 1 ? 'Album Sale' : 'Album Sales'} · ${metrics.albumRevenue.toFixed(2)}
+                    </h4>
+                  </div>
+                </div>
+
+                {albumBreakdown.length === 0 ? (
+                  <p className="text-xs text-neutral-500">
+                    No album or deluxe purchases recorded in this timeframe.
+                  </p>
+                ) : (
+                  <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    {albumBreakdown.map((album) => (
+                      <div
+                        key={`${album.artistHandle}-${album.albumName}`}
+                        className="bg-neutral-900/80 border border-neutral-800/80 p-3 rounded-xl flex items-center justify-between gap-4"
+                      >
+                        <div className="truncate">
+                          <h5 className="text-xs font-bold text-white truncate">{album.albumName}</h5>
+                          <span className="text-[10px] text-neutral-500">@{album.artistHandle}</span>
+                        </div>
+                        <div className="flex items-center gap-4 text-right flex-shrink-0">
+                          <div>
+                            <span className="text-[10px] text-neutral-500 block">Albums Sold</span>
+                            <span className="text-xs font-bold text-white">{album.sales}</span>
+                          </div>
+                          <div>
+                            <span className="text-[10px] text-neutral-500 block">Album Revenue</span>
+                            <span className="text-xs font-bold text-emerald-400">
+                              ${album.revenue.toFixed(2)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
