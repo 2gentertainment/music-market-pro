@@ -36,33 +36,59 @@ async function findAlbumCoverFromMeta(
 
   const { data: metaRows } = await supabaseServer
     .from('albums_meta')
-    .select('album_name, artist_handle, artwork_url, artwork_file_path');
-
-  if (!Array.isArray(metaRows) || metaRows.length === 0) return null;
+    .select('album_name, artist_handle, artwork_file_path');
 
   const targetHandleNorm = String(artistHandle || '').trim().toLowerCase();
 
-  const matchingRows = metaRows.filter((row: any) => {
-    const rowAlbumNorm = String(row?.album_name || '')
-      .trim()
-      .toLowerCase()
-      .replace(/\s+/g, ' ');
-    return rowAlbumNorm === targetAlbumNorm;
-  });
+  if (Array.isArray(metaRows) && metaRows.length > 0) {
+    const matchingRows = metaRows.filter((row: any) => {
+      const rowAlbumNorm = String(row?.album_name || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ');
+      return rowAlbumNorm === targetAlbumNorm;
+    });
 
-  if (matchingRows.length === 0) return null;
+    if (matchingRows.length > 0) {
+      const preferredRow =
+        (targetHandleNorm &&
+          matchingRows.find(
+            (row: any) =>
+              String(row?.artist_handle || '').trim().toLowerCase() === targetHandleNorm
+          )) ||
+        matchingRows[0];
 
-  const preferredRow =
-    (targetHandleNorm &&
-      matchingRows.find(
-        (row: any) => String(row?.artist_handle || '').trim().toLowerCase() === targetHandleNorm
-      )) ||
-    matchingRows[0];
+      const rawArt = preferredRow?.artwork_file_path;
+      if (rawArt && String(rawArt).trim()) {
+        return resolveArtworkUrl(String(rawArt));
+      }
+    }
+  }
 
-  const rawArt = preferredRow?.artwork_url || preferredRow?.artwork_file_path;
-  if (!rawArt || !String(rawArt).trim()) return null;
+  // Fallback: check tracks belonging to this album if albums_meta has no cover row
+  const { data: albumTracks } = await supabaseServer
+    .from('tracks_pro')
+    .select('album_name, artist_handle, artwork_url, artwork_file_path')
+    .is('deleted_at', null);
 
-  return resolveArtworkUrl(String(rawArt));
+  if (Array.isArray(albumTracks)) {
+    const matchedTrack = albumTracks.find((t: any) => {
+      if (!t?.album_name) return false;
+      const hasAlbum = String(t.album_name)
+        .split(',')
+        .some((part) => part.trim().toLowerCase().replace(/\s+/g, ' ') === targetAlbumNorm);
+      if (!hasAlbum) return false;
+      if (!targetHandleNorm) return true;
+      return String(t.artist_handle || '').trim().toLowerCase() === targetHandleNorm;
+    });
+
+    const trackRawArt = matchedTrack?.artwork_url || matchedTrack?.artwork_file_path;
+    if (trackRawArt && String(trackRawArt).trim()) {
+      return resolveArtworkUrl(String(trackRawArt));
+    }
+  }
+
+  return null;
 }
 
 export async function generateMetadata({
@@ -113,10 +139,10 @@ export async function generateMetadata({
       const singleThumb = resolveArtworkUrl(track.artwork_url || track.artwork_file_path);
       const thumb = albumThumb || singleThumb;
 
-      const title = `${track.title} — ${artistLabel} | Music Market Pro`;
+      const title = `${track.title} — ${artistLabel} | Music Market`;
       const description = firstAlbum
-        ? `Listen to "${track.title}" from ${firstAlbum} by ${artistLabel} on Music Market Pro.`
-        : `Listen to "${track.title}" by ${artistLabel} on Music Market Pro.`;
+        ? `Listen to "${track.title}" from ${firstAlbum} by ${artistLabel} on Music Market.`
+        : `Listen to "${track.title}" by ${artistLabel} on Music Market.`;
 
       return {
         title,
@@ -141,27 +167,26 @@ export async function generateMetadata({
   const sharedAlbumName = resolvedSearch?.album?.trim();
   if (sharedAlbumName) {
     const albumThumb = await findAlbumCoverFromMeta(sharedAlbumName, targetHandle);
-    if (albumThumb) {
-      const title = `${sharedAlbumName} — ${targetHandle} | Music Market Pro`;
-      const description = `Listen to "${sharedAlbumName}" by ${targetHandle} on Music Market Pro.`;
+    const thumb = albumThumb || FALLBACK_MUSIC_THUMBNAIL;
+    const title = `${sharedAlbumName} — ${targetHandle} | Music Market`;
+    const description = `Listen to "${sharedAlbumName}" by ${targetHandle} on Music Market.`;
 
-      return {
+    return {
+      title,
+      description,
+      openGraph: {
         title,
         description,
-        openGraph: {
-          title,
-          description,
-          type: 'music.album',
-          images: [{ url: albumThumb, width: 1200, height: 1200, alt: sharedAlbumName }],
-        },
-        twitter: {
-          card: 'summary_large_image',
-          title,
-          description,
-          images: [albumThumb],
-        },
-      };
-    }
+        type: 'music.album',
+        images: [{ url: thumb, width: 1200, height: 1200, alt: sharedAlbumName }],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title,
+        description,
+        images: [thumb],
+      },
+    };
   }
 
   // 2. Artist or Label storefront share link
@@ -173,7 +198,7 @@ export async function generateMetadata({
     .maybeSingle();
 
   const displayName =
-    profile?.label_name || profile?.display_name || targetHandle || 'Music Market Pro';
+    profile?.label_name || profile?.display_name || targetHandle || 'Music Market';
 
   let lookupHandles = [
     safeLookup,
@@ -216,11 +241,11 @@ export async function generateMetadata({
       FALLBACK_MUSIC_THUMBNAIL
   );
 
-  const title = `${displayName} | Music Market Pro`;
+  const title = `${displayName} | Music Market`;
   const description =
     profile?.tier === 'label'
-      ? `Explore releases and artists from ${displayName} on Music Market Pro.`
-      : `Stream and support ${displayName} directly on Music Market Pro.`;
+      ? `Explore releases and artists from ${displayName} on Music Market.`
+      : `Stream and support ${displayName} directly on Music Market.`;
 
   return {
     title,
