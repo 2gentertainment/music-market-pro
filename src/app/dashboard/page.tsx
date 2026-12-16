@@ -34,6 +34,7 @@ function DashboardContent() {
   const [isBulkPriceModalOpen, setIsBulkPriceModalOpen] = useState(false);
   const [bulkPriceInput, setBulkPriceInput] = useState('1.29');
   const [isUpdatingBulkPrice, setIsUpdatingBulkPrice] = useState(false);
+  const [isUpdatingBulkStreaming, setIsUpdatingBulkStreaming] = useState(false);
 
   const [isTutorialExpanded, setIsTutorialExpanded] = useState(false);
   const tutorialButtonRef = useRef<HTMLAnchorElement>(null);
@@ -802,6 +803,81 @@ function DashboardContent() {
       }
       return [...prev, trackId];
     });
+  };
+
+  const handleBulkToggleStreamingLinks = async (enableStreaming: boolean) => {
+    if (selectedTrackIds.length === 0 || isUpdatingBulkStreaming) return;
+
+    setIsUpdatingBulkStreaming(true);
+    try {
+      const selectedSet = new Set(selectedTrackIds.map(String));
+      const targetTracks = tracks.filter((t) => selectedSet.has(String(t.id)));
+      const dspKeys = [
+        'spotify_url',
+        'apple_music_url',
+        'tidal_url',
+        'youtube_url',
+        'pandora_url',
+      ] as const;
+
+      const updatedRowMap = new Map<string, any>();
+
+      await Promise.all(
+        targetTracks.map(async (track) => {
+          const existingBackup =
+            track.disabled_stream_urls && typeof track.disabled_stream_urls === 'object'
+              ? { ...track.disabled_stream_urls }
+              : {};
+
+          let patch: Record<string, any>;
+
+          if (!enableStreaming) {
+            for (const key of dspKeys) {
+              const currentVal = String(track[key] || '').trim();
+              if (currentVal) {
+                existingBackup[key] = currentVal;
+              }
+            }
+            patch = {
+              spotify_url: null,
+              apple_music_url: null,
+              tidal_url: null,
+              youtube_url: null,
+              pandora_url: null,
+              disabled_stream_urls: existingBackup,
+            };
+          } else {
+            patch = {
+              spotify_url: track.spotify_url || existingBackup.spotify_url || null,
+              apple_music_url: track.apple_music_url || existingBackup.apple_music_url || null,
+              tidal_url: track.tidal_url || existingBackup.tidal_url || null,
+              youtube_url: track.youtube_url || existingBackup.youtube_url || null,
+              pandora_url: track.pandora_url || existingBackup.pandora_url || null,
+              disabled_stream_urls: {},
+            };
+          }
+
+          const { error: dbError } = await _supabase
+            .from('tracks_pro')
+            .update(patch)
+            .eq('id', track.id);
+
+          if (dbError) throw dbError;
+
+          updatedRowMap.set(String(track.id), { ...track, ...patch });
+        })
+      );
+
+      setTracks((prev) =>
+        prev.map((t) => (updatedRowMap.has(String(t.id)) ? updatedRowMap.get(String(t.id)) : t))
+      );
+      setSelectedTrackIds([]);
+    } catch (err: any) {
+      console.error('Bulk streaming link update error:', err);
+      alert(`Failed to update streaming links: ${err?.message || 'Unknown error'}`);
+    } finally {
+      setIsUpdatingBulkStreaming(false);
+    }
   };
 
   const handleBulkUpdateTrackPrice = async (e: React.FormEvent) => {
@@ -1806,9 +1882,9 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
           </div>
 
           {filteredTracks.length > 0 && selectedTrackIds.length > 0 && (
-            <div className="flex items-center justify-between gap-2 flex-wrap bg-neutral-950/90 border border-neutral-800 px-3 py-2 rounded-xl animate-fadeIn">
-              <div className="flex items-center gap-3">
-                <label className="text-neutral-200 font-bold text-xs cursor-pointer flex items-center gap-2 select-none">
+            <div className="flex items-center justify-between gap-2 flex-wrap sm:flex-nowrap bg-neutral-950/90 border border-neutral-800 px-3 py-2 rounded-xl animate-fadeIn">
+              <div className="flex items-center gap-3 flex-shrink-0">
+                <label className="text-neutral-200 font-bold text-xs cursor-pointer flex items-center gap-2 select-none whitespace-nowrap">
                   <input
                     type="checkbox"
                     checked={
@@ -1826,31 +1902,79 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                   />
                   <span>Select All</span>
                 </label>
-                <span className="text-[11px] text-neutral-400">
+                <span className="text-[11px] text-neutral-400 whitespace-nowrap">
                   {selectedTrackIds.length} selected
                 </span>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-end gap-1.5 sm:gap-2 ml-auto flex-shrink-0">
                 <button
                   type="button"
-                  disabled={isDeletingBulk || isUpdatingBulkPrice}
-                  onClick={() => {
-                    setBulkPriceInput('1.29');
-                    setIsBulkPriceModalOpen(true);
-                  }}
-                  className="bg-[#ff8c00]/15 hover:bg-[#ff8c00]/25 text-[#ff8c00] font-bold px-3 py-1.5 rounded-lg text-xs border border-[#ff8c00]/40 cursor-pointer disabled:opacity-50"
+                  disabled={isDeletingBulk || isUpdatingBulkPrice || isUpdatingBulkStreaming}
+                  onClick={() => handleBulkToggleStreamingLinks(false)}
+                  title={`Disable Streaming (${selectedTrackIds.length})`}
+                  aria-label={`Disable Streaming (${selectedTrackIds.length})`}
+                  className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-2.5 py-1.5 rounded-lg text-xs border border-neutral-700 cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
-                  Set Price ({selectedTrackIds.length})
+                  <svg className="w-3.5 h-3.5 text-neutral-300 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 5.636l-12.728 12.728M12 3a9 9 0 016.364 15.364M5.636 18.364A9 9 0 0112 3" />
+                  </svg>
+                  <span className="hidden sm:inline">
+                    {isUpdatingBulkStreaming ? 'Updating...' : 'Disable DSP'}
+                  </span>
+                  <span>({selectedTrackIds.length})</span>
                 </button>
 
                 <button
                   type="button"
-                  disabled={isDeletingBulk || isUpdatingBulkPrice}
-                  onClick={handleDeleteSelectedTracks}
-                  className="bg-red-500/15 hover:bg-red-500/25 text-red-400 font-bold px-3 py-1.5 rounded-lg text-xs border border-red-500/40 cursor-pointer disabled:opacity-50"
+                  disabled={isDeletingBulk || isUpdatingBulkPrice || isUpdatingBulkStreaming}
+                  onClick={() => handleBulkToggleStreamingLinks(true)}
+                  title={`Enable Streaming (${selectedTrackIds.length})`}
+                  aria-label={`Enable Streaming (${selectedTrackIds.length})`}
+                  className="bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold px-2.5 py-1.5 rounded-lg text-xs border border-emerald-500/40 cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
                 >
-                  {isDeletingBulk ? 'Removing...' : `Delete (${selectedTrackIds.length})`}
+                  <svg className="w-3.5 h-3.5 text-emerald-300 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5.636 18.364a9 9 0 010-12.728m12.728 0a9 9 0 010 12.728m-9.9-2.829a5 5 0 010-7.07m7.072 0a5 5 0 010 7.07M12 12h.01" />
+                  </svg>
+                  <span className="hidden sm:inline">
+                    {isUpdatingBulkStreaming ? 'Updating...' : 'Enable DSP'}
+                  </span>
+                  <span>({selectedTrackIds.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isDeletingBulk || isUpdatingBulkPrice || isUpdatingBulkStreaming}
+                  onClick={() => {
+                    setBulkPriceInput('1.29');
+                    setIsBulkPriceModalOpen(true);
+                  }}
+                  title={`Set Price (${selectedTrackIds.length})`}
+                  aria-label={`Set Price (${selectedTrackIds.length})`}
+                  className="bg-[#ff8c00]/15 hover:bg-[#ff8c00]/25 text-[#ff8c00] font-bold px-2.5 py-1.5 rounded-lg text-xs border border-[#ff8c00]/40 cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <svg className="w-3.5 h-3.5 text-[#ff8c00] flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 2v20m5-17H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
+                  </svg>
+                  <span className="hidden sm:inline">Price</span>
+                  <span>({selectedTrackIds.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isDeletingBulk || isUpdatingBulkPrice || isUpdatingBulkStreaming}
+                  onClick={handleDeleteSelectedTracks}
+                  title={`Delete (${selectedTrackIds.length})`}
+                  aria-label={`Delete (${selectedTrackIds.length})`}
+                  className="bg-red-500/15 hover:bg-red-500/25 text-red-400 font-bold px-2.5 py-1.5 rounded-lg text-xs border border-red-500/40 cursor-pointer disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  <svg className="w-3.5 h-3.5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                  <span className="hidden sm:inline">
+                    {isDeletingBulk ? 'Removing...' : 'Delete'}
+                  </span>
+                  <span>({selectedTrackIds.length})</span>
                 </button>
               </div>
             </div>
