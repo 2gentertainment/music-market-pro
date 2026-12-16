@@ -2220,16 +2220,16 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => setSelectedAlbumForSettings(albumName)}
+                        aria-label="Edit Album Settings"
                         className="bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer border border-neutral-800 hover:border-neutral-700 flex items-center gap-1.5 shadow-sm"
-                        title="Edit Master Cover Art"
+                        title="Edit Album Settings"
                       >
-                        <svg className="w-3.5 h-3.5 text-neutral-400" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                          <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                          <circle cx="8.5" cy="8.5" r="1.5" />
-                          <polyline points="21 15 16 10 5 21" />
+                        <svg className="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
-                        <span className="hidden sm:inline">Cover</span>
+                        <span className="hidden sm:inline">Edit</span>
                       </button>
 
                       <button
