@@ -80,49 +80,13 @@ function WelcomeContent() {
     };
   }, [profileIdParam, router]);
 
-  // Initialize Meta Pixel 1183811471265815 if not already present and fire conversion once
+  // Fire signup conversion event once after global pixel in app/layout.tsx initializes
   useEffect(() => {
     if (!markedSeen || pixelFiredRef.current) return;
     if (typeof window === 'undefined') return;
 
-    type FbqFn = ((...args: unknown[]) => void) & {
-      callMethod?: (...args: unknown[]) => void;
-      queue: unknown[][];
-      loaded: boolean;
-      version: string;
-    };
-
-    const w = window as unknown as {
-      fbq?: FbqFn;
-      _fbq?: FbqFn;
-    };
-
-    let fbqFn = w.fbq;
-
-    if (!fbqFn) {
-      const n = function (...args: unknown[]) {
-        if (n.callMethod) {
-          n.callMethod.apply(n, args);
-        } else {
-          n.queue.push(args);
-        }
-      } as unknown as FbqFn;
-
-      n.queue = [];
-      n.loaded = true;
-      n.version = '2.0';
-      w.fbq = n;
-      if (!w._fbq) w._fbq = n;
-      fbqFn = n;
-
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-      document.head.appendChild(script);
-
-      fbqFn('init', '1183811471265815');
-      fbqFn('track', 'PageView');
-    }
+    const fbqFn = (window as unknown as { fbq?: (...args: unknown[]) => void }).fbq;
+    if (typeof fbqFn !== 'function') return;
 
     pixelFiredRef.current = true;
     const eventName = isTrial ? 'StartTrial' : 'CompleteRegistration';
