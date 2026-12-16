@@ -27,12 +27,50 @@ function resolveArtworkUrl(raw?: string | null): string {
   return FALLBACK_MUSIC_THUMBNAIL;
 }
 
+async function findAlbumCoverFromMeta(
+  albumName: string,
+  artistHandle?: string | null
+): Promise<string | null> {
+  const targetAlbumNorm = albumName.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!targetAlbumNorm) return null;
+
+  const { data: metaRows } = await supabaseServer
+    .from('albums_meta')
+    .select('album_name, artist_handle, artwork_url, artwork_file_path');
+
+  if (!Array.isArray(metaRows) || metaRows.length === 0) return null;
+
+  const targetHandleNorm = String(artistHandle || '').trim().toLowerCase();
+
+  const matchingRows = metaRows.filter((row: any) => {
+    const rowAlbumNorm = String(row?.album_name || '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
+    return rowAlbumNorm === targetAlbumNorm;
+  });
+
+  if (matchingRows.length === 0) return null;
+
+  const preferredRow =
+    (targetHandleNorm &&
+      matchingRows.find(
+        (row: any) => String(row?.artist_handle || '').trim().toLowerCase() === targetHandleNorm
+      )) ||
+    matchingRows[0];
+
+  const rawArt = preferredRow?.artwork_url || preferredRow?.artwork_file_path;
+  if (!rawArt || !String(rawArt).trim()) return null;
+
+  return resolveArtworkUrl(String(rawArt));
+}
+
 export async function generateMetadata({
   params,
   searchParams,
 }: {
   params: Promise<{ slug?: string | string[] }>;
-  searchParams: Promise<{ drop?: string; track?: string; view?: string }>;
+  searchParams: Promise<{ drop?: string; track?: string; album?: string; view?: string }>;
 }): Promise<Metadata> {
   const resolvedParams = await params;
   const resolvedSearch = await searchParams;
@@ -60,11 +98,24 @@ export async function generateMetadata({
       .maybeSingle();
 
     if (track) {
-      const thumb = resolveArtworkUrl(track.artwork_url || track.artwork_file_path);
       const artistLabel = track.artist_handle || targetHandle;
+      const firstAlbum = track.album_name
+        ? String(track.album_name)
+            .split(',')
+            .map((s) => s.trim())
+            .find(Boolean) || ''
+        : '';
+
+      const albumThumb = firstAlbum
+        ? await findAlbumCoverFromMeta(firstAlbum, artistLabel)
+        : null;
+
+      const singleThumb = resolveArtworkUrl(track.artwork_url || track.artwork_file_path);
+      const thumb = albumThumb || singleThumb;
+
       const title = `${track.title} — ${artistLabel} | Music Market Pro`;
-      const description = track.album_name
-        ? `Listen to "${track.title}" from ${track.album_name} by ${artistLabel} on Music Market Pro.`
+      const description = firstAlbum
+        ? `Listen to "${track.title}" from ${firstAlbum} by ${artistLabel} on Music Market Pro.`
         : `Listen to "${track.title}" by ${artistLabel} on Music Market Pro.`;
 
       return {
@@ -74,13 +125,40 @@ export async function generateMetadata({
           title,
           description,
           type: 'music.song',
-          images: [{ url: thumb, width: 1200, height: 1200, alt: track.title }],
+          images: [{ url: thumb, width: 1200, height: 1200, alt: firstAlbum || track.title }],
         },
         twitter: {
           card: 'summary_large_image',
           title,
           description,
           images: [thumb],
+        },
+      };
+    }
+  }
+
+  // 1b. Direct ?album= share link
+  const sharedAlbumName = resolvedSearch?.album?.trim();
+  if (sharedAlbumName) {
+    const albumThumb = await findAlbumCoverFromMeta(sharedAlbumName, targetHandle);
+    if (albumThumb) {
+      const title = `${sharedAlbumName} — ${targetHandle} | Music Market Pro`;
+      const description = `Listen to "${sharedAlbumName}" by ${targetHandle} on Music Market Pro.`;
+
+      return {
+        title,
+        description,
+        openGraph: {
+          title,
+          description,
+          type: 'music.album',
+          images: [{ url: albumThumb, width: 1200, height: 1200, alt: sharedAlbumName }],
+        },
+        twitter: {
+          card: 'summary_large_image',
+          title,
+          description,
+          images: [albumThumb],
         },
       };
     }
