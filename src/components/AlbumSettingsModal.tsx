@@ -17,6 +17,8 @@ export default function AlbumSettingsModal({
   onSaved: () => void;
 }) {
   const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [priceInput, setPriceInput] = useState<string>('');
+  const [loadingMeta, setLoadingMeta] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -30,10 +32,65 @@ export default function AlbumSettingsModal({
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+
+    async function loadExistingAlbumMeta() {
+      setCoverFile(null);
+      setLoadingMeta(true);
+      try {
+        const cleanAlbumName = albumName.trim();
+        const cleanHandle = artistHandle?.trim() || '';
+
+        let query = _supabase
+          .from('albums_meta')
+          .select('price, album_name, artist_handle')
+          .ilike('album_name', cleanAlbumName);
+
+        if (cleanHandle) {
+          query = query.ilike('artist_handle', cleanHandle);
+        }
+
+        const { data } = await query.limit(1).maybeSingle();
+        if (!cancelled) {
+          if (data && data.price !== null && data.price !== undefined) {
+            setPriceInput(String(data.price));
+          } else {
+            setPriceInput('');
+          }
+        }
+      } catch (err) {
+        console.error('Error loading album metadata:', err);
+      } finally {
+        if (!cancelled) {
+          setLoadingMeta(false);
+        }
+      }
+    }
+
+    loadExistingAlbumMeta();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, albumName, artistHandle]);
+
   if (!isOpen) return null;
 
+  const trimmedPrice = priceInput.trim();
+  const parsedPrice = trimmedPrice === '' ? null : Number(trimmedPrice);
+  const isValidPrice =
+    trimmedPrice === '' || (parsedPrice !== null && !Number.isNaN(parsedPrice) && parsedPrice >= 0);
+
+  const canSave = !saving && !loadingMeta && isValidPrice && (Boolean(coverFile) || trimmedPrice !== '');
+
   const handleSave = async () => {
-    if (!coverFile) {
+    if (!isValidPrice) {
+      alert('Please enter a valid non-negative price (e.g., 9.99 or 0).');
+      return;
+    }
+
+    if (!coverFile && trimmedPrice === '') {
       onClose();
       return;
     }
@@ -42,22 +99,36 @@ export default function AlbumSettingsModal({
     try {
       const cleanAlbumName = albumName.trim();
       const cleanHandle = artistHandle?.trim() || null;
-      const { data: { session } } = await _supabase.auth.getSession();
+      const {
+        data: { session },
+      } = await _supabase.auth.getSession();
 
-      const safeName = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const fileName = `album-master-${Date.now()}-${safeName}`;
-      const { data: uploadData, error: uploadError } = await _supabase.storage
-        .from('v2-cover-art')
-        .upload(fileName, coverFile);
+      let uploadedArtPath: string | undefined;
 
-      if (uploadError) throw uploadError;
+      if (coverFile) {
+        const safeName = coverFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const fileName = `album-master-${Date.now()}-${safeName}`;
+        const { data: uploadData, error: uploadError } = await _supabase.storage
+          .from('v2-cover-art')
+          .upload(fileName, coverFile);
+
+        if (uploadError) throw uploadError;
+        uploadedArtPath = uploadData?.path || fileName;
+      }
 
       const payload: Record<string, any> = {
         user_id: session?.user?.id,
         artist_handle: cleanHandle,
         album_name: cleanAlbumName,
-        artwork_file_path: uploadData?.path || fileName,
       };
+
+      if (uploadedArtPath) {
+        payload.artwork_file_path = uploadedArtPath;
+      }
+
+      if (trimmedPrice !== '' && parsedPrice !== null) {
+        payload.price = Number(parsedPrice.toFixed(2));
+      }
 
       const { error: dbError } = await _supabase
         .from('albums_meta')
@@ -65,7 +136,7 @@ export default function AlbumSettingsModal({
 
       if (dbError) throw dbError;
 
-      alert('Project master cover updated successfully!');
+      alert('Album settings updated successfully!');
       onSaved();
       onClose();
     } catch (err: any) {
@@ -82,22 +153,60 @@ export default function AlbumSettingsModal({
       <div className="bg-neutral-900 border border-neutral-800 rounded-3xl w-full max-w-md p-4 sm:p-6 my-auto space-y-5 text-left shadow-2xl max-h-[88dvh] overflow-y-auto overscroll-y-contain touch-manipulation">
         <div className="flex justify-between items-center border-b border-neutral-800 pb-4">
           <div>
-            <h3 className="font-extrabold text-lg text-white">Project Cover Art</h3>
-            <p className="text-xs text-neutral-400 mt-0.5">Manage master artwork for &ldquo;{albumName}&rdquo;.</p>
+            <h3 className="font-extrabold text-lg text-white">Project Settings</h3>
+            <p className="text-xs text-neutral-400 mt-0.5">
+              Manage artwork and pricing for &ldquo;{albumName}&rdquo;.
+            </p>
           </div>
-          <button onClick={onClose} className="text-neutral-500 hover:text-white font-bold text-lg cursor-pointer">✕</button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-neutral-500 hover:text-white font-bold text-lg cursor-pointer"
+          >
+            ✕
+          </button>
         </div>
 
-        <div className="space-y-3">
-          <label className="text-xs font-bold text-[#ff8c00] uppercase tracking-wider block">
-            Upload New Master Artwork
-          </label>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
-            className="w-full text-xs text-neutral-400 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#ff8c00] file:text-neutral-950 hover:file:bg-[#e07b00] cursor-pointer"
-          />
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label
+              htmlFor="album-price-input"
+              className="text-xs font-bold text-[#ff8c00] uppercase tracking-wider block"
+            >
+              Album Price (USD)
+            </label>
+            <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400">
+                $
+              </span>
+              <input
+                id="album-price-input"
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder={loadingMeta ? 'Loading price...' : '9.99'}
+                value={priceInput}
+                disabled={loadingMeta || saving}
+                onChange={(e) => setPriceInput(e.target.value)}
+                className="w-full bg-neutral-950 border border-neutral-800 focus:border-[#ff8c00] rounded-xl pl-7 pr-3.5 py-2.5 text-sm text-white outline-none transition-colors"
+              />
+            </div>
+            {!isValidPrice && (
+              <p className="text-[11px] text-red-400">Enter a valid amount of $0.00 or higher.</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-bold text-[#ff8c00] uppercase tracking-wider block">
+              Upload New Master Artwork
+            </label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
+              className="w-full text-xs text-neutral-400 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#ff8c00] file:text-neutral-950 hover:file:bg-[#e07b00] cursor-pointer"
+            />
+          </div>
         </div>
 
         <div className="flex gap-3 pt-2">
@@ -110,11 +219,11 @@ export default function AlbumSettingsModal({
           </button>
           <button
             type="button"
-            disabled={saving || !coverFile}
+            disabled={!canSave}
             onClick={handleSave}
             className="flex-1 bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-extrabold py-2.5 rounded-xl text-xs cursor-pointer disabled:opacity-50"
           >
-            {saving ? 'Saving...' : 'Save Cover Art'}
+            {saving ? 'Saving...' : 'Save Settings'}
           </button>
         </div>
       </div>
