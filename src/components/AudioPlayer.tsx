@@ -108,6 +108,7 @@ export default function AudioPlayer({
   const [selectedAlbum, setSelectedAlbum] = useState<string | null>(null);
   const [hiddenScheduledAlbums, setHiddenScheduledAlbums] = useState<Set<string>>(new Set());
   const [albumCoverArtMap, setAlbumCoverArtMap] = useState<Record<string, string>>({});
+  const [albumPricesMap, setAlbumPricesMap] = useState<Record<string, number>>({});
 
   // Buy Light Box Modal State
   const [buyModalOpen, setBuyModalOpen] = useState(false);
@@ -525,6 +526,7 @@ export default function AudioPlayer({
         .replace(/\s+/g, ' ');
 
     const albumArtworkMap: Record<string, string> = {};
+    const albumPriceLookup: Record<string, number> = {};
     const scheduledFutureAlbumKeys = new Set<string>();
     const nowMs = Date.now();
 
@@ -576,6 +578,15 @@ export default function AudioPlayer({
               ? `${metaArtUrl.includes('?') ? '&' : '?'}v=${encodeURIComponent(String(meta.updated_at))}`
               : '';
             albumArtworkMap[albumKey] = `${metaArtUrl}${cacheBust}`;
+          }
+
+          if (
+            meta?.price !== null &&
+            meta?.price !== undefined &&
+            !Number.isNaN(Number(meta.price)) &&
+            Number(meta.price) >= 0
+          ) {
+            albumPriceLookup[albumKey] = Number(meta.price);
           }
         });
       }
@@ -640,6 +651,7 @@ export default function AudioPlayer({
     });
 
     setAlbumCoverArtMap(albumArtworkMap);
+    setAlbumPricesMap(albumPriceLookup);
 
     let filteredData = formattedTracks.filter((track) => !track.deleted_at);
 
@@ -1835,33 +1847,43 @@ export default function AudioPlayer({
                 </div>
               </button>
 
-              {trackToBuy.album_name && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBuyModalOpen(false);
-                    executeCheckout({
-                      itemType: 'album',
-                      albumName: trackToBuy.album_name,
-                      artistHandle: trackToBuy.artist_handle,
-                      price: 7.99,
-                    });
-                  }}
-                  className="w-full bg-[#1e1710] hover:bg-[#2a1f12] border border-[#ff8c00]/40 hover:border-[#ff8c00] p-4 rounded-[14px] flex items-center justify-between text-left transition-all cursor-pointer group shadow-[0_0_16px_rgba(255,140,0,0.1)]"
-                >
-                  <div>
-                    <div className="text-[11px] font-bold text-[#2ecc71] uppercase tracking-wider mb-0.5">
-                      Full Album Bundle
+              {trackToBuy.album_name && (() => {
+                const firstAlbumName = String(trackToBuy.album_name)
+                  .split(',')
+                  .map((s: string) => s.trim())
+                  .find(Boolean) || String(trackToBuy.album_name).trim();
+                const albumKey = firstAlbumName.toLowerCase().replace(/\s+/g, ' ');
+                const resolvedPrice =
+                  albumPricesMap[albumKey] !== undefined ? albumPricesMap[albumKey] : 7.99;
+
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBuyModalOpen(false);
+                      executeCheckout({
+                        itemType: 'album',
+                        albumName: firstAlbumName,
+                        artistHandle: trackToBuy.artist_handle,
+                        price: resolvedPrice,
+                      });
+                    }}
+                    className="w-full bg-[#1e1710] hover:bg-[#2a1f12] border border-[#ff8c00]/40 hover:border-[#ff8c00] p-4 rounded-[14px] flex items-center justify-between text-left transition-all cursor-pointer group shadow-[0_0_16px_rgba(255,140,0,0.1)]"
+                  >
+                    <div>
+                      <div className="text-[11px] font-bold text-[#2ecc71] uppercase tracking-wider mb-0.5">
+                        Full Album Bundle
+                      </div>
+                      <div className="text-[14px] font-bold text-white group-hover:text-[#ff8c00] transition-colors">
+                        {firstAlbumName}
+                      </div>
                     </div>
-                    <div className="text-[14px] font-bold text-white group-hover:text-[#ff8c00] transition-colors">
-                      {trackToBuy.album_name}
+                    <div className="text-[15px] font-bold text-[#ff8c00] bg-[#2a1f12] px-3 py-1.5 rounded-[8px] border border-[#ff8c00]/40">
+                      ${resolvedPrice.toFixed(2)}
                     </div>
-                  </div>
-                  <div className="text-[15px] font-bold text-[#ff8c00] bg-[#2a1f12] px-3 py-1.5 rounded-[8px] border border-[#ff8c00]/40">
-                    $7.99
-                  </div>
-                </button>
-              )}
+                  </button>
+                );
+              })()}
             </div>
 
             <button
