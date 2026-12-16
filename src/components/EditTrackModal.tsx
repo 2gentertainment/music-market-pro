@@ -40,6 +40,20 @@ export default function EditTrackModal({
   const [youtubeUrl, setYoutubeUrl] = useState('');
   const [pandoraUrl, setPandoraUrl] = useState('');
 
+  const [spotifyEnabled, setSpotifyEnabled] = useState(true);
+  const [appleMusicEnabled, setAppleMusicEnabled] = useState(true);
+  const [tidalEnabled, setTidalEnabled] = useState(true);
+  const [youtubeEnabled, setYoutubeEnabled] = useState(true);
+  const [pandoraEnabled, setPandoraEnabled] = useState(true);
+
+  const [backedUpUrls, setBackedUpUrls] = useState<{
+    spotify_url?: string;
+    apple_music_url?: string;
+    tidal_url?: string;
+    youtube_url?: string;
+    pandora_url?: string;
+  }>({});
+
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -49,11 +63,36 @@ export default function EditTrackModal({
       setGenre(track.genre || 'Hip-Hop');
       setPrice(String(track.price ?? '0.99'));
       setAlbumName(track.album_name || '');
-      setSpotifyUrl(track.spotify_url || '');
-      setAppleMusicUrl(track.apple_music_url || '');
-      setTidalUrl(track.tidal_url || '');
-      setYoutubeUrl(track.youtube_url || '');
-      setPandoraUrl(track.pandora_url || '');
+      const backup =
+        track.disabled_stream_urls && typeof track.disabled_stream_urls === 'object'
+          ? track.disabled_stream_urls
+          : {};
+
+      const nextSpotify = track.spotify_url || backup.spotify_url || '';
+      const nextApple = track.apple_music_url || backup.apple_music_url || '';
+      const nextTidal = track.tidal_url || backup.tidal_url || '';
+      const nextYoutube = track.youtube_url || backup.youtube_url || '';
+      const nextPandora = track.pandora_url || backup.pandora_url || '';
+
+      setBackedUpUrls({
+        spotify_url: backup.spotify_url || '',
+        apple_music_url: backup.apple_music_url || '',
+        tidal_url: backup.tidal_url || '',
+        youtube_url: backup.youtube_url || '',
+        pandora_url: backup.pandora_url || '',
+      });
+
+      setSpotifyUrl(nextSpotify);
+      setAppleMusicUrl(nextApple);
+      setTidalUrl(nextTidal);
+      setYoutubeUrl(nextYoutube);
+      setPandoraUrl(nextPandora);
+
+      setSpotifyEnabled(Boolean(track.spotify_url?.trim()));
+      setAppleMusicEnabled(Boolean(track.apple_music_url?.trim()));
+      setTidalEnabled(Boolean(track.tidal_url?.trim()));
+      setYoutubeEnabled(Boolean(track.youtube_url?.trim()));
+      setPandoraEnabled(Boolean(track.pandora_url?.trim()));
 
       // Resolve existing artwork preview
       const artUrl = track.artwork_url || (track.artwork_file_path ? `https://chhwujiajdhaihupvuix.supabase.co/storage/v1/object/public/v2-cover-art/${track.artwork_file_path}` : null);
@@ -104,12 +143,34 @@ export default function EditTrackModal({
       };
 
       if (userTier === 'artist' || userTier === 'label') {
+        const nextBackup: Record<string, string> = {};
+
+        const resolvePlatform = (
+          key: 'spotify_url' | 'apple_music_url' | 'tidal_url' | 'youtube_url' | 'pandora_url',
+          rawValue: string,
+          enabled: boolean
+        ) => {
+          const clean = rawValue.trim();
+          if (enabled && clean) {
+            return clean;
+          }
+          if (!enabled && clean) {
+            nextBackup[key] = clean;
+          }
+          return null;
+        };
+
         updatePayload.album_name = albumName.trim() || null;
-        updatePayload.spotify_url = spotifyUrl.trim() || null;
-        updatePayload.apple_music_url = appleMusicUrl.trim() || null;
-        updatePayload.tidal_url = tidalUrl.trim() || null;
-        updatePayload.youtube_url = youtubeUrl.trim() || null;
-        updatePayload.pandora_url = pandoraUrl.trim() || null;
+        updatePayload.spotify_url = resolvePlatform('spotify_url', spotifyUrl, spotifyEnabled);
+        updatePayload.apple_music_url = resolvePlatform(
+          'apple_music_url',
+          appleMusicUrl,
+          appleMusicEnabled
+        );
+        updatePayload.tidal_url = resolvePlatform('tidal_url', tidalUrl, tidalEnabled);
+        updatePayload.youtube_url = resolvePlatform('youtube_url', youtubeUrl, youtubeEnabled);
+        updatePayload.pandora_url = resolvePlatform('pandora_url', pandoraUrl, pandoraEnabled);
+        updatePayload.disabled_stream_urls = nextBackup;
       }
 
       const { data: updated, error } = await _supabase
@@ -231,13 +292,127 @@ export default function EditTrackModal({
 
           {(userTier === 'artist' || userTier === 'label') ? (
             <div className="border-t border-neutral-800 pt-4 space-y-3">
-              <span className="text-xs font-bold text-[#ff8c00] uppercase tracking-wider block">Streaming Platform Links</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#ff8c00] uppercase tracking-wider block">
+                  Streaming Platform Links
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const anyEnabled =
+                      spotifyEnabled ||
+                      appleMusicEnabled ||
+                      tidalEnabled ||
+                      youtubeEnabled ||
+                      pandoraEnabled;
+                    if (anyEnabled) {
+                      setBackedUpUrls({
+                        spotify_url: spotifyUrl.trim() || backedUpUrls.spotify_url || '',
+                        apple_music_url: appleMusicUrl.trim() || backedUpUrls.apple_music_url || '',
+                        tidal_url: tidalUrl.trim() || backedUpUrls.tidal_url || '',
+                        youtube_url: youtubeUrl.trim() || backedUpUrls.youtube_url || '',
+                        pandora_url: pandoraUrl.trim() || backedUpUrls.pandora_url || '',
+                      });
+                      setSpotifyEnabled(false);
+                      setAppleMusicEnabled(false);
+                      setTidalEnabled(false);
+                      setYoutubeEnabled(false);
+                      setPandoraEnabled(false);
+                    } else {
+                      const sp = spotifyUrl.trim() || backedUpUrls.spotify_url || '';
+                      const ap = appleMusicUrl.trim() || backedUpUrls.apple_music_url || '';
+                      const ti = tidalUrl.trim() || backedUpUrls.tidal_url || '';
+                      const yt = youtubeUrl.trim() || backedUpUrls.youtube_url || '';
+                      const pa = pandoraUrl.trim() || backedUpUrls.pandora_url || '';
+
+                      setSpotifyUrl(sp);
+                      setAppleMusicUrl(ap);
+                      setTidalUrl(ti);
+                      setYoutubeUrl(yt);
+                      setPandoraUrl(pa);
+
+                      setSpotifyEnabled(Boolean(sp));
+                      setAppleMusicEnabled(Boolean(ap));
+                      setTidalEnabled(Boolean(ti));
+                      setYoutubeEnabled(Boolean(yt));
+                      setPandoraEnabled(Boolean(pa));
+                    }
+                  }}
+                  className="text-[11px] font-bold text-neutral-300 hover:text-[#ff8c00] cursor-pointer"
+                >
+                  {spotifyEnabled ||
+                  appleMusicEnabled ||
+                  tidalEnabled ||
+                  youtubeEnabled ||
+                  pandoraEnabled
+                    ? 'Disable All'
+                    : 'Re-enable Links'}
+                </button>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input type="url" value={spotifyUrl} onChange={(e) => setSpotifyUrl(e.target.value)} placeholder="Spotify URL" className="bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-[#ff8c00]" />
-                <input type="url" value={appleMusicUrl} onChange={(e) => setAppleMusicUrl(e.target.value)} placeholder="Apple Music URL" className="bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-[#ff8c00]" />
-                <input type="url" value={tidalUrl} onChange={(e) => setTidalUrl(e.target.value)} placeholder="Tidal URL" className="bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-[#ff8c00]" />
-                <input type="url" value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)} placeholder="YouTube URL" className="bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-[#ff8c00]" />
-                <input type="url" value={pandoraUrl} onChange={(e) => setPandoraUrl(e.target.value)} placeholder="Pandora URL" className="bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-2 text-base sm:text-xs text-white focus:outline-none focus:border-[#ff8c00]" />
+                {[
+                  {
+                    label: 'Spotify',
+                    url: spotifyUrl,
+                    setUrl: setSpotifyUrl,
+                    enabled: spotifyEnabled,
+                    setEnabled: setSpotifyEnabled,
+                  },
+                  {
+                    label: 'Apple Music',
+                    url: appleMusicUrl,
+                    setUrl: setAppleMusicUrl,
+                    enabled: appleMusicEnabled,
+                    setEnabled: setAppleMusicEnabled,
+                  },
+                  {
+                    label: 'Tidal',
+                    url: tidalUrl,
+                    setUrl: setTidalUrl,
+                    enabled: tidalEnabled,
+                    setEnabled: setTidalEnabled,
+                  },
+                  {
+                    label: 'YouTube',
+                    url: youtubeUrl,
+                    setUrl: setYoutubeUrl,
+                    enabled: youtubeEnabled,
+                    setEnabled: setYoutubeEnabled,
+                  },
+                  {
+                    label: 'Pandora',
+                    url: pandoraUrl,
+                    setUrl: setPandoraUrl,
+                    enabled: pandoraEnabled,
+                    setEnabled: setPandoraEnabled,
+                  },
+                ].map((dsp) => (
+                  <div
+                    key={dsp.label}
+                    className="flex items-center gap-2 bg-neutral-950 border border-neutral-800 rounded-xl px-2.5 py-1.5"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={dsp.enabled}
+                      onChange={(e) => dsp.setEnabled(e.target.checked)}
+                      aria-label={`Enable ${dsp.label}`}
+                      className="w-3.5 h-3.5 rounded accent-[#ff8c00] cursor-pointer flex-shrink-0"
+                    />
+                    <input
+                      type="url"
+                      value={dsp.url}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        dsp.setUrl(val);
+                        if (val.trim()) dsp.setEnabled(true);
+                      }}
+                      placeholder={`${dsp.label} URL`}
+                      className={`w-full bg-transparent text-base sm:text-xs focus:outline-none ${
+                        dsp.enabled ? 'text-white' : 'text-neutral-500 line-through'
+                      }`}
+                    />
+                  </div>
+                ))}
               </div>
             </div>
           ) : (
