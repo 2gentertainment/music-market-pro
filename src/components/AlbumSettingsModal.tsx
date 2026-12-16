@@ -174,7 +174,7 @@ export default function AlbumSettingsModal({
       setDspStatusMsg(
         enableStreaming
           ? `Restored streaming links across ${albumTracks.length} track(s).`
-          : `Disabled streaming links across ${albumTracks.length} track(s) for pre-sale.`
+          : `Disabled streaming links across ${albumTracks.length} track(s).`
       );
       onSaved();
     } catch (err: any) {
