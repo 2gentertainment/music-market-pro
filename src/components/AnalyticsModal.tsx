@@ -710,13 +710,13 @@ export default function AnalyticsModal({
               </div>
             )}
 
-            {/* Album & Deluxe Sales Breakdown */}
+            {/* Album Sales Breakdown */}
             {!isFreeTier && (
               <div className="p-4 bg-neutral-950 border border-neutral-800 rounded-2xl space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <span className="text-[10px] text-emerald-400 uppercase tracking-wider font-bold block">
-                      Album &amp; Deluxe Sales
+                      Album Sales
                     </span>
                     <h4 className="text-lg font-extrabold text-white">
                       {metrics.albumSalesCount} {metrics.albumSalesCount === 1 ? 'Album Sale' : 'Album Sales'} · ${metrics.albumRevenue.toFixed(2)}
@@ -726,7 +726,7 @@ export default function AnalyticsModal({
 
                 {albumBreakdown.length === 0 ? (
                   <p className="text-xs text-neutral-500">
-                    No album or deluxe purchases recorded in this timeframe.
+                    No album purchases recorded in this timeframe.
                   </p>
                 ) : (
                   <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
