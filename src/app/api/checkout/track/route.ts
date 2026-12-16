@@ -169,38 +169,74 @@ export async function POST(req: Request) {
 
     // Build dynamic Stripe line items from your database numeric prices
     let totalCents = 0;
-    const lineItems = items.map((item: any) => {
-      let unitCents = 0;
-      if (item.itemType === 'album') {
-        unitCents = Math.round(Number(item.price || 7.99) * 100);
+    const lineItems = await Promise.all(
+      items.map(async (item: any) => {
+        let unitCents = 0;
+
+        if (item.itemType === 'album') {
+          let resolvedAlbumPrice: number | null = null;
+          const cleanAlbumName = String(item.albumName || '').trim();
+          const itemHandle = String(item.artistHandle || artistHandle || '').trim();
+
+          if (cleanAlbumName) {
+            let metaQuery = supabase
+              .from('albums_meta')
+              .select('price')
+              .ilike('album_name', cleanAlbumName);
+
+            if (itemHandle) {
+              metaQuery = metaQuery.ilike('artist_handle', itemHandle);
+            }
+
+            const { data: albumMeta } = await metaQuery.limit(1).maybeSingle();
+            if (
+              albumMeta &&
+              albumMeta.price !== null &&
+              albumMeta.price !== undefined &&
+              !Number.isNaN(Number(albumMeta.price))
+            ) {
+              resolvedAlbumPrice = Number(albumMeta.price);
+            }
+          }
+
+          const finalAlbumPrice =
+            resolvedAlbumPrice !== null
+              ? resolvedAlbumPrice
+              : item.price !== undefined && item.price !== null && !Number.isNaN(Number(item.price))
+              ? Number(item.price)
+              : 7.99;
+
+          unitCents = Math.round(finalAlbumPrice * 100);
+          totalCents += unitCents;
+
+          return {
+            price_data: {
+              currency: 'usd',
+              product_data: {
+                name: `Album Bundle: ${item.albumName}`,
+                description: `Full project master download from @${artistHandle || '2G Entertainment'}`,
+              },
+              unit_amount: unitCents,
+            },
+            quantity: 1,
+          };
+        }
+
+        unitCents = Math.round(Number(item.price || 0.99) * 100);
         totalCents += unitCents;
         return {
           price_data: {
             currency: 'usd',
             product_data: {
-              name: `Album Bundle: ${item.albumName}`,
-              description: `Full project master download from @${artistHandle || '2G Entertainment'}`,
+              name: item.title || 'Music Market Audio Master',
+              description: 'High-Quality Audio Master Download',
             },
             unit_amount: unitCents,
           },
           quantity: 1,
         };
-      }
-
-      unitCents = Math.round(Number(item.price || 0.99) * 100);
-      totalCents += unitCents;
-      return {
-        price_data: {
-          currency: 'usd',
-          product_data: {
-            name: item.title || 'Music Market Audio Master',
-            description: 'High-Quality Audio Master Download',
-          },
-          unit_amount: unitCents,
-        },
-        quantity: 1,
-      };
-    });
+      })
+    );
 
         // Configure checkout session options
         const sessionConfig: Stripe.Checkout.SessionCreateParams = {
