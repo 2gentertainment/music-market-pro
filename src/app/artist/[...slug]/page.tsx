@@ -177,8 +177,16 @@ export async function generateMetadata({
       openGraph: {
         title,
         description,
-        type: 'music.album',
-        images: [{ url: thumb, width: 1200, height: 1200, alt: sharedAlbumName }],
+        type: 'website',
+        images: [
+          {
+            url: thumb,
+            secureUrl: thumb,
+            width: 1200,
+            height: 1200,
+            alt: sharedAlbumName,
+          },
+        ],
       },
       twitter: {
         card: 'summary_large_image',
