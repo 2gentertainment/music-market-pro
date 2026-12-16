@@ -20,6 +20,8 @@ export default function AlbumSettingsModal({
   const [priceInput, setPriceInput] = useState<string>('');
   const [loadingMeta, setLoadingMeta] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [updatingDsp, setUpdatingDsp] = useState(false);
+  const [dspStatusMsg, setDspStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isOpen || typeof document === 'undefined') return;
@@ -38,6 +40,7 @@ export default function AlbumSettingsModal({
 
     async function loadExistingAlbumMeta() {
       setCoverFile(null);
+      setDspStatusMsg(null);
       setLoadingMeta(true);
       try {
         const cleanAlbumName = albumName.trim();
@@ -83,6 +86,104 @@ export default function AlbumSettingsModal({
     trimmedPrice === '' || (parsedPrice !== null && !Number.isNaN(parsedPrice) && parsedPrice >= 0);
 
   const canSave = !saving && !loadingMeta && isValidPrice && (Boolean(coverFile) || trimmedPrice !== '');
+
+  const handleAlbumDspToggle = async (enableStreaming: boolean) => {
+    if (updatingDsp || saving || loadingMeta) return;
+
+    const cleanAlbumName = albumName.trim();
+    const cleanHandle = artistHandle?.trim() || '';
+    const targetLower = cleanAlbumName.toLowerCase();
+
+    setUpdatingDsp(true);
+    setDspStatusMsg(null);
+
+    try {
+      let query = _supabase
+        .from('tracks_pro')
+        .select('id, album_name, artist_handle, spotify_url, apple_music_url, tidal_url, youtube_url, pandora_url, disabled_stream_urls')
+        .is('deleted_at', null)
+        .ilike('album_name', `%${cleanAlbumName}%`);
+
+      if (cleanHandle) {
+        query = query.ilike('artist_handle', cleanHandle);
+      }
+
+      const { data: candidateTracks, error: fetchErr } = await query;
+      if (fetchErr) throw fetchErr;
+
+      const albumTracks = (candidateTracks || []).filter((t) =>
+        String(t.album_name || '')
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .includes(targetLower)
+      );
+
+      if (albumTracks.length === 0) {
+        setDspStatusMsg('No tracks matched this album.');
+        return;
+      }
+
+      const dspKeys = [
+        'spotify_url',
+        'apple_music_url',
+        'tidal_url',
+        'youtube_url',
+        'pandora_url',
+      ] as const;
+
+      await Promise.all(
+        albumTracks.map(async (track) => {
+          const existingBackup =
+            track.disabled_stream_urls && typeof track.disabled_stream_urls === 'object'
+              ? { ...track.disabled_stream_urls }
+              : {};
+
+          const patch: Record<string, any> = !enableStreaming
+            ? (() => {
+                for (const key of dspKeys) {
+                  const currentVal = String(track[key] || '').trim();
+                  if (currentVal) existingBackup[key] = currentVal;
+                }
+                return {
+                  spotify_url: null,
+                  apple_music_url: null,
+                  tidal_url: null,
+                  youtube_url: null,
+                  pandora_url: null,
+                  disabled_stream_urls: existingBackup,
+                };
+              })()
+            : {
+                spotify_url: track.spotify_url || existingBackup.spotify_url || null,
+                apple_music_url: track.apple_music_url || existingBackup.apple_music_url || null,
+                tidal_url: track.tidal_url || existingBackup.tidal_url || null,
+                youtube_url: track.youtube_url || existingBackup.youtube_url || null,
+                pandora_url: track.pandora_url || existingBackup.pandora_url || null,
+                disabled_stream_urls: {},
+              };
+
+          const { error: updateErr } = await _supabase
+            .from('tracks_pro')
+            .update(patch)
+            .eq('id', track.id);
+
+          if (updateErr) throw updateErr;
+        })
+      );
+
+      setDspStatusMsg(
+        enableStreaming
+          ? `Restored streaming links across ${albumTracks.length} track(s).`
+          : `Disabled streaming links across ${albumTracks.length} track(s) for pre-sale.`
+      );
+      onSaved();
+    } catch (err: any) {
+      console.error('Album DSP toggle error:', err);
+      setDspStatusMsg(err?.message || 'Failed to update album streaming links.');
+    } finally {
+      setUpdatingDsp(false);
+    }
+  };
 
   const handleSave = async () => {
     if (!isValidPrice) {
@@ -206,6 +307,33 @@ export default function AlbumSettingsModal({
               onChange={(e) => setCoverFile(e.target.files?.[0] || null)}
               className="w-full text-xs text-neutral-400 file:mr-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#ff8c00] file:text-neutral-950 hover:file:bg-[#e07b00] cursor-pointer"
             />
+          </div>
+
+          <div className="border-t border-neutral-800 pt-4 space-y-2.5">
+            <span className="text-xs font-bold text-[#ff8c00] uppercase tracking-wider block">
+              Album Streaming Availability (All Tracks)
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={updatingDsp || saving || loadingMeta}
+                onClick={() => handleAlbumDspToggle(false)}
+                className="flex-1 bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold py-2 px-3 rounded-xl text-xs border border-neutral-700 cursor-pointer disabled:opacity-50"
+              >
+                {updatingDsp ? 'Working...' : 'Disable Album DSP'}
+              </button>
+              <button
+                type="button"
+                disabled={updatingDsp || saving || loadingMeta}
+                onClick={() => handleAlbumDspToggle(true)}
+                className="flex-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold py-2 px-3 rounded-xl text-xs border border-emerald-500/40 cursor-pointer disabled:opacity-50"
+              >
+                {updatingDsp ? 'Working...' : 'Enable Album DSP'}
+              </button>
+            </div>
+            {dspStatusMsg && (
+              <p className="text-[11px] text-emerald-400 font-medium">{dspStatusMsg}</p>
+            )}
           </div>
         </div>
 
