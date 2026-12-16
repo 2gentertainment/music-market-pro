@@ -316,7 +316,23 @@ export default function AudioPlayer({
 
     const track = currentTrack;
     const handleLabel = artistHandle || track?.artist_handle || 'Music Market';
-    const artworkUrl = track?.artwork_url || FALLBACK_COVER_ART;
+    const normalizeAlbum = (val: unknown) =>
+      String(val || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ');
+    const activeAlbumKey = selectedAlbum ? normalizeAlbum(selectedAlbum) : '';
+    const firstTrackAlbumKey = track?.album_name
+      ? String(track.album_name)
+          .split(',')
+          .map((s: string) => normalizeAlbum(s))
+          .find(Boolean) || ''
+      : '';
+    const resolvedAlbumArt =
+      (activeAlbumKey && albumCoverArtMap[activeAlbumKey]) ||
+      (firstTrackAlbumKey && albumCoverArtMap[firstTrackAlbumKey]) ||
+      null;
+    const artworkUrl = resolvedAlbumArt || track?.artwork_url || FALLBACK_COVER_ART;
 
     try {
       if (!track) {
@@ -339,7 +355,7 @@ export default function AudioPlayer({
     } catch {
       // Ignore MediaMetadata errors on unsupported browsers
     }
-  }, [currentTrack, artistHandle]);
+  }, [currentTrack, artistHandle, selectedAlbum, albumCoverArtMap]);
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return;
