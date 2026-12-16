@@ -118,6 +118,17 @@ export default function AudioPlayer({
   const [selectedArtistFilter, setSelectedArtistFilter] = useState<string>('all');
 
   const currentTrack = activePlaylist[currentIndex] || null;
+
+  const hasStreamLinks = Boolean(
+    currentTrack &&
+      (currentTrack.apple_music_url?.trim() ||
+        currentTrack.spotify_url?.trim() ||
+        currentTrack.tidal_url?.trim() ||
+        currentTrack.youtube_url?.trim() ||
+        currentTrack.pandora_url?.trim())
+  );
+
+  const showBuySwipeCycle = Number(currentTrack?.price) > 0 && !hasStreamLinks;
   const isPlayingRef = useRef<boolean>(false);
   const currentTrackRef = useRef<any>(null);
   const currentIndexRef = useRef<number>(0);
@@ -754,6 +765,16 @@ export default function AudioPlayer({
     setDuration(0);
     setSubscribeBoxOpen(false);
 
+    if (track?.id) {
+      const numericPrice = Number(track.price);
+      trackPixelEvent('ViewContent', {
+        content_name: track.title || 'Untitled Track',
+        content_ids: [String(track.id)],
+        content_type: 'product',
+        ...(numericPrice > 0 ? { value: numericPrice, currency: 'USD' } : {}),
+      });
+    }
+
     if (audioRef.current && track?.audio_file_path) {
       const el = audioRef.current;
       el.src = track.audio_file_path;
@@ -883,6 +904,17 @@ export default function AudioPlayer({
     }
   }
 
+  function trackPixelEvent(
+    eventName: 'ViewContent' | 'Lead' | 'InitiateCheckout',
+    params: Record<string, any> = {}
+  ) {
+    if (typeof window === 'undefined') return;
+    const fbqFn = (window as any).fbq;
+    if (typeof fbqFn === 'function') {
+      fbqFn('track', eventName, params);
+    }
+  }
+
   function getVisitorId(): string {
     if (typeof window === 'undefined') return 'server';
     let vid = localStorage.getItem('mm_visitor_id');
@@ -989,6 +1021,10 @@ export default function AudioPlayer({
       if (!res.ok) {
         alert(data.error || 'Could not subscribe right now.');
       } else {
+        trackPixelEvent('Lead', {
+          content_name: currentTrack?.title || `@${activeHandle}`,
+          content_category: currentTrack?.genre || 'Untagged',
+        });
         alert(`You're locked in with @${activeHandle}!`);
         setSubscriberEmail('');
         setSubscribeBoxOpen(false);
@@ -1063,8 +1099,22 @@ export default function AudioPlayer({
         alert('Server error: received invalid response from checkout route.');
         return;
       }
-      if (session.url) window.location.href = session.url;
-      else alert(session.error || 'Could not initiate checkout.');
+      if (session.url) {
+        const numericPrice = Number(payload.price);
+        trackPixelEvent('InitiateCheckout', {
+          content_name:
+            payload.title ||
+            payload.albumName ||
+            (payload.trackId ? `Track ${payload.trackId}` : 'Music Market Item'),
+          content_ids: [String(payload.trackId || payload.albumName || 'item')],
+          content_type: payload.itemType === 'album' ? 'product_group' : 'product',
+          num_items: 1,
+          ...(!Number.isNaN(numericPrice) && numericPrice > 0
+            ? { value: numericPrice, currency: 'USD' }
+            : {}),
+        });
+        window.location.href = session.url;
+      } else alert(session.error || 'Could not initiate checkout.');
     } catch (err) {
       console.error('Stripe checkout error:', err);
       alert('Network error initiating checkout.');
@@ -1329,10 +1379,69 @@ export default function AudioPlayer({
 
             {Number(currentTrack?.price) > 0 && (
               <button
-                className="buy-trigger-btn bg-[#1b3a2b] text-[#2ecc71] border border-[#27ae60] p-[8px_12px] font-bold rounded-[10px] flex-1 text-[12px] flex items-center justify-center gap-[6px] cursor-pointer hover:border-[#2ecc71]"
+                type="button"
+                className="buy-trigger-btn bg-[#1b3a2b] text-[#2ecc71] border border-[#27ae60] p-[8px_12px] font-bold rounded-[10px] flex-1 text-[12px] flex items-center justify-center gap-[6px] cursor-pointer hover:border-[#2ecc71] overflow-hidden relative"
                 onClick={() => handleBuyClick(currentTrack)}
               >
-                <span>Buy:</span> <span>${currentTrack.price}</span>
+                {showBuySwipeCycle ? (
+                  <>
+                    <style>{`
+                      @keyframes mmBuySwipeUpCycle {
+                        0%, 62% {
+                          transform: translateY(0%);
+                        }
+                        66%, 80% {
+                          transform: translateY(-33.3333%);
+                        }
+                        84%, 96% {
+                          transform: translateY(-66.6667%);
+                        }
+                        100% {
+                          transform: translateY(0%);
+                        }
+                      }
+                      .mm-buy-swipe-viewport {
+                        height: 16px;
+                        overflow: hidden;
+                        display: flex;
+                        align-items: flex-start;
+                        justify-content: center;
+                        width: 100%;
+                      }
+                      .mm-buy-swipe-stack {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: center;
+                        width: 100%;
+                        animation: mmBuySwipeUpCycle 12s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+                      }
+                      .mm-buy-swipe-line {
+                        height: 16px;
+                        line-height: 16px;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 6px;
+                        white-space: nowrap;
+                        flex-shrink: 0;
+                      }
+                    `}</style>
+                    <span className="mm-buy-swipe-viewport">
+                      <span className="mm-buy-swipe-stack">
+                        <span className="mm-buy-swipe-line">
+                          <span>Buy:</span>
+                          <span>${currentTrack.price}</span>
+                        </span>
+                        <span className="mm-buy-swipe-line">Support Indie Music</span>
+                        <span className="mm-buy-swipe-line">Instant Delivery</span>
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span>Buy:</span> <span>${currentTrack.price}</span>
+                  </>
+                )}
               </button>
             )}
           </div>
