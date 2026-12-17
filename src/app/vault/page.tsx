@@ -188,8 +188,18 @@ export default function VaultPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [tracks, setTracks] = useState<Array<any> | null>(null);
+  const [albums, setAlbums] = useState<Array<any>>([]);
+  const [viewMode, setViewMode] = useState<'singles' | 'albums'>('singles');
+  const [expandedAlbumKeys, setExpandedAlbumKeys] = useState<Set<string>>(new Set());
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const [streamModalTrack, setStreamModalTrack] = useState<any | null>(null);
+  const [checkoutLoadingKey, setCheckoutLoadingKey] = useState<string | null>(null);
+
+  // Vault full-track & snippet playback state
+  const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
+  const [playingMode, setPlayingMode] = useState<'full' | 'snippet' | null>(null);
+  const vaultAudioRef = useRef<HTMLAudioElement | null>(null);
+  const snippetTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Ringtone Clipper state
   const [ringtoneModalTrack, setRingtoneModalTrack] = useState<any | null>(null);
@@ -287,8 +297,114 @@ export default function VaultPage() {
     void loadAndDecodeTrack(track);
   };
 
+  const stopVaultAudioPlayback = () => {
+    if (snippetTimeoutRef.current) {
+      clearTimeout(snippetTimeoutRef.current);
+      snippetTimeoutRef.current = null;
+    }
+    if (vaultAudioRef.current) {
+      vaultAudioRef.current.pause();
+      vaultAudioRef.current.currentTime = 0;
+    }
+    setPlayingTrackId(null);
+    setPlayingMode(null);
+  };
+
+  const handleToggleVaultPlayback = async (track: any, mode: 'full' | 'snippet') => {
+    const trackKey = String(track?.id || track?.title || '');
+    if (!trackKey) return;
+
+    if (playingTrackId === trackKey && playingMode === mode) {
+      stopVaultAudioPlayback();
+      return;
+    }
+
+    const audioUrl = getTrackAudioUrl(track);
+    if (!audioUrl) {
+      setError('No audio file available for playback on this record.');
+      return;
+    }
+
+    stopVaultAudioPlayback();
+    setError('');
+
+    if (!vaultAudioRef.current) {
+      vaultAudioRef.current = new Audio();
+      vaultAudioRef.current.preload = 'auto';
+      vaultAudioRef.current.onended = () => {
+        stopVaultAudioPlayback();
+      };
+    }
+
+    const audioEl = vaultAudioRef.current;
+    audioEl.src = audioUrl;
+
+    try {
+      await audioEl.play();
+      setPlayingTrackId(trackKey);
+      setPlayingMode(mode);
+
+      if (mode === 'snippet') {
+        snippetTimeoutRef.current = setTimeout(() => {
+          stopVaultAudioPlayback();
+        }, 25000);
+      }
+    } catch (err: any) {
+      console.error('Vault playback error:', err);
+      setError(err?.message || 'Unable to start audio playback.');
+      stopVaultAudioPlayback();
+    }
+  };
+
+  const handleVaultUpsellCheckout = async (payload: {
+    key: string;
+    itemType: 'single' | 'album';
+    title?: string;
+    albumName?: string;
+    trackId?: string;
+    price: number;
+    artistHandle?: string;
+  }) => {
+    setCheckoutLoadingKey(payload.key);
+    setError('');
+
+    try {
+      const res = await fetch('/api/checkout/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          buyerEmail: email.trim() || undefined,
+          items: [
+            {
+              itemType: payload.itemType,
+              trackId: payload.trackId,
+              id: payload.trackId,
+              title: payload.title,
+              albumName: payload.albumName,
+              price: payload.price,
+              artistHandle: payload.artistHandle,
+            },
+          ],
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data?.url) {
+        throw new Error(data?.error || 'Could not start checkout session.');
+      }
+
+      window.location.href = data.url;
+    } catch (err: any) {
+      console.error('Vault upsell checkout error:', err);
+      setError(err?.message || 'Unable to launch checkout.');
+    } finally {
+      setCheckoutLoadingKey(null);
+    }
+  };
+
   useEffect(() => {
     return () => {
+      stopVaultAudioPlayback();
       stopPreviewPlayback();
       if (audioCtxRef.current) {
         void audioCtxRef.current.close();
@@ -433,11 +549,24 @@ export default function VaultPage() {
         throw new Error(data.error || 'Failed to retrieve vault access.');
       }
 
-      setTracks(data.tracks || []);
+      stopVaultAudioPlayback();
+      const loadedTracks = data.tracks || [];
+      const loadedAlbums = data.albums || [];
+      setTracks(loadedTracks);
+      setAlbums(loadedAlbums);
+      setViewMode(loadedAlbums.length > 0 ? 'albums' : 'singles');
+      setExpandedAlbumKeys(
+        new Set(
+          loadedAlbums.map(
+            (alb: any, idx: number) => `${alb.artist_handle}-${alb.album_name}-${idx}`
+          )
+        )
+      );
     } catch (err: any) {
       console.error('Vault lookup error:', err);
       setError(err.message || 'An unexpected error occurred.');
       setTracks(null);
+      setAlbums([]);
     } finally {
       setLoading(false);
     }
@@ -466,10 +595,6 @@ export default function VaultPage() {
         </div>
 
         <div className="flex items-center gap-4">
-          <a href="/" className="text-[#aaa] hover:text-white text-[13px] font-bold transition-all">
-            ← Back to Home
-          </a>
-
           {/* Support Envelope Button */}
           <button
             onClick={() => setIsSupportModalOpen(true)}
@@ -509,7 +634,8 @@ export default function VaultPage() {
 
         <h1 className="text-[32px] font-extrabold tracking-tight mb-2">Customer Download Vault</h1>
         <p className="text-[#aaa] text-[14px] max-w-[480px] mb-8 leading-relaxed">
-          Forgot to download your audio masters right away? Enter the email address you used at checkout to stream on your favorite platforms or download your files.
+          Enter the email address you used at checkout to stream on your favorite platforms or download your files 
+(Your vault has been sent to your email for safe keeping).
         </p>
 
         {!tracks ? (
@@ -552,9 +678,11 @@ export default function VaultPage() {
               </div>
               <button
                 onClick={() => {
+                  stopVaultAudioPlayback();
                   setStreamModalTrack(null);
                   closeRingtoneModal();
                   setTracks(null);
+                  setAlbums([]);
                 }}
                 className="text-xs text-[#aaa] hover:text-white underline cursor-pointer"
               >
@@ -562,19 +690,318 @@ export default function VaultPage() {
               </button>
             </div>
 
-            <h3 className="text-[16px] font-bold text-white pt-2">Your Purchased Masters ({tracks.length})</h3>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+              <h3 className="text-[16px] font-bold text-white">
+                {viewMode === 'albums'
+                  ? `Album Containers (${albums.length})`
+                  : `Your Purchased Masters (${tracks.length})`}
+              </h3>
 
-            {tracks.length === 0 ? (
+              <div className="inline-flex bg-[#161616] border border-[#2a2a2a] p-1 rounded-xl self-start sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopVaultAudioPlayback();
+                    setViewMode('singles');
+                  }}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    viewMode === 'singles'
+                      ? 'bg-[#ff8c00] text-black'
+                      : 'text-[#aaa] hover:text-white'
+                  }`}
+                >
+                  Singles ({tracks.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopVaultAudioPlayback();
+                    setViewMode('albums');
+                  }}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    viewMode === 'albums'
+                      ? 'bg-[#ff8c00] text-black'
+                      : 'text-[#aaa] hover:text-white'
+                  }`}
+                >
+                  Albums ({albums.length})
+                </button>
+              </div>
+            </div>
+
+            {viewMode === 'albums' ? (
+              albums.length === 0 ? (
+                <div className="bg-[#161616] border border-[#262626] p-6 rounded-[16px] text-center text-[#888] text-xs">
+                  None of your current purchases belong to an album project yet. Switch to Singles to play or download your tracks.
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {albums.map((album, albIdx) => {
+                    const albumKey = `${album.artist_handle}-${album.album_name}-${albIdx}`;
+                    const isExpanded = expandedAlbumKeys.has(albumKey);
+                    const albumArtUrl =
+                      album.artwork_url ||
+                      (album.artwork_file_path
+                        ? `${SUPABASE_URL}/storage/v1/object/public/v2-cover-art/${album.artwork_file_path}`
+                        : null) ||
+                      getTrackArtworkUrl(album.tracks?.[0]);
+                    const albumPrice = Number(album.album_price ?? 7.99).toFixed(2);
+                    const albumUpsellKey = `album-${album.artist_handle}-${album.album_name}`;
+
+                    const handleToggleAlbumExpand = () => {
+                      const next = new Set(expandedAlbumKeys);
+                      if (next.has(albumKey)) {
+                        const hasPlayingTrackInside = (album.tracks || []).some(
+                          (t: any, i: number) =>
+                            String(t.id || `${album.album_name}-${i}`) === playingTrackId
+                        );
+                        if (hasPlayingTrackInside) {
+                          stopVaultAudioPlayback();
+                        }
+                        next.delete(albumKey);
+                      } else {
+                        next.add(albumKey);
+                      }
+                      setExpandedAlbumKeys(next);
+                    };
+
+                    return (
+                      <div
+                        key={albumKey}
+                        className="bg-[#161616] border border-[#2a2a2a] rounded-[20px] p-4 sm:p-5 space-y-4 shadow-lg"
+                      >
+                        <div
+                          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                            isExpanded ? 'border-b border-[#242424] pb-4' : ''
+                          }`}
+                        >
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            <div className="w-16 h-16 rounded-2xl bg-black border border-[#303030] overflow-hidden flex-shrink-0 flex items-center justify-center">
+                              {albumArtUrl ? (
+                                <img
+                                  src={albumArtUrl}
+                                  alt={album.album_name || 'Album artwork'}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-[10px] font-extrabold text-[#ff8c00]">ALBUM</span>
+                              )}
+                            </div>
+
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h4 className="text-base font-extrabold text-white truncate">
+                                  {album.album_name}
+                                </h4>
+                                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#222] text-[#ff8c00] border border-[#333]">
+                                  {album.owned_count}/{album.total_count} Owned
+                                </span>
+                              </div>
+                              <p className="text-xs text-[#888] truncate mt-0.5">
+                                Artist: @{album.artist_handle || 'independent'} • Sequenced Tracklist
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 flex-wrap sm:justify-end">
+                            {!album.is_complete && (
+                              <button
+                                type="button"
+                                disabled={checkoutLoadingKey === albumUpsellKey}
+                                onClick={() =>
+                                  handleVaultUpsellCheckout({
+                                    key: albumUpsellKey,
+                                    itemType: 'album',
+                                    albumName: album.album_name,
+                                    title: album.album_name,
+                                    price: Number(album.album_price ?? 7.99),
+                                    artistHandle: album.artist_handle,
+                                  })
+                                }
+                                className="bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-50 text-black font-bold px-4 py-2.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer shadow-[0_0_16px_rgba(255,140,0,0.2)]"
+                              >
+                                {checkoutLoadingKey === albumUpsellKey
+                                  ? 'Loading...'
+                                  : `Get Full Album • $${albumPrice}`}
+                              </button>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={handleToggleAlbumExpand}
+                              aria-expanded={isExpanded}
+                              className="bg-[#222] hover:bg-[#2b2b2b] text-white border border-[#343434] font-bold px-3 py-2.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5"
+                            >
+                              <span>{isExpanded ? 'Collapse' : 'Expand'}</span>
+                              <span className="text-[10px] text-[#aaa]">{isExpanded ? '▲' : '▼'}</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        {isExpanded && (
+                        <div className="space-y-2.5">
+                          {(album.tracks || []).map((track: any, tIdx: number) => {
+                            const trackKey = String(track.id || `${album.album_name}-${tIdx}`);
+                            const isOwned = Boolean(track.is_owned);
+                            const isCurrentFull =
+                              playingTrackId === trackKey && playingMode === 'full';
+                            const isCurrentSnippet =
+                              playingTrackId === trackKey && playingMode === 'snippet';
+                            const downloadUrl = isOwned ? getTrackAudioUrl(track) : null;
+                            const hasPaidMediaPerks =
+                              isOwned &&
+                              track?.can_stream !== false &&
+                              track?.can_clip_ringtone !== false;
+                            const trackPrice = Number(track.price ?? 0.99).toFixed(2);
+                            const trackUpsellKey = `single-${track.id || tIdx}`;
+
+                            return (
+                              <div
+                                key={trackKey}
+                                className={`rounded-2xl p-3.5 border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 transition-all ${
+                                  isOwned
+                                    ? 'bg-[#121212] border-[#262626]'
+                                    : 'bg-[#141414]/80 border-[#222] border-dashed'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3 min-w-0">
+                                  <span className="text-xs font-mono font-bold text-[#666] w-5 text-center flex-shrink-0">
+                                    {(track.album_order ?? tIdx) + 1}
+                                  </span>
+
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleToggleVaultPlayback(
+                                        track,
+                                        isOwned ? 'full' : 'snippet'
+                                      )
+                                    }
+                                    className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition-all cursor-pointer border ${
+                                      isCurrentFull || isCurrentSnippet
+                                        ? 'bg-[#ff8c00] text-black border-[#ff8c00]'
+                                        : isOwned
+                                        ? 'bg-[#1e1e1e] hover:bg-[#292929] text-white border-[#343434]'
+                                        : 'bg-[#1b1b1b] hover:bg-[#262626] text-[#ff8c00] border-[#333]'
+                                    }`}
+                                    title={
+                                      isOwned
+                                        ? isCurrentFull
+                                          ? 'Pause Full Track'
+                                          : 'Play Full Track'
+                                        : isCurrentSnippet
+                                        ? 'Stop 25s Snippet'
+                                        : 'Play 25s Snippet Preview'
+                                    }
+                                  >
+                                    {isCurrentFull || isCurrentSnippet ? (
+                                      <span className="text-xs font-black">❚❚</span>
+                                    ) : (
+                                      <span className="text-xs font-black ml-0.5">▶</span>
+                                    )}
+                                  </button>
+
+                                  <div className="min-w-0">
+                                    <div className="flex items-center gap-2">
+                                      <h5 className="text-xs sm:text-sm font-bold text-white truncate">
+                                        {track.title}
+                                      </h5>
+                                      {!isOwned && (
+                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#222] text-[#aaa] border border-[#303030] flex-shrink-0">
+                                          Snippet
+                                        </span>
+                                      )}
+                                    </div>
+                                    <span className="text-[11px] text-[#888] truncate block">
+                                      {isOwned
+                                        ? isCurrentFull
+                                          ? 'Playing full master'
+                                          : 'Owned Master • Full Playback'
+                                        : isCurrentSnippet
+                                        ? 'Playing 25s preview'
+                                        : `Preview available • $${trackPrice} single`}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-2 flex-wrap sm:justify-end flex-shrink-0">
+                                  {isOwned ? (
+                                    <>
+                                      {hasPaidMediaPerks && (
+                                        <>
+                                          <button
+                                            type="button"
+                                            onClick={() => setStreamModalTrack(track)}
+                                            className="bg-[#222] hover:bg-[#2b2b2b] text-white border border-[#343434] font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer"
+                                          >
+                                            Stream
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() => openRingtoneModal(track)}
+                                            className="bg-[#191524] hover:bg-[#221c33] text-[#ddd6fe] border border-[#352b4a] font-bold px-2.5 py-1.5 rounded-lg text-[11px] cursor-pointer"
+                                          >
+                                            Ringtone
+                                          </button>
+                                        </>
+                                      )}
+                                      {downloadUrl && (
+                                        <a
+                                          href={downloadUrl}
+                                          download
+                                          className="bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer"
+                                        >
+                                          Download
+                                        </a>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      disabled={checkoutLoadingKey === trackUpsellKey}
+                                      onClick={() =>
+                                        handleVaultUpsellCheckout({
+                                          key: trackUpsellKey,
+                                          itemType: 'single',
+                                          trackId: track.id,
+                                          title: track.title,
+                                          albumName: album.album_name,
+                                          price: Number(track.price ?? 0.99),
+                                          artistHandle: track.artist_handle || album.artist_handle,
+                                        })
+                                      }
+                                      className="bg-[#222] hover:bg-[#ff8c00] text-white hover:text-black border border-[#363636] hover:border-[#ff8c00] font-bold px-3 py-1.5 rounded-lg text-[11px] transition-all cursor-pointer disabled:opacity-50"
+                                    >
+                                      {checkoutLoadingKey === trackUpsellKey
+                                        ? 'Loading...'
+                                        : `Unlock Track • $${trackPrice}`}
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )
+            ) : tracks.length === 0 ? (
               <div className="bg-[#161616] border border-[#262626] p-6 rounded-[16px] text-center text-[#888] text-xs">
                 No completed purchase records found matching this email address.
               </div>
             ) : (
               <div className="space-y-3">
-                                {tracks.map((track, idx) => {
+                {tracks.map((track, idx) => {
                   const artworkUrl = getTrackArtworkUrl(track);
                   const downloadUrl = getTrackAudioUrl(track);
                   const hasPaidMediaPerks =
                     track?.can_stream !== false && track?.can_clip_ringtone !== false;
+                  const trackKey = String(track.id || idx);
+                  const isCurrentFull =
+                    playingTrackId === trackKey && playingMode === 'full';
 
                   return (
                     <div
@@ -582,7 +1009,12 @@ export default function VaultPage() {
                       className="bg-[#161616] border border-[#262626] p-4 rounded-[16px] flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-12 h-12 rounded-xl bg-black border border-[#2a2a2a] overflow-hidden flex-shrink-0 flex items-center justify-center">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleVaultPlayback(track, 'full')}
+                          className="w-12 h-12 rounded-xl bg-black border border-[#2a2a2a] hover:border-[#ff8c00] overflow-hidden flex-shrink-0 flex items-center justify-center relative group cursor-pointer"
+                          title={isCurrentFull ? 'Pause Track' : 'Play Full Track'}
+                        >
                           {artworkUrl ? (
                             <img
                               src={artworkUrl}
@@ -602,12 +1034,16 @@ export default function VaultPage() {
                               <circle cx="18" cy="16" r="3" />
                             </svg>
                           )}
-                        </div>
+                          <span className="absolute inset-0 bg-black/55 flex items-center justify-center text-xs font-black text-[#ff8c00]">
+                            {isCurrentFull ? '❚❚' : '▶'}
+                          </span>
+                        </button>
 
                         <div className="min-w-0">
                           <h4 className="text-sm font-bold text-white truncate">{track.title}</h4>
                           <span className="text-xs text-[#888] truncate block">
-                            Artist: @{track.artist_handle || 'independent'} • High-Quality Audio Master
+                            Artist: @{track.artist_handle || 'independent'} •{' '}
+                            {isCurrentFull ? 'Playing Full Master' : 'High-Quality Audio Master'}
                           </span>
                         </div>
                       </div>
@@ -691,7 +1127,6 @@ export default function VaultPage() {
                     </div>
                   );
                 })}
-
               </div>
             )}
 
