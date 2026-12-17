@@ -26,7 +26,7 @@ export async function POST(req: Request) {
       defaults: {
         responsibilities: {
           fees_collector: 'application',
-          losses_collector: 'stripe',
+          losses_collector: 'application',
         },
       },
       metadata: {
