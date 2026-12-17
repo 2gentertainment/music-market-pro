@@ -78,14 +78,16 @@ export async function POST(req: Request) {
       } else {
         updatedProfile = data;
       }
-    } else if (handle) {
+    }
+
+    if (!updatedProfile && handle) {
       const { data, error } = await supabase
         .from('profiles')
         .update({
           stripe_account_id: pendingAccountId,
           updated_at: new Date().toISOString(),
         })
-        .eq('handle', handle)
+        .ilike('handle', String(handle).trim())
         .select()
         .maybeSingle();
 
