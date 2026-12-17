@@ -71,6 +71,7 @@ export default function AnalyticsModal({
     albumRevenue: number;
     trackBreakdown: Record<string, TrackMetricRow>;
     tierCounts: { free: number; artist: number; label: number };
+    rosterArtistCount: number;
     commissionAuditLog: any[];
     topArtistsLeaderboard: { artist_handle: string; total_revenue: number; total_sales: number }[];
   }>({
@@ -84,6 +85,7 @@ export default function AnalyticsModal({
     albumRevenue: 0,
     trackBreakdown: {},
     tierCounts: { free: 0, artist: 0, label: 0 },
+    rosterArtistCount: 0,
     commissionAuditLog: [],
     topArtistsLeaderboard: [],
   });
@@ -230,6 +232,7 @@ export default function AnalyticsModal({
         albumRevenue: computedAlbumRevenue,
         trackBreakdown: data.trackBreakdown || {},
         tierCounts: data.tierCounts || { free: 0, artist: 0, label: 0 },
+        rosterArtistCount: data.rosterArtistCount ?? 0,
         commissionAuditLog: data.commissionAuditLog || [],
         topArtistsLeaderboard: data.topArtistsLeaderboard || [],
       });
@@ -619,15 +622,20 @@ export default function AnalyticsModal({
             {isGlobalMasterView && (
               <div className="space-y-6 pt-2 border-t border-neutral-800/80">
                 
-                {/* 1. Ecosystem Tier Distribution Bar */}
+                                {/* 1. Ecosystem Tier Distribution Bar (Standalone Tenants vs. Label Roster Profiles) */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
                     <h4 className="text-xs font-bold uppercase tracking-wider text-orange-400">
                       Ecosystem Tenant Distribution
                     </h4>
-                    <span className="text-[10px] text-neutral-500 font-semibold">
-                      Total Accounts: {metrics.tierCounts.free + metrics.tierCounts.artist + metrics.tierCounts.label}
-                    </span>
+                    <div className="flex items-center gap-3 text-[10px] font-semibold">
+                      <span className="text-neutral-500">
+                        Standalone Tenants: {metrics.tierCounts.free + metrics.tierCounts.artist + metrics.tierCounts.label}
+                      </span>
+                      <span className="text-purple-400 bg-purple-500/10 border border-purple-500/30 px-2 py-0.5 rounded-md">
+                        Label Roster Artists: {metrics.rosterArtistCount}
+                      </span>
+                    </div>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <div className="bg-neutral-950 border border-neutral-800 p-3 rounded-xl flex justify-between items-center">
