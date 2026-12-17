@@ -555,13 +555,7 @@ export default function VaultPage() {
       setTracks(loadedTracks);
       setAlbums(loadedAlbums);
       setViewMode(loadedAlbums.length > 0 ? 'albums' : 'singles');
-      setExpandedAlbumKeys(
-        new Set(
-          loadedAlbums.map(
-            (alb: any, idx: number) => `${alb.artist_handle}-${alb.album_name}-${idx}`
-          )
-        )
-      );
+      setExpandedAlbumKeys(new Set());
     } catch (err: any) {
       console.error('Vault lookup error:', err);
       setError(err.message || 'An unexpected error occurred.');
