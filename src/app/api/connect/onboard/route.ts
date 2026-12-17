@@ -25,7 +25,7 @@ export async function POST(req: Request) {
       dashboard: 'express',
       defaults: {
         responsibilities: {
-          fees_collector: 'stripe',
+          fees_collector: 'application',
           losses_collector: 'stripe',
         },
       },
