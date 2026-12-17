@@ -351,7 +351,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-[100dvh] bg-[#121212] text-white flex flex-col justify-between touch-manipulation selection:bg-[#ff8c00] selection:text-black">
-      <header className="w-full max-w-[1200px] mx-auto px-6 pb-6 pt-[max(1.5rem,env(safe-area-inset-top))] flex justify-between items-center">
+      <header className="w-full max-w-[1200px] mx-auto p-6 flex justify-between items-center">
         <div className="flex items-center gap-3">
           <div className="flex items-end gap-1 h-6">
             <span className="w-[2px] h-full bg-[#ff8c00]"></span>
@@ -389,7 +389,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <section className="w-full max-w-[950px] mx-auto px-6 py-10 md:py-16 text-center flex flex-col items-center">
+      <section className="w-full max-w-[950px] mx-auto px-6 py-16 text-center flex flex-col items-center">
         <div className="w-[120px] h-[120px] mb-8 rounded-[20px] bg-black border border-[#262626] p-4 shadow-[0_8px_32px_rgba(0,0,0,0.8)] flex items-center justify-center">
           <div className="flex items-end gap-1.5 h-12">
             <span className="w-[3px] h-full bg-[#ff8c00] rounded-full"></span>
@@ -428,14 +428,14 @@ export default function HomePage() {
                 Create Your Account →
               </button>
               <Link href="/market" className="w-full sm:w-auto bg-[#181818] hover:bg-[#222] border border-[#333] text-white font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all text-center">
-                Click Here to See Demo
+                See Store Demo
               </Link>
               <button
                 type="button"
                 onClick={() => setShowFaqModal(true)}
                 className="w-full sm:w-auto bg-[#141414] hover:bg-[#1e1e1e] border border-[#2b2b2b] text-[#ccc] hover:text-white font-bold px-6 py-4 rounded-[12px] text-[14px] transition-all cursor-pointer"
               >
-                Questions?
+                FAQ
               </button>
             </>
           )}
@@ -463,7 +463,7 @@ export default function HomePage() {
       </section>
 
       {!isLoggedIn && (
-        <section className="w-full max-w-[1100px] mx-auto px-6 py-10 md:py-16 border-t border-[#1f1f1f]">
+        <section className="w-full max-w-[1100px] mx-auto px-6 py-16 border-t border-[#1f1f1f]">
           <div className="text-center mb-12">
             <h2 className="text-[28px] font-bold tracking-tight mb-2">Designed for Total Control</h2>
             <p className="text-[#888] text-[14px]">Everything artists and label managers need to direct traffic, monetize, and scale.</p>
@@ -498,14 +498,14 @@ export default function HomePage() {
               href="/market"
               className="w-full sm:w-auto bg-[#181818] hover:bg-[#222] border border-[#333] text-white font-bold px-8 py-4 rounded-[12px] text-[15px] transition-all text-center"
             >
-              Click Here to See Demo
+              See Store Demo
             </Link>
             <button
               type="button"
               onClick={() => setShowFaqModal(true)}
               className="w-full sm:w-auto bg-[#141414] hover:bg-[#1e1e1e] border border-[#2b2b2b] text-[#ccc] hover:text-white font-bold px-6 py-4 rounded-[12px] text-[14px] transition-all cursor-pointer"
             >
-              Questions?
+              FAQ
             </button>
           </div>
         </section>
