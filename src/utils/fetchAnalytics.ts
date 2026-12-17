@@ -182,6 +182,7 @@ export async function getAnalyticsData(
 
   // 4. Super-Admin Only Telemetry
   let tierCounts = { free: 0, artist: 0, label: 0 };
+  let rosterArtistCount = 0;
   let commissionAuditLog: typeof earningsData = [];
   let topArtistsLeaderboard: {
     artist_handle: string;
@@ -190,8 +191,16 @@ export async function getAnalyticsData(
   }[] = [];
 
   if (isSuperAdmin && !artistHandle) {
-    const { data: profilesData } = await supabase.from('profiles').select('tier');
+    const { data: profilesData } = await supabase
+      .from('profiles')
+      .select('tier, parent_label_id');
+
     profilesData?.forEach((profile) => {
+      if (profile.parent_label_id) {
+        rosterArtistCount++;
+        return;
+      }
+
       const tier = profile.tier?.toLowerCase() || 'free';
       if (tier === 'free') tierCounts.free++;
       else if (tier === 'artist') tierCounts.artist++;
@@ -221,6 +230,7 @@ export async function getAnalyticsData(
     albumBreakdown,
     trackBreakdown,
     tierCounts,
+    rosterArtistCount,
     commissionAuditLog,
     topArtistsLeaderboard,
   };
