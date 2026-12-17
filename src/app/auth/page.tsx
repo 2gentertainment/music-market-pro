@@ -7,6 +7,8 @@ import PlatformHeader from '@/components/PlatformHeader';
 
 export default function AuthPage() {
   const [isLoginState, setIsLoginState] = useState(true);
+  const [isForgotPassword, setIsForgotPassword] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
   const [formData, setFormData] = useState({
     name: '',            // Full Legal Name
     handle: '',          // Stage Name or Label Name
@@ -73,6 +75,36 @@ export default function AuthPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    setSuccessMsg('');
+
+    if (isForgotPassword) {
+      const cleanEmail = formData.email.trim();
+      if (!cleanEmail) {
+        setErrorMsg('Please enter your email address.');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const redirectTo = `${window.location.origin}/reset-password`;
+        const { error: resetErr } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+          redirectTo,
+        });
+
+        if (resetErr) {
+          setErrorMsg(resetErr.message || 'Could not send reset email.');
+        } else {
+          setSuccessMsg(
+            'Password reset link sent! Check your inbox (and spam folder) to set a new password.'
+          );
+        }
+      } catch {
+        setErrorMsg('An error occurred. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
 
     if (!isLoginState) {
       if (formData.password.length < 6) {
@@ -162,13 +194,24 @@ export default function AuthPage() {
       <div style={styles.wrapper} className="touch-manipulation">
         <div style={styles.card} className="touch-manipulation">
           <div style={styles.header}>
-            <h2 style={styles.title}>{isLoginState ? 'Welcome Back' : 'Create Free Account'}</h2>
+            <h2 style={styles.title}>
+              {isForgotPassword
+                ? 'Reset Password'
+                : isLoginState
+                ? 'Welcome Back'
+                : 'Create Free Account'}
+            </h2>
             <p style={styles.subtitle}>
-              {isLoginState ? 'Log in to manage your catalog.' : 'Join to manage and distribute your music.'}
+              {isForgotPassword
+                ? 'Enter your email and we will send you a reset link.'
+                : isLoginState
+                ? 'Log in to manage your catalog.'
+                : 'Join to manage and distribute your music.'}
             </p>
           </div>
 
           {errorMsg && <div style={styles.errorBanner}>{errorMsg}</div>}
+          {successMsg && <div style={styles.successBanner}>{successMsg}</div>}
 
           <form onSubmit={handleSubmit}>
             {!isLoginState && (
@@ -234,18 +277,36 @@ export default function AuthPage() {
               </div>
             )}
 
-            <div style={styles.inputGroup}>
-              <label style={styles.label}>Password</label>
-              <input
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleInputChange}
-                placeholder="••••••••"
-                style={styles.input}
-                required
-              />
-            </div>
+            {!isForgotPassword && (
+              <div style={styles.inputGroup}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+                  <label style={{ ...styles.label, marginBottom: 0 }}>Password</label>
+                  {isLoginState && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsForgotPassword(true);
+                        setErrorMsg('');
+                        setSuccessMsg('');
+                      }}
+                      style={styles.forgotBtn}
+                      className="touch-manipulation"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="password"
+                  name="password"
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  placeholder="••••••••"
+                  style={styles.input}
+                  required
+                />
+              </div>
+            )}
 
             {!isLoginState && (
               <div style={styles.inputGroup}>
@@ -287,25 +348,53 @@ export default function AuthPage() {
             )}
 
             <button type="submit" style={styles.submitBtn} className="touch-manipulation" disabled={loading}>
-              {loading ? 'Processing...' : isLoginState ? 'Sign In' : 'Create Account'}
+              {loading
+                ? 'Processing...'
+                : isForgotPassword
+                ? 'Send Reset Link'
+                : isLoginState
+                ? 'Sign In'
+                : 'Create Account'}
             </button>
           </form>
 
           <div style={styles.switchPrompt}>
-            <span>{isLoginState ? "Don't have an account?" : 'Already have an account?'}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setIsLoginState(!isLoginState);
-                setErrorMsg('');
-                setAgreedToTerms(false);
-                setFormData((prev) => ({ ...prev, confirmPassword: '' }));
-              }}
-              style={styles.toggleBtn}
-              className="touch-manipulation"
-            >
-              {isLoginState ? 'Sign Up' : 'Sign In'}
-            </button>
+            {isForgotPassword ? (
+              <>
+                <span>Remembered your password?</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsForgotPassword(false);
+                    setIsLoginState(true);
+                    setErrorMsg('');
+                    setSuccessMsg('');
+                  }}
+                  style={styles.toggleBtn}
+                  className="touch-manipulation"
+                >
+                  Back to Sign In
+                </button>
+              </>
+            ) : (
+              <>
+                <span>{isLoginState ? "Don't have an account?" : 'Already have an account?'}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsLoginState(!isLoginState);
+                    setErrorMsg('');
+                    setSuccessMsg('');
+                    setAgreedToTerms(false);
+                    setFormData((prev) => ({ ...prev, confirmPassword: '' }));
+                  }}
+                  style={styles.toggleBtn}
+                  className="touch-manipulation"
+                >
+                  {isLoginState ? 'Sign Up' : 'Sign In'}
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -326,6 +415,8 @@ const styles: { [key: string]: React.CSSProperties } = {
   slugHint: { fontSize: '11px', color: '#888', marginTop: '0.25rem' },
   mismatchText: { fontSize: '11px', color: '#f87171', marginTop: '0.25rem' },
   errorBanner: { background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#f87171', padding: '0.65rem 0.9rem', borderRadius: '10px', fontSize: '12px', marginBottom: '0.9rem' },
+  successBanner: { background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#34d399', padding: '0.65rem 0.9rem', borderRadius: '10px', fontSize: '12px', marginBottom: '0.9rem' },
+  forgotBtn: { background: 'none', border: 'none', color: '#ff8c00', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', padding: 0 },
   legalGroup: { display: 'flex', alignItems: 'flex-start', gap: '0.6rem', marginBottom: '1rem', textAlign: 'left' },
   checkbox: { marginTop: '0.2rem', accentColor: '#ff8c00', cursor: 'pointer', flexShrink: 0 },
   legalText: { fontSize: '11px', color: '#888', lineHeight: 1.45, cursor: 'pointer' },
