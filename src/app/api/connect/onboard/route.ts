@@ -25,8 +25,8 @@ export async function POST(req: Request) {
       dashboard: 'express',
       defaults: {
         responsibilities: {
-          fees_collector: 'application',
-          losses_collector: 'application',
+          fees_collector: 'stripe',
+          losses_collector: 'stripe',
         },
       },
       metadata: {
@@ -34,11 +34,6 @@ export async function POST(req: Request) {
         ...(handle ? { handle: String(handle).trim().toLowerCase() } : {}),
       },
       configuration: {
-        merchant: {
-          capabilities: {
-            card_payments: { requested: true },
-          },
-        },
         recipient: {
           capabilities: {
             stripe_balance: {
