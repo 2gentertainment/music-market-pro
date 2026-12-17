@@ -617,7 +617,7 @@ export default function VaultPage() {
       </header>
 
       {/* Main Container */}
-      <section className="w-full max-w-[680px] mx-auto px-6 py-10 text-center flex flex-col items-center my-auto">
+      <section className="w-full max-w-[680px] mx-auto px-6 py-8 text-center flex flex-col items-center justify-center flex-1">
         <div className="w-[80px] h-[80px] mb-6 rounded-[20px] bg-black border border-[#262626] p-4 shadow-[0_8px_32px_rgba(0,0,0,0.8)] flex items-center justify-center">
           <svg
             className="w-8 h-8 text-[#ff8c00]"
@@ -641,16 +641,16 @@ export default function VaultPage() {
         {!tracks ? (
           <form
             onSubmit={handleVaultLookup}
-            className="w-full bg-[#161616] border border-[#262626] p-6 rounded-[20px] shadow-xl text-left space-y-4"
+            className="w-full max-w-[440px] mx-auto bg-[#161616] border border-[#262626] p-6 rounded-[20px] shadow-xl text-center space-y-4 flex flex-col items-center"
           >
-            <div>
-              <label className="block text-[12px] text-[#aaa] font-bold mb-1.5">Checkout Email Address</label>
+            <div className="w-full flex flex-col items-center">
+              <label className="block text-[12px] text-[#aaa] font-bold mb-1.5 text-center">Checkout Email Address</label>
               <input
                 type="email"
                 placeholder="fan@domain.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-base sm:text-[14px] text-white outline-none"
+                className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-3 rounded-[10px] text-base sm:text-[14px] text-white text-center placeholder:text-center outline-none"
                 required
               />
             </div>
