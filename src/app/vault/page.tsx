@@ -617,8 +617,8 @@ export default function VaultPage() {
       </header>
 
       {/* Main Container */}
-      <section className="w-full max-w-[680px] mx-auto px-6 py-8 text-center flex flex-col items-center justify-center flex-1">
-        <div className="w-[80px] h-[80px] mb-6 rounded-[20px] bg-black border border-[#262626] p-4 shadow-[0_8px_32px_rgba(0,0,0,0.8)] flex items-center justify-center">
+      <section className="w-full max-w-[680px] mx-auto px-6 pt-2 pb-10 sm:py-8 text-center flex flex-col items-center justify-center flex-1">
+        <div className="w-[76px] h-[76px] mb-4 rounded-[20px] bg-black border border-[#262626] p-4 shadow-[0_8px_32px_rgba(0,0,0,0.8)] flex items-center justify-center">
           <svg
             className="w-8 h-8 text-[#ff8c00]"
             fill="none"
@@ -633,7 +633,7 @@ export default function VaultPage() {
         </div>
 
         <h1 className="text-[32px] font-extrabold tracking-tight mb-2">Customer Download Vault</h1>
-        <p className="text-[#aaa] text-[14px] max-w-[480px] mb-8 leading-relaxed">
+        <p className="text-[#aaa] text-[14px] max-w-[480px] mb-6 leading-relaxed">
           Enter the email address you used at checkout to stream on your favorite platforms or download your files 
 (Your vault has been sent to your email for safe keeping).
         </p>
