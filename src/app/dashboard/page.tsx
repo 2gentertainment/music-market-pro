@@ -3113,7 +3113,7 @@ function GlobalAlbumReorderModal({
 
 export default function DashboardPage() {
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center p-6 touch-manipulation selection:bg-[#ff8c00] selection:text-black">
+    <div className="min-h-screen bg-neutral-950 text-white flex flex-col items-center p-6 touch-manipulation selection:bg-[#ff8c00] selection:text-black">
 
       <Suspense fallback={<div className="text-neutral-400 my-auto">Loading dashboard...</div>}>
         <DashboardContent />
