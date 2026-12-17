@@ -74,7 +74,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           />
         </noscript>
         {showDevSuite && <DevSuiteBar />}
-        {children}
+        <div
+          className="flex-1 flex flex-col w-full bg-[#121212]"
+          style={{
+            paddingTop: 'calc(env(safe-area-inset-top) + 12px)',
+            paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)',
+          }}
+        >
+          {children}
+        </div>
       </body>
     </html>
   );
