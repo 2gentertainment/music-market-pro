@@ -1240,7 +1240,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
 
 
   return (
-    <div className="w-full max-w-4xl space-y-8 my-8">
+    <div className="w-full max-w-4xl space-y-6 mt-1 mb-4">
       
       
 
@@ -3113,7 +3113,7 @@ function GlobalAlbumReorderModal({
 
 export default function DashboardPage() {
   return (
-    <div className="min-h-screen bg-neutral-950 text-white flex flex-col items-center p-6 touch-manipulation selection:bg-[#ff8c00] selection:text-black">
+    <div className="min-h-dvh w-full bg-[#121212] text-white flex flex-col items-center px-4 sm:px-6 pt-1 pb-4 touch-manipulation selection:bg-[#ff8c00] selection:text-black">
 
       <Suspense fallback={<div className="text-neutral-400 my-auto">Loading dashboard...</div>}>
         <DashboardContent />
