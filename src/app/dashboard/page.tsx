@@ -1118,6 +1118,43 @@ function DashboardContent() {
           verifyAndLoadWorkspace();
         } else if (res.ok && data && data.verified === false) {
           setIsPayoutVerified(false);
+
+          const maxAttempts = 20; // 20 x 3s = 60s window
+          let attempts = 0;
+
+          const pollTimer = window.setInterval(async () => {
+            attempts += 1;
+            if (attempts > maxAttempts) {
+              window.clearInterval(pollTimer);
+              return;
+            }
+
+            try {
+              const retryRes = await fetch('/api/connect/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  pendingAccountId: pendingAcct,
+                  profileId: profileRecord?.id || userId,
+                  handle: individualArtistHandle || labelStoreHandle,
+                }),
+              });
+              const retryData = await retryRes.json();
+
+              if (retryRes.ok && retryData?.verified && retryData?.accountId) {
+                window.clearInterval(pollTimer);
+                setStripeAccountId(retryData.accountId);
+                setIsPayoutVerified(true);
+                const cleanUrl = new URL(window.location.href);
+                cleanUrl.searchParams.delete('connect');
+                cleanUrl.searchParams.delete('pending_account');
+                router.replace(`${cleanUrl.pathname}${cleanUrl.search}`);
+                verifyAndLoadWorkspace();
+              }
+            } catch (pollErr) {
+              console.error('Payout verification retry error:', pollErr);
+            }
+          }, 3000);
         }
       } catch (err) {
         console.error('Return onboarding verification error:', err);
