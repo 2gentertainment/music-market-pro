@@ -1122,10 +1122,15 @@ function DashboardContent() {
           const maxAttempts = 20; // 20 x 3s = 60s window
           let attempts = 0;
 
-          const pollTimer = window.setInterval(async () => {
+          pollTimer = window.setInterval(async () => {
+            if (cancelled) {
+              if (pollTimer !== undefined) window.clearInterval(pollTimer);
+              return;
+            }
+
             attempts += 1;
             if (attempts > maxAttempts) {
-              window.clearInterval(pollTimer);
+              if (pollTimer !== undefined) window.clearInterval(pollTimer);
               return;
             }
 
@@ -1134,15 +1139,17 @@ function DashboardContent() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  pendingAccountId: pendingAcct,
-                  profileId: profileRecord?.id || userId,
-                  handle: individualArtistHandle || labelStoreHandle,
+                  pendingAccountId: pendingAccountParam,
+                  profileId: userProfileId || profileId,
+                  handle: resolvedHandle || customHandle,
                 }),
               });
               const retryData = await retryRes.json();
 
+              if (cancelled) return;
+
               if (retryRes.ok && retryData?.verified && retryData?.accountId) {
-                window.clearInterval(pollTimer);
+                if (pollTimer !== undefined) window.clearInterval(pollTimer);
                 setStripeAccountId(retryData.accountId);
                 setIsPayoutVerified(true);
                 const cleanUrl = new URL(window.location.href);
@@ -1161,10 +1168,14 @@ function DashboardContent() {
       }
     }
 
+    let pollTimer: number | undefined;
     verifyReturnOnboarding();
 
     return () => {
       cancelled = true;
+      if (pollTimer !== undefined) {
+        window.clearInterval(pollTimer);
+      }
     };
   }, [connectStatus, pendingAccountParam, userProfileId, profileId, resolvedHandle, customHandle, router]);
 
