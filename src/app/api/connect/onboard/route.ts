@@ -21,12 +21,13 @@ export async function POST(req: Request) {
       display_name: stageName || handleName || fullName || email,
       identity: {
         country: 'us',
+        entity_type: 'individual',
       },
-      dashboard: 'express',
+      dashboard: 'full',
       defaults: {
         responsibilities: {
-          fees_collector: 'application',
-          losses_collector: 'application',
+          fees_collector: 'stripe',
+          losses_collector: 'stripe',
         },
       },
       metadata: {
@@ -34,6 +35,11 @@ export async function POST(req: Request) {
         ...(handle ? { handle: String(handle).trim().toLowerCase() } : {}),
       },
       configuration: {
+        merchant: {
+          capabilities: {
+            card_payments: { requested: true },
+          },
+        },
         recipient: {
           capabilities: {
             stripe_balance: {
