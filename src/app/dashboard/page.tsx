@@ -40,6 +40,7 @@ function DashboardContent() {
   const tutorialButtonRef = useRef<HTMLAnchorElement>(null);
   const profileId = searchParams.get('profile_id');
   const [stripeAccountId, setStripeAccountId] = useState<string | null>(null);
+  const [isPayoutVerified, setIsPayoutVerified] = useState<boolean>(false);
 
 
 
@@ -175,6 +176,7 @@ function DashboardContent() {
     setUserHandle(null);
     setArtistHandle(null);
     setStripeAccountId(null);
+    setIsPayoutVerified(false);
     setIsSuperAdmin(false);
     setLoadingData(false);
     setIsCheckingAuth(false);
@@ -360,7 +362,30 @@ function DashboardContent() {
           setUserLogoUrl(profileRecord.logo_url);
         }
 
-        setStripeAccountId(profileRecord.stripe_account_id || accountId || null);
+        const resolvedAcctId = profileRecord.stripe_account_id || accountId || null;
+        setStripeAccountId(resolvedAcctId);
+        setIsPayoutVerified(false);
+
+        if (resolvedAcctId) {
+          fetch('/api/connect/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              pendingAccountId: resolvedAcctId,
+              profileId: profileRecord.id,
+              handle: individualArtistHandle || labelStoreHandle,
+            }),
+          })
+            .then((r) => r.json())
+            .then((verifyData) => {
+              if (verifyData?.verified) {
+                setIsPayoutVerified(true);
+              }
+            })
+            .catch((err) => {
+              console.error('Workspace payout status check error:', err);
+            });
+        }
 
         if (
           resolvedTier === 'label' &&
@@ -1086,6 +1111,7 @@ function DashboardContent() {
 
         if (res.ok && data.verified && data.accountId) {
           setStripeAccountId(data.accountId);
+          setIsPayoutVerified(true);
           const cleanUrl = new URL(window.location.href);
           cleanUrl.searchParams.delete('connect');
           cleanUrl.searchParams.delete('pending_account');
@@ -1572,6 +1598,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
           artistHandle={artistHandle || userHandle || customHandle || ''}
           tier={userTier}
           stripeAccountId={stripeAccountId}
+          isPayoutVerified={isPayoutVerified}
           profileId={userProfileId}
           email={userEmail}
           displayName={resolvedHandle}
@@ -1590,7 +1617,7 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
       </div>
 
 
-      {!stripeAccountId && (
+      {!(stripeAccountId && isPayoutVerified) && (
         <div className="bg-emerald-500/10 border border-emerald-500/35 rounded-2xl p-4 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-black uppercase px-2 py-0.5 rounded">
