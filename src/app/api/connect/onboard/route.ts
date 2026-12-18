@@ -16,45 +16,69 @@ export async function POST(req: Request) {
       req.headers.get('origin') ||
       new URL(req.url).origin;
 
-    const account = await stripe.v2.core.accounts.create({
-      contact_email: email,
-      display_name: stageName || handleName || fullName || email,
-      identity: {
-        country: 'us',
-        entity_type: 'individual',
-      },
-      dashboard: 'full',
-      defaults: {
-        responsibilities: {
-          fees_collector: 'stripe',
-          losses_collector: 'stripe',
-        },
-      },
-      metadata: {
-        ...(targetProfileId ? { supabaseUserId: String(targetProfileId) } : {}),
-        ...(handle ? { handle: String(handle).trim().toLowerCase() } : {}),
-      },
-      configuration: {
-        merchant: {
-          capabilities: {
-            card_payments: { requested: true },
-          },
-        },
-        recipient: {
-          capabilities: {
-            stripe_balance: {
-              stripe_transfers: { requested: true },
-            },
-          },
-        },
-      },
-    });
-
-    // Save the connected account ID right away so it is tied to the profile
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    if (supabaseUrl && serviceRoleKey) {
-      const supabase = createClient(supabaseUrl, serviceRoleKey);
+    const supabase =
+      supabaseUrl && serviceRoleKey ? createClient(supabaseUrl, serviceRoleKey) : null;
+
+    let existingAccountId: string | null = null;
+
+    if (supabase) {
+      if (targetProfileId) {
+        const { data: existingProfile } = await supabase
+          .from('profiles')
+          .select('stripe_account_id')
+          .eq('id', targetProfileId)
+          .maybeSingle();
+        existingAccountId = existingProfile?.stripe_account_id || null;
+      } else if (handle) {
+        const { data: existingProfile } = await supabase
+          .from('profiles')
+          .select('stripe_account_id')
+          .ilike('handle', String(handle).trim())
+          .maybeSingle();
+        existingAccountId = existingProfile?.stripe_account_id || null;
+      }
+    }
+
+    const account = existingAccountId
+      ? { id: existingAccountId }
+      : await stripe.v2.core.accounts.create({
+          contact_email: email,
+          display_name: stageName || handleName || fullName || email,
+          identity: {
+            country: 'us',
+            entity_type: 'individual',
+          },
+          dashboard: 'full',
+          defaults: {
+            responsibilities: {
+              fees_collector: 'stripe',
+              losses_collector: 'stripe',
+            },
+          },
+          metadata: {
+            ...(targetProfileId ? { supabaseUserId: String(targetProfileId) } : {}),
+            ...(handle ? { handle: String(handle).trim().toLowerCase() } : {}),
+          },
+          configuration: {
+            merchant: {
+              capabilities: {
+                card_payments: { requested: true },
+              },
+            },
+            recipient: {
+              capabilities: {
+                stripe_balance: {
+                  stripe_transfers: { requested: true },
+                },
+              },
+            },
+          },
+        });
+
+    // Save the connected account ID if newly created so it stays tied to the profile
+    if (!existingAccountId && supabase) {
       if (targetProfileId) {
         await supabase
           .from('profiles')
