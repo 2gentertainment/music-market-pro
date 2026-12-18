@@ -7,6 +7,7 @@ interface BalanceCardProps {
   artistHandle: string;
   tier: string;
   stripeAccountId?: string | null;
+  isPayoutVerified?: boolean;
   profileId?: string | null;
   email?: string | null;
   displayName?: string | null;
@@ -30,6 +31,7 @@ export default function DirectBalanceButton({
   artistHandle,
   tier,
   stripeAccountId,
+  isPayoutVerified = false,
   profileId,
   email,
   displayName,
@@ -39,7 +41,7 @@ export default function DirectBalanceButton({
 }: BalanceCardProps) {
   const isPaid = tier !== 'free';
   const isLabelTier = tier === 'label';
-  const needsPayoutSetup = !stripeAccountId;
+  const needsPayoutSetup = !stripeAccountId || !isPayoutVerified;
 
   const handlesKey = useMemo(() => {
     const mainHandle = String(artistHandle || '').trim().toLowerCase();
@@ -292,7 +294,7 @@ export default function DirectBalanceButton({
               {loading ? '...' : `$${activeAmount.toFixed(2)}`}
             </h3>
             <p className="text-xs text-neutral-400">
-              Net after commissions •{' '}
+              Net after fees &amp; commission •{' '}
               <span className="text-emerald-400/90">
                 {isPaid ? 'Tap card to cycle timeframe' : '24h view • Upgrade for history'}
               </span>
