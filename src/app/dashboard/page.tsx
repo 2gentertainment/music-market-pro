@@ -363,8 +363,9 @@ function DashboardContent() {
         }
 
         const resolvedAcctId = profileRecord.stripe_account_id || accountId || null;
+        const dbVerified = Boolean(profileRecord.stripe_payouts_verified);
         setStripeAccountId(resolvedAcctId);
-        setIsPayoutVerified(false);
+        setIsPayoutVerified(resolvedAcctId ? dbVerified : false);
 
         if (resolvedAcctId) {
           fetch('/api/connect/verify', {
@@ -378,9 +379,7 @@ function DashboardContent() {
           })
             .then((r) => r.json())
             .then((verifyData) => {
-              if (verifyData?.verified) {
-                setIsPayoutVerified(true);
-              }
+              setIsPayoutVerified(Boolean(verifyData?.verified));
             })
             .catch((err) => {
               console.error('Workspace payout status check error:', err);
@@ -1117,6 +1116,8 @@ function DashboardContent() {
           cleanUrl.searchParams.delete('pending_account');
           router.replace(`${cleanUrl.pathname}${cleanUrl.search}`);
           verifyAndLoadWorkspace();
+        } else if (res.ok && data && data.verified === false) {
+          setIsPayoutVerified(false);
         }
       } catch (err) {
         console.error('Return onboarding verification error:', err);
