@@ -42,20 +42,40 @@ export async function POST(req: Request) {
 
     const isVerified = !hasBlockingRequirements && hasActiveCapabilities;
 
-    if (!isVerified) {
-      return NextResponse.json({
-        verified: false,
-        status: currentlyDue || 'incomplete',
-        message: 'Stripe onboarding is still incomplete.',
-      });
-    }
-
     const targetProfileId =
       profileId ||
       userId ||
       (account.metadata?.supabaseUserId !== 'temp_user_id'
         ? account.metadata?.supabaseUserId
         : null);
+
+    if (!isVerified) {
+      if (targetProfileId) {
+        await supabase
+          .from('profiles')
+          .update({
+            stripe_account_id: pendingAccountId,
+            stripe_payouts_verified: false,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', targetProfileId);
+      } else if (handle) {
+        await supabase
+          .from('profiles')
+          .update({
+            stripe_account_id: pendingAccountId,
+            stripe_payouts_verified: false,
+            updated_at: new Date().toISOString(),
+          })
+          .ilike('handle', String(handle).trim());
+      }
+
+      return NextResponse.json({
+        verified: false,
+        status: currentlyDue || 'incomplete',
+        message: 'Stripe onboarding is still incomplete.',
+      });
+    }
 
     let updatedProfile = null;
 
@@ -64,6 +84,7 @@ export async function POST(req: Request) {
         .from('profiles')
         .update({
           stripe_account_id: pendingAccountId,
+          stripe_payouts_verified: true,
           updated_at: new Date().toISOString(),
         })
         .eq('id', targetProfileId)
@@ -82,6 +103,7 @@ export async function POST(req: Request) {
         .from('profiles')
         .update({
           stripe_account_id: pendingAccountId,
+          stripe_payouts_verified: true,
           updated_at: new Date().toISOString(),
         })
         .ilike('handle', String(handle).trim())
