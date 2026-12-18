@@ -37,13 +37,10 @@ export async function POST(req: Request) {
     const hasBlockingRequirements =
       currentlyDue === 'currently_due' || currentlyDue === 'past_due';
 
-    const hasRequestedOrActiveCapabilities =
-      merchantStatus === 'active' ||
-      merchantStatus === 'pending' ||
-      recipientStatus === 'active' ||
-      recipientStatus === 'pending';
+    const hasActiveCapabilities =
+      recipientStatus === 'active' || merchantStatus === 'active';
 
-    const isVerified = !hasBlockingRequirements && hasRequestedOrActiveCapabilities;
+    const isVerified = !hasBlockingRequirements && hasActiveCapabilities;
 
     if (!isVerified) {
       return NextResponse.json({
