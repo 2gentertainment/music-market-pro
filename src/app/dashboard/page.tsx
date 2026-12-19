@@ -30,6 +30,7 @@ function DashboardContent() {
   const [selectedTrackForEdit, setSelectedTrackForEdit] = useState<any | null>(null);
   const [selectedArtistForEdit, setSelectedArtistForEdit] = useState<any | null>(null);
   const [selectedTrackIds, setSelectedTrackIds] = useState<Array<string | number>>([]);
+  const [downloadingTrackId, setDownloadingTrackId] = useState<string | number | null>(null);
   const [isDeletingBulk, setIsDeletingBulk] = useState(false);
   const [isBulkPriceModalOpen, setIsBulkPriceModalOpen] = useState(false);
   const [bulkPriceInput, setBulkPriceInput] = useState('1.29');
@@ -155,6 +156,83 @@ function DashboardContent() {
     navigator.clipboard.writeText(url);
     setCopiedKey(key);
     setTimeout(() => setCopiedKey(null), 2500);
+  };
+
+  const sanitizeFilenameSegment = (value: string) =>
+    value
+      .replace(/[\\/:*?"<>|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const resolveTrackArtistName = (track: any) => {
+    const cleanTrackHandle = track?.artist_handle?.trim();
+    const cleanUserHandle = userHandle?.trim();
+    const cleanMainHandle = artistHandle?.trim();
+    const isLabelHandle =
+      Boolean(cleanUserHandle) &&
+      Boolean(cleanTrackHandle) &&
+      cleanTrackHandle!.toLowerCase() === cleanUserHandle!.toLowerCase();
+
+    const shownHandle =
+      !cleanTrackHandle || isLabelHandle
+        ? cleanMainHandle || cleanTrackHandle || labelCorporateHandle
+        : cleanTrackHandle;
+
+    const matchedRosterArtist = rosterArtistsList.find((artist) => {
+      const handles = [artist?.artist_handle, artist?.handle]
+        .map((h) => String(h || '').trim().toLowerCase())
+        .filter(Boolean);
+      return shownHandle ? handles.includes(shownHandle.toLowerCase()) : false;
+    });
+
+    const formattedHandle = shownHandle
+      ?.replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, (ch: string) => ch.toUpperCase());
+
+    return (
+      matchedRosterArtist?.stage_name?.trim() ||
+      matchedRosterArtist?.name?.trim() ||
+      formattedHandle ||
+      'Unknown Artist'
+    );
+  };
+
+  const handleDownloadTrack = async (track: any, downloadUrl: string) => {
+    if (downloadingTrackId !== null) return;
+
+    const rawExt = String(track?.audio_file_path || '')
+      .split('?')[0]
+      .split('.')
+      .pop()
+      ?.toLowerCase();
+    const extension = rawExt && /^[a-z0-9]{2,5}$/.test(rawExt) ? rawExt : 'mp3';
+
+    const cleanTitle = sanitizeFilenameSegment(track?.title || 'Untitled Track') || 'Untitled Track';
+    const cleanArtist = sanitizeFilenameSegment(resolveTrackArtistName(track)) || 'Unknown Artist';
+    const filename = `${cleanTitle} - ${cleanArtist}.${extension}`;
+
+    setDownloadingTrackId(track.id);
+    try {
+      const response = await fetch(downloadUrl);
+      if (!response.ok) {
+        throw new Error(`Download failed with status ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      const objectUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1500);
+    } catch (err) {
+      console.error('Clean track download fallback:', err);
+      window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+    } finally {
+      setDownloadingTrackId(null);
+    }
   };
 
     const handleLogout = async () => {
@@ -2175,11 +2253,12 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                     <span className="hidden sm:inline text-sm font-bold text-emerald-400">${track.price}</span>
 
                     {downloadUrl && (
-                      <a
-                        href={downloadUrl}
-                        download
+                      <button
+                        type="button"
+                        disabled={downloadingTrackId === track.id}
+                        onClick={() => handleDownloadTrack(track, downloadUrl)}
                         aria-label="Download Audio Master"
-                        className="bg-neutral-800 hover:bg-neutral-700 text-white font-bold p-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 transition-all whitespace-nowrap flex items-center gap-1"
+                        className="bg-neutral-800 hover:bg-neutral-700 disabled:opacity-50 text-white font-bold p-2 sm:px-3 sm:py-1.5 rounded-lg text-[11px] sm:text-xs cursor-pointer border border-neutral-700 transition-all whitespace-nowrap flex items-center gap-1"
                         title="Download Audio Master"
                       >
                         <svg className="w-3.5 h-3.5 text-[#ff8c00]" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -2187,8 +2266,10 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
                           <polyline points="7 10 12 15 17 10"></polyline>
                           <line x1="12" y1="15" x2="12" y2="3"></line>
                         </svg>
-                        <span className="hidden sm:inline">Download</span>
-                      </a>
+                        <span className="hidden sm:inline">
+                          {downloadingTrackId === track.id ? 'Saving...' : 'Download'}
+                        </span>
+                      </button>
                     )}
 
                     {userTier !== 'free' && (
