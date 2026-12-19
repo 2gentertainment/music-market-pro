@@ -47,7 +47,6 @@ export default function HomePage() {
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [handleName, setHandleName] = useState('');
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [formError, setFormError] = useState('');
   const [submittingSignup, setSubmittingSignup] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -186,11 +185,6 @@ export default function HomePage() {
 
     if (password !== confirmPassword) {
       setFormError('Passwords do not match. Please double-check both password boxes.');
-      return;
-    }
-
-    if (!agreedToTerms) {
-      setFormError('You must warrant ownership/valid licenses of uploaded audio and agree to the terms to proceed.');
       return;
     }
 
@@ -737,20 +731,6 @@ export default function HomePage() {
                   {passwordsMismatch && (
                     <p className="text-[11px] text-red-400">Passwords do not match yet.</p>
                   )}
-
-                  <div className="flex items-start gap-3 mt-1 text-left">
-                    <input
-                      type="checkbox"
-                      id="homeTerms"
-                      required
-                      checked={agreedToTerms}
-                      onChange={(e) => setAgreedToTerms(e.target.checked)}
-                      className="mt-1 w-4 h-4 rounded border-neutral-800 bg-neutral-900 text-[#ff8c00] focus:ring-[#ff8c00] cursor-pointer accent-[#ff8c00] flex-shrink-0"
-                    />
-                    <label htmlFor="homeTerms" className="text-[11px] text-[#888] leading-relaxed cursor-pointer">
-                      I warrant that I own 100% of the rights or hold explicit, valid licenses (including beat leases/exclusive rights and sample clearances) for all audio uploaded. I agree to indemnify and hold harmless <span className="text-white font-medium">2G Entertainment</span> and <span className="text-white font-medium">Music Market</span> from any copyright infringement claims, damages, or liabilities. Violations will result in immediate account termination without refund.
-                    </label>
-                  </div>
 
                   <button
                     type="submit"
