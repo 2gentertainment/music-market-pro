@@ -54,6 +54,7 @@ interface Profile {
   is_super_admin?: boolean;
   tier: 'free' | 'artist' | 'label';
   stripe_account_id?: string;
+  stripe_payouts_verified?: boolean;
 }
 
 export default function DynamicStorefrontRouter() {
@@ -392,12 +393,17 @@ export default function DynamicStorefrontRouter() {
     (profile?.tier === 'label' ||
       (!targetArtistHandle && Boolean(primarySlug)));
 
+  const isStripeVerified = Boolean(
+    profile?.stripe_account_id && profile?.stripe_payouts_verified
+  );
+
   if (isLabelStorefront) {
     return (
       <LabelStorefront
         profile={profile}
         tracks={tracks}
         labelHandle={primarySlug || profile?.handle || '2g-imprint'}
+        isStripeVerified={isStripeVerified}
       />
     );
   }
@@ -426,6 +432,7 @@ export default function DynamicStorefrontRouter() {
         initialTracks={tracks}
         tier={resolvedPlayerTier}
         showLabelPromoStrip={isSuperAdminAccount}
+        isStripeVerified={isStripeVerified}
       />
     </div>
   );
