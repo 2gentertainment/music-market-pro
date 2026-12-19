@@ -91,7 +91,7 @@ export async function POST(req: Request) {
           price_data: {
             currency: 'usd',
             product_data: {
-              name: `Music Market Pro - ${tierTitle}`,
+              name: `Music Market - ${tierTitle}`,
               description: `Monthly creator subscription unlocking full catalog, direct payouts, and ${tier === 'label' ? '5%' : '10%'} platform commission.`,
             },
 
