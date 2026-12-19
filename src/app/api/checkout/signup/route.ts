@@ -27,8 +27,10 @@ export async function POST(req: Request) {
       );
     }
 
-        const { tier, email, handle, handleName, fullName, phoneNumber, userId } = await req.json();
+    const { tier, email, handle, handleName, fullName, phoneNumber, userId, promoCode } =
+      await req.json();
     const resolvedHandle = (handle || handleName || '').trim();
+    const normalizedPromoCode = typeof promoCode === 'string' ? promoCode.trim() : '';
 
     if (!tier || !['artist', 'label'].includes(tier)) {
       return NextResponse.json(
@@ -60,15 +62,35 @@ export async function POST(req: Request) {
     }
 
 
-       const session = await stripe.checkout.sessions.create({
+    let matchedPromotionCodeId: string | null = null;
+    if (normalizedPromoCode) {
+      const promoList = await stripe.promotionCodes.list({
+        code: normalizedPromoCode,
+        active: true,
+        limit: 1,
+      });
+      matchedPromotionCodeId = promoList.data[0]?.id ?? null;
+
+      if (!matchedPromotionCodeId) {
+        return NextResponse.json(
+          { error: 'Invalid or expired promo code. Check the flyer code or leave it blank.' },
+          { status: 400 }
+        );
+      }
+    }
+
+    const session = await stripe.checkout.sessions.create({
       client_reference_id: profileId || undefined,
       customer_email: email || undefined,
+      ...(matchedPromotionCodeId
+        ? { discounts: [{ promotion_code: matchedPromotionCodeId }] }
+        : { allow_promotion_codes: true }),
 
       line_items: [
         {
           price_data: {
             currency: 'usd',
-                       product_data: {
+            product_data: {
               name: `Music Market Pro - ${tierTitle}`,
               description: `Monthly creator subscription unlocking full catalog, direct payouts, and ${tier === 'label' ? '5%' : '10%'} platform commission.`,
             },
@@ -81,7 +103,7 @@ export async function POST(req: Request) {
           quantity: 1,
         },
       ],
-            mode: 'subscription',
+      mode: 'subscription',
       subscription_data: {
         metadata: {
           profileId,
@@ -92,7 +114,6 @@ export async function POST(req: Request) {
       success_url: `${appUrl}/welcome?success=true&tier=${tier}${profileId ? `&profile_id=${encodeURIComponent(profileId)}` : ''}`,
       cancel_url: `${appUrl}/?signup=cancelled`,
       metadata: {
-
         flow: 'initial_signup',
         profileId,
         tierSignup: tier,
@@ -100,8 +121,8 @@ export async function POST(req: Request) {
         customHandle: resolvedHandle,
         fullName: fullName || '',
         phoneNumber: phoneNumber || '',
+        ...(normalizedPromoCode ? { flyer_promo_code: normalizedPromoCode } : {}),
       },
-
     });
 
     // Sync paid signup creator to AWeber when an email is present
