@@ -337,14 +337,6 @@ export default function CreateAdLandingPage() {
         </Link>
 
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setShowFaqModal(true)}
-            className="bg-[#181818] hover:bg-[#222] border border-[#333] hover:border-[#ff8c00]/60 text-neutral-200 px-3.5 py-2 rounded-[10px] text-[13px] font-bold transition-all cursor-pointer"
-          >
-            FAQ
-          </button>
-
           {isLoggedIn ? (
             <Link
               href="/dashboard"
@@ -353,12 +345,20 @@ export default function CreateAdLandingPage() {
               Dashboard
             </Link>
           ) : (
-            <button
-              onClick={() => openTrialModal('artist')}
-              className="bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-4 py-2 rounded-[10px] text-[13px] transition-all cursor-pointer"
-            >
-              Try Free
-            </button>
+            <>
+              <Link
+                href="/auth"
+                className="bg-[#181818] hover:bg-[#222] border border-[#333] hover:border-[#ff8c00]/60 text-neutral-200 px-3.5 py-2 rounded-[10px] text-[13px] font-bold transition-all"
+              >
+                Log In
+              </Link>
+              <button
+                onClick={() => openTrialModal('artist')}
+                className="bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-4 py-2 rounded-[10px] text-[13px] transition-all cursor-pointer"
+              >
+                Try Free
+              </button>
+            </>
           )}
         </div>
       </header>
