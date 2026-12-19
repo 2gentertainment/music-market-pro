@@ -823,11 +823,11 @@ export default function UploadTrackModal({
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <span className="text-xs font-bold text-white block">Schedule Release</span>
-                  <span className="text-[11px] text-neutral-400">
-                    {scheduleRelease
-                      ? 'Drop will stay queued until your chosen date and time.'
-                      : 'Publish immediately to your catalogue upon upload.'}
-                  </span>
+                  {scheduleRelease && (
+                    <span className="text-[11px] text-neutral-400">
+                      Scheduled for a later date—stays hidden until your chosen release time.
+                    </span>
+                  )}
                 </div>
                 <button
                   type="button"
