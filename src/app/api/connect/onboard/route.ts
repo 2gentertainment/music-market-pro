@@ -60,9 +60,15 @@ export async function POST(req: Request) {
           metadata: {
             ...(targetProfileId ? { supabaseUserId: String(targetProfileId) } : {}),
             ...(handle ? { handle: String(handle).trim().toLowerCase() } : {}),
+            website: 'https://musicmarket.app',
+            product_description:
+              'Independent artist storefront and digital music sales on Music Market',
           },
           configuration: {
             merchant: {
+              branding: {
+                primary_color: '#ff8c00',
+              },
               capabilities: {
                 card_payments: { requested: true },
               },
