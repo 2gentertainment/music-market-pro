@@ -17,7 +17,6 @@ export default function AuthPage() {
     password: '',
     confirmPassword: '', // Sign-up password verification
   });
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -116,11 +115,6 @@ export default function AuthPage() {
         setErrorMsg('Passwords do not match. Please verify both password boxes.');
         return;
       }
-
-      if (!agreedToTerms) {
-        setErrorMsg('You must warrant ownership of your audio and agree to the terms to create an account.');
-        return;
-      }
     }
 
     setLoading(true);
@@ -148,7 +142,7 @@ export default function AuthPage() {
           phone: formData.phone,
           password: formData.password,
           stageName: !isLoginState ? formData.handle.trim() : undefined,
-          agreedToTerms: !isLoginState ? agreedToTerms : true,
+          agreedToTerms: true,
         }),
       });
 
@@ -329,24 +323,6 @@ export default function AuthPage() {
               </div>
             )}
 
-            {!isLoginState && (
-              <div style={styles.legalGroup}>
-                <input
-                  type="checkbox"
-                  id="termsCheckbox"
-                  required
-                  checked={agreedToTerms}
-                  onChange={(e) => setAgreedToTerms(e.target.checked)}
-                  style={styles.checkbox}
-                />
-                <label htmlFor="termsCheckbox" style={styles.legalText}>
-                  I warrant that I own 100% of the rights or hold explicit, valid licenses (including beat leases/exclusive rights and sample clearances) for all audio uploaded. I agree to indemnify and hold harmless{' '}
-                  <span style={{ color: '#fff', fontWeight: '500' }}>2G Entertainment</span> and{' '}
-                  <span style={{ color: '#fff', fontWeight: '500' }}>Music Market</span> from any copyright infringement claims, damages, or liabilities.
-                </label>
-              </div>
-            )}
-
             <button type="submit" style={styles.submitBtn} className="touch-manipulation" disabled={loading}>
               {loading
                 ? 'Processing...'
@@ -385,7 +361,6 @@ export default function AuthPage() {
                     setIsLoginState(!isLoginState);
                     setErrorMsg('');
                     setSuccessMsg('');
-                    setAgreedToTerms(false);
                     setFormData((prev) => ({ ...prev, confirmPassword: '' }));
                   }}
                   style={styles.toggleBtn}
@@ -417,9 +392,6 @@ const styles: { [key: string]: React.CSSProperties } = {
   errorBanner: { background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.4)', color: '#f87171', padding: '0.65rem 0.9rem', borderRadius: '10px', fontSize: '12px', marginBottom: '0.9rem' },
   successBanner: { background: 'rgba(16, 185, 129, 0.12)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#34d399', padding: '0.65rem 0.9rem', borderRadius: '10px', fontSize: '12px', marginBottom: '0.9rem' },
   forgotBtn: { background: 'none', border: 'none', color: '#ff8c00', fontSize: '11px', fontWeight: 'bold', cursor: 'pointer', padding: 0 },
-  legalGroup: { display: 'flex', alignItems: 'flex-start', gap: '0.6rem', marginBottom: '1rem', textAlign: 'left' },
-  checkbox: { marginTop: '0.2rem', accentColor: '#ff8c00', cursor: 'pointer', flexShrink: 0 },
-  legalText: { fontSize: '11px', color: '#888', lineHeight: 1.45, cursor: 'pointer' },
   submitBtn: { width: '100%', background: '#ff8c00', color: '#000', fontWeight: 'bold', border: 'none', borderRadius: '10px', padding: '0.8rem', fontSize: '14px', cursor: 'pointer' },
   switchPrompt: { marginTop: '1.1rem', textAlign: 'center', fontSize: '12px', color: '#888', display: 'flex', justifyContent: 'center', gap: '0.4rem' },
   toggleBtn: { background: 'none', border: 'none', color: '#ff8c00', fontWeight: 'bold', cursor: 'pointer', fontSize: '12px', padding: 0 },
