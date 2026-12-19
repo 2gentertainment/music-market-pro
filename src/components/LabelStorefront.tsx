@@ -32,12 +32,14 @@ interface Profile {
   logo_url?: string;
   tier: 'free' | 'artist' | 'label';
   stripe_account_id?: string;
+  stripe_payouts_verified?: boolean;
 }
 
 interface LabelStorefrontProps {
   profile: Profile | null;
   tracks: Track[];
   labelHandle: string;
+  isStripeVerified?: boolean;
 }
 
 function PlayIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
@@ -78,7 +80,12 @@ function ShareIcon({ className = 'w-3.5 h-3.5' }: { className?: string }) {
   );
 }
 
-export default function LabelStorefront({ profile, tracks, labelHandle }: LabelStorefrontProps) {
+export default function LabelStorefront({
+  profile,
+  tracks,
+  labelHandle,
+  isStripeVerified = true,
+}: LabelStorefrontProps) {
   const [sortedTracks, setSortedTracks] = useState<Track[]>([]);
   const [currentTrack, setCurrentTrack] = useState<Track | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -576,6 +583,7 @@ export default function LabelStorefront({ profile, tracks, labelHandle }: LabelS
   stepTrackRef.current = handleStepTrack;
 
   const handleBuyTrack = async (track: Track) => {
+    if (!isStripeVerified) return;
     if (!track || !track.id) {
       alert('No track selected for checkout.');
       return;
@@ -620,7 +628,7 @@ export default function LabelStorefront({ profile, tracks, labelHandle }: LabelS
   };
 
   const handleBuyAlbum = async (albumName: string, albumPrice: number, albumTracks: Track[]) => {
-    if (!albumName) return;
+    if (!isStripeVerified || !albumName) return;
 
     try {
       const response = await fetch('/api/checkout/track', {
@@ -838,13 +846,15 @@ export default function LabelStorefront({ profile, tracks, labelHandle }: LabelS
                   {isPlaying ? <PauseIcon /> : <PlayIcon />}
                   <span>{isPlaying ? 'Pause Preview' : 'Play Preview'}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => handleBuyTrack(currentTrack)}
-                  className="bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition-all whitespace-nowrap shrink-0"
-                >
-                  Buy Master (${currentTrack.price})
-                </button>
+                {isStripeVerified && (
+                  <button
+                    type="button"
+                    onClick={() => handleBuyTrack(currentTrack)}
+                    className="bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold px-4 py-2.5 rounded-xl text-xs cursor-pointer transition-all whitespace-nowrap shrink-0"
+                  >
+                    Buy Master (${currentTrack.price})
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={(e) => handleShareTrack(currentTrack, e)}
@@ -931,12 +941,14 @@ export default function LabelStorefront({ profile, tracks, labelHandle }: LabelS
                       <span className="text-lg font-extrabold text-emerald-400">
                         ${parseFloat(String(albumPrice)).toFixed(2)}
                       </span>
-                      <button
-                        onClick={() => handleBuyAlbum(albumName, Number(albumPrice), albumTracks)}
-                        className="bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-extrabold px-5 py-2.5 rounded-xl text-xs cursor-pointer transition-all shadow-lg shadow-[#ff8c00]/10 whitespace-nowrap"
-                      >
-                        Buy Full Album &rarr;
-                      </button>
+                      {isStripeVerified && (
+                        <button
+                          onClick={() => handleBuyAlbum(albumName, Number(albumPrice), albumTracks)}
+                          className="bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-extrabold px-5 py-2.5 rounded-xl text-xs cursor-pointer transition-all shadow-lg shadow-[#ff8c00]/10 whitespace-nowrap"
+                        >
+                          Buy Full Album &rarr;
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -1032,13 +1044,15 @@ export default function LabelStorefront({ profile, tracks, labelHandle }: LabelS
                       {isTrackPlaying ? <PauseIcon /> : <PlayIcon />}
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleBuyTrack(track)}
-                      className="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all whitespace-nowrap shrink-0"
-                    >
-                      ${track.price}
-                    </button>
+                    {isStripeVerified && (
+                      <button
+                        type="button"
+                        onClick={() => handleBuyTrack(track)}
+                        className="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all whitespace-nowrap shrink-0"
+                      >
+                        ${track.price}
+                      </button>
+                    )}
                   </div>
                 </div>
               );
@@ -1114,13 +1128,15 @@ export default function LabelStorefront({ profile, tracks, labelHandle }: LabelS
                 </svg>
               </button>
 
-              <button
-                type="button"
-                onClick={() => handleBuyTrack(currentTrack)}
-                className="bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold px-3 py-2 rounded-xl text-xs cursor-pointer transition-all whitespace-nowrap"
-              >
-                ${currentTrack.price}
-              </button>
+              {isStripeVerified && (
+                <button
+                  type="button"
+                  onClick={() => handleBuyTrack(currentTrack)}
+                  className="bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold px-3 py-2 rounded-xl text-xs cursor-pointer transition-all whitespace-nowrap"
+                >
+                  ${currentTrack.price}
+                </button>
+              )}
             </div>
           </div>
         </div>
