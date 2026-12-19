@@ -8,6 +8,21 @@ const PRESET_GENRES = [
   'Electronic / Dance', 'Rock / Alternative', 'Instrumental / Beat', 'Other'
 ];
 
+function getDefaultScheduleInputValue() {
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  tomorrow.setMinutes(0, 0, 0);
+  const offsetMs = tomorrow.getTimezoneOffset() * 60 * 1000;
+  return new Date(tomorrow.getTime() - offsetMs).toISOString().slice(0, 16);
+}
+
+function isoToLocalInputValue(isoValue?: string | null) {
+  if (!isoValue) return getDefaultScheduleInputValue();
+  const parsed = new Date(isoValue);
+  if (Number.isNaN(parsed.getTime())) return getDefaultScheduleInputValue();
+  const offsetMs = parsed.getTimezoneOffset() * 60 * 1000;
+  return new Date(parsed.getTime() - offsetMs).toISOString().slice(0, 16);
+}
+
 interface EditTrackModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -29,6 +44,12 @@ export default function EditTrackModal({
   const [genre, setGenre] = useState('Hip-Hop');
   const [price, setPrice] = useState('0.99');
   const [albumName, setAlbumName] = useState('');
+
+  // Visibility & schedule release state (Artist & Label tiers)
+  const canScheduleRelease = userTier === 'artist' || userTier === 'label';
+  const [isPublic, setIsPublic] = useState(true);
+  const [scheduleRelease, setScheduleRelease] = useState(false);
+  const [releaseDateTime, setReleaseDateTime] = useState(getDefaultScheduleInputValue);
 
   // Artwork state
   const [artworkFile, setArtworkFile] = useState<File | null>(null);
@@ -63,6 +84,15 @@ export default function EditTrackModal({
       setGenre(track.genre || 'Hip-Hop');
       setPrice(String(track.price ?? '0.99'));
       setAlbumName(track.album_name || '');
+
+      const nextIsPublic = track.is_public ?? true;
+      setIsPublic(Boolean(nextIsPublic));
+
+      const hasFutureOrActiveSchedule =
+        Boolean(track.is_scheduled) ||
+        (Boolean(track.release_at) && new Date(track.release_at).getTime() > Date.now());
+      setScheduleRelease(canScheduleRelease && Boolean(nextIsPublic) && hasFutureOrActiveSchedule);
+      setReleaseDateTime(isoToLocalInputValue(track.release_at));
       const backup =
         track.disabled_stream_urls && typeof track.disabled_stream_urls === 'object'
           ? track.disabled_stream_urls
@@ -99,7 +129,7 @@ export default function EditTrackModal({
       setCurrentArtworkUrl(artUrl);
       setArtworkFile(null); // Reset file picker selection
     }
-  }, [track]);
+  }, [track, canScheduleRelease]);
 
   useEffect(() => {
     if (!isOpen || !track || typeof document === 'undefined') return;
@@ -116,8 +146,29 @@ export default function EditTrackModal({
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setErrorMsg(null);
+
+    let scheduledIso: string | null = null;
+    const isScheduledDrop = canScheduleRelease && isPublic && scheduleRelease;
+
+    if (isScheduledDrop) {
+      if (!releaseDateTime) {
+        setErrorMsg('Please choose a release date and time for your scheduled drop.');
+        return;
+      }
+      const parsedDate = new Date(releaseDateTime);
+      if (Number.isNaN(parsedDate.getTime())) {
+        setErrorMsg('Please enter a valid scheduled release date and time.');
+        return;
+      }
+      if (parsedDate.getTime() <= Date.now()) {
+        setErrorMsg('Scheduled release time must be in the future.');
+        return;
+      }
+      scheduledIso = parsedDate.toISOString();
+    }
+
+    setSaving(true);
 
     try {
       let artworkPath = track.artwork_file_path;
@@ -140,6 +191,13 @@ export default function EditTrackModal({
         genre,
         price: parseFloat(price) || 0,
         artwork_file_path: artworkPath,
+        is_public: isPublic,
+        ...(canScheduleRelease
+          ? {
+              is_scheduled: isScheduledDrop,
+              release_at: scheduledIso,
+            }
+          : {}),
       };
 
       if (userTier === 'artist' || userTier === 'label') {
@@ -289,6 +347,99 @@ export default function EditTrackModal({
               </div>
             )}
           </div>
+
+          <div className="p-3.5 bg-neutral-950 border border-neutral-800 rounded-xl flex items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-bold text-white block">
+                Visibility: {isPublic ? 'Public' : 'Private'}
+              </span>
+              {!isPublic && (
+                <span className="text-[11px] text-neutral-400">
+                  Hidden from the public catalog and vault until switched back to Public.
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isPublic}
+              onClick={() => {
+                setErrorMsg(null);
+                setIsPublic((prev) => {
+                  const next = !prev;
+                  if (!next) {
+                    setScheduleRelease(false);
+                  }
+                  return next;
+                });
+              }}
+              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                isPublic ? 'bg-[#ff8c00]' : 'bg-neutral-700'
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-neutral-950 shadow transition ${
+                  isPublic ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+
+          {canScheduleRelease && isPublic && (
+            <div className="p-3.5 bg-neutral-950 border border-neutral-800 rounded-xl space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-xs font-bold text-white block">Schedule Release</span>
+                  {scheduleRelease && (
+                    <span className="text-[11px] text-neutral-400">
+                      Scheduled for a later date—stays hidden until your chosen release time.
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={scheduleRelease}
+                  onClick={() => {
+                    setErrorMsg(null);
+                    setScheduleRelease((prev) => {
+                      const next = !prev;
+                      if (next && !releaseDateTime) {
+                        setReleaseDateTime(getDefaultScheduleInputValue());
+                      }
+                      return next;
+                    });
+                  }}
+                  className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                    scheduleRelease ? 'bg-[#ff8c00]' : 'bg-neutral-700'
+                  }`}
+                >
+                  <span
+                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-neutral-950 shadow transition ${
+                      scheduleRelease ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {scheduleRelease && (
+                <div className="space-y-1.5 pt-2 border-t border-neutral-800 min-w-0">
+                  <label className="text-xs font-bold text-[#ff8c00] block">
+                    Release Date &amp; Time (Local) *
+                  </label>
+                  <div className="w-full max-w-full min-w-0 overflow-hidden rounded-xl">
+                    <input
+                      type="datetime-local"
+                      required={scheduleRelease}
+                      value={releaseDateTime}
+                      onChange={(e) => setReleaseDateTime(e.target.value)}
+                      className="block w-full max-w-full min-w-0 appearance-none bg-neutral-900 border border-neutral-800 focus:border-[#ff8c00] rounded-xl px-3 py-2.5 text-sm text-white outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {(userTier === 'artist' || userTier === 'label') ? (
             <div className="border-t border-neutral-800 pt-4 space-y-3">
