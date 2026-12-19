@@ -194,6 +194,7 @@ export default function VaultPage() {
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const [streamModalTrack, setStreamModalTrack] = useState<any | null>(null);
   const [checkoutLoadingKey, setCheckoutLoadingKey] = useState<string | null>(null);
+  const [downloadingTrackKey, setDownloadingTrackKey] = useState<string | null>(null);
 
   // Vault full-track & snippet playback state
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
@@ -526,6 +527,67 @@ export default function VaultPage() {
       setClipperError(err?.message || 'Could not export trimmed clip.');
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  const sanitizeDownloadSegment = (value: string) =>
+    value
+      .replace(/[\\/:*?"<>|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const formatVaultArtistName = (track: any, fallbackHandle?: string) => {
+    const rawHandle = String(track?.artist_handle || fallbackHandle || '')
+      .trim()
+      .replace(/^@+/, '');
+    if (!rawHandle) return 'Independent';
+    return rawHandle
+      .replace(/[-_]+/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  };
+
+  const handleDownloadVaultTrack = async (
+    track: any,
+    downloadUrl: string,
+    trackKey: string,
+    fallbackHandle?: string
+  ) => {
+    if (downloadingTrackKey !== null) return;
+
+    const rawExt = String(track?.audio_file_path || '')
+      .split('?')[0]
+      .split('.')
+      .pop()
+      ?.toLowerCase();
+    const extension = rawExt && /^[a-z0-9]{2,5}$/.test(rawExt) ? rawExt : 'mp3';
+
+    const cleanTitle =
+      sanitizeDownloadSegment(track?.title || 'Untitled Track') || 'Untitled Track';
+    const cleanArtist =
+      sanitizeDownloadSegment(formatVaultArtistName(track, fallbackHandle)) || 'Independent';
+    const filename = `${cleanTitle} - ${cleanArtist}.${extension}`;
+
+    setDownloadingTrackKey(trackKey);
+    try {
+      const response = await fetch(downloadUrl);
+      if (!response.ok) {
+        throw new Error(`Download failed with status ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      const objectUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1500);
+    } catch (err) {
+      console.error('Vault clean download fallback:', err);
+      window.open(downloadUrl, '_blank', 'noopener,noreferrer');
+    } finally {
+      setDownloadingTrackKey(null);
     }
   };
 
@@ -966,13 +1028,21 @@ export default function VaultPage() {
                                         </>
                                       )}
                                       {downloadUrl && (
-                                        <a
-                                          href={downloadUrl}
-                                          download
-                                          className="bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer"
+                                        <button
+                                          type="button"
+                                          disabled={downloadingTrackKey === trackKey}
+                                          onClick={() =>
+                                            handleDownloadVaultTrack(
+                                              track,
+                                              downloadUrl,
+                                              trackKey,
+                                              album.artist_handle
+                                            )
+                                          }
+                                          className="bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-50 text-black font-bold px-3 py-1.5 rounded-lg text-[11px] cursor-pointer"
                                         >
-                                          Download
-                                        </a>
+                                          {downloadingTrackKey === trackKey ? 'Saving...' : 'Download'}
+                                        </button>
                                       )}
                                     </>
                                   ) : (
@@ -1155,10 +1225,11 @@ export default function VaultPage() {
                         )}
 
                         {downloadUrl && (
-                          <a
-                            href={downloadUrl}
-                            download
-                            className="w-full bg-[#ff8c00] hover:bg-[#e07b00] text-black font-bold px-3.5 py-2.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-[0_0_16px_rgba(255,140,0,0.18)]"
+                          <button
+                            type="button"
+                            disabled={downloadingTrackKey === trackKey}
+                            onClick={() => handleDownloadVaultTrack(track, downloadUrl, trackKey)}
+                            className="w-full bg-[#ff8c00] hover:bg-[#e07b00] disabled:opacity-50 text-black font-bold px-3.5 py-2.5 rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-[0_0_16px_rgba(255,140,0,0.18)]"
                             title="Download Audio Master"
                           >
                             <svg
@@ -1173,8 +1244,8 @@ export default function VaultPage() {
                               <polyline points="7 10 12 15 17 10" />
                               <line x1="12" y1="15" x2="12" y2="3" />
                             </svg>
-                            <span>Download</span>
-                          </a>
+                            <span>{downloadingTrackKey === trackKey ? 'Saving...' : 'Download'}</span>
+                          </button>
                         )}
                       </div>
                     </div>
