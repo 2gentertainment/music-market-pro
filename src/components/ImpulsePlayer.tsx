@@ -18,7 +18,8 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
   const [duration, setDuration] = useState(0);
   const [loading, setLoading] = useState(true);
   const [resolvedArtistHandle, setResolvedArtistHandle] = useState<string | null>(null);
-  const [isTwoGBrand, setIsTwoGBrand] = useState(false);	
+  const [isTwoGBrand, setIsTwoGBrand] = useState(false);
+  const [isStripeVerified, setIsStripeVerified] = useState(false);	
 
 
   useEffect(() => {
@@ -101,17 +102,36 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
           });
 
           const rawHandle = data.artist_handle?.trim() || '';
+          let stripeVerified = false;
+
           if (!rawHandle) {
             setResolvedArtistHandle(null);
           } else {
-                        const { data: matchedProfile } = await _supabase
+            const { data: matchedProfile } = await _supabase
               .from('profiles')
-              .select('id, handle, artist_handle, tier, main_artist_profile_id')
+              .select('id, handle, artist_handle, tier, main_artist_profile_id, parent_label_id, stripe_account_id, stripe_payouts_verified')
               .or(`handle.ilike.${rawHandle},artist_handle.ilike.${rawHandle}`)
               .limit(1)
               .maybeSingle();
 
             if (matchedProfile) {
+              stripeVerified = Boolean(
+                matchedProfile.stripe_account_id && matchedProfile.stripe_payouts_verified
+              );
+
+              if (!stripeVerified && matchedProfile.parent_label_id) {
+                const { data: parentStripeProfile } = await _supabase
+                  .from('profiles')
+                  .select('stripe_account_id, stripe_payouts_verified')
+                  .eq('id', matchedProfile.parent_label_id)
+                  .maybeSingle();
+
+                stripeVerified = Boolean(
+                  parentStripeProfile?.stripe_account_id &&
+                    parentStripeProfile?.stripe_payouts_verified
+                );
+              }
+
               let designatedMainHandle: string | null = null;
               if (matchedProfile.main_artist_profile_id) {
                 const { data: designatedMain } = await _supabase
@@ -157,6 +177,8 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
               setResolvedArtistHandle(rawHandle);
             }
           }
+
+          setIsStripeVerified(stripeVerified);
 
           const candidateHandles = Array.from(
             new Set(
@@ -401,7 +423,7 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
   };
 
   const handleBuyTrack = async () => {
-    if (!track || !track.id) return;
+    if (!isStripeVerified || !track || !track.id) return;
     try {
       const response = await fetch('/api/checkout/track', {
         method: 'POST',
@@ -648,34 +670,36 @@ export default function ImpulsePlayer({ trackId }: ImpulsePlayerProps) {
         )}
 
         {/* Direct Purchase Button with Continuous Seamless Shine & Pattern-Interrupt Copy */}
-        <button
-          type="button"
-          onClick={handleBuyTrack}
-          aria-label={`Buy Single $${track.price} — Buy & Support Indie Music. Includes: MP3, Stream Links & Ringtones!`}
-          className="relative overflow-hidden w-full h-12 bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold px-4 rounded-2xl text-sm flex items-center justify-center cursor-pointer shadow-lg shadow-emerald-500/25 transition-all group"
-        >
-          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shine pointer-events-none" />
+        {isStripeVerified && Number(track.price) > 0 && (
+          <button
+            type="button"
+            onClick={handleBuyTrack}
+            aria-label={`Buy Single $${track.price} — Buy & Support Indie Music. Includes: MP3, Stream Links & Ringtones!`}
+            className="relative overflow-hidden w-full h-12 bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold px-4 rounded-2xl text-sm flex items-center justify-center cursor-pointer shadow-lg shadow-emerald-500/25 transition-all group"
+          >
+            <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent animate-shine pointer-events-none" />
 
-          <span className="relative w-full h-6 overflow-hidden flex items-center justify-center">
-            {/* Line 1: Longest hold + price pill */}
-            <span className="animate-buy-line-1 absolute inset-0 flex items-center justify-center gap-2 whitespace-nowrap">
-              <span>Buy Single</span>
-              <span className="bg-emerald-950/20 px-2.5 py-0.5 rounded-lg text-xs font-black">
-                ${track.price}
+            <span className="relative w-full h-6 overflow-hidden flex items-center justify-center">
+              {/* Line 1: Longest hold + price pill */}
+              <span className="animate-buy-line-1 absolute inset-0 flex items-center justify-center gap-2 whitespace-nowrap">
+                <span>Buy Single</span>
+                <span className="bg-emerald-950/20 px-2.5 py-0.5 rounded-lg text-xs font-black">
+                  ${track.price}
+                </span>
+              </span>
+
+              {/* Line 2: Quick upward interrupt */}
+              <span className="animate-buy-line-2 absolute inset-0 flex items-center justify-center whitespace-nowrap tracking-tight">
+                Buy &amp; Support Indie Music
+              </span>
+
+              {/* Line 3: Quick bundle perk callout */}
+              <span className="animate-buy-line-3 absolute inset-0 flex items-center justify-center whitespace-nowrap text-xs sm:text-[13px] tracking-tight">
+                Includes: MP3, Stream Links &amp; Ringtones!
               </span>
             </span>
-
-            {/* Line 2: Quick upward interrupt */}
-            <span className="animate-buy-line-2 absolute inset-0 flex items-center justify-center whitespace-nowrap tracking-tight">
-              Buy &amp; Support Indie Music
-            </span>
-
-            {/* Line 3: Quick bundle perk callout */}
-            <span className="animate-buy-line-3 absolute inset-0 flex items-center justify-center whitespace-nowrap text-xs sm:text-[13px] tracking-tight">
-              Includes: MP3, Stream Links &amp; Ringtones!
-            </span>
-          </span>
-        </button>
+          </button>
+        )}
 
       </div>
 
