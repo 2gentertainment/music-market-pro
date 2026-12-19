@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
     const priceAmount = TIER_PRICES[tier];
     const tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
-    const origin = request.headers.get('origin') || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000').trim().replace(/\/+$/, '');
 
     const normalizedCode = typeof promoCode === 'string' ? promoCode.trim() : '';
     let matchedPromotionCodeId: string | null = null;
@@ -31,6 +31,13 @@ export async function POST(request: Request) {
         limit: 1,
       });
       matchedPromotionCodeId = promoList.data[0]?.id ?? null;
+
+      if (!matchedPromotionCodeId) {
+        return NextResponse.json(
+          { error: 'Invalid or expired promo code. Check the flyer code or leave it blank.' },
+          { status: 400 }
+        );
+      }
     }
 
     const session = await stripe.checkout.sessions.create({
@@ -49,8 +56,8 @@ export async function POST(request: Request) {
           price_data: {
             currency: 'usd',
             product_data: {
-              name: `2G Music Market - ${tierLabel} Tier`,
-              description: `Monthly subscription to 2G Music Market ${tierLabel} plan.`,
+              name: `Music Market - ${tierLabel} Tier`,
+              description: `Monthly subscription to Music Market ${tierLabel} plan.`,
             },
             unit_amount: priceAmount,
             recurring: {
@@ -60,8 +67,8 @@ export async function POST(request: Request) {
           quantity: 1,
         },
       ],
-      success_url: `${origin}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/signup`,
+      success_url: `${appUrl}/dashboard?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${appUrl}/signup`,
     });
 
     return NextResponse.json({ url: session.url });
