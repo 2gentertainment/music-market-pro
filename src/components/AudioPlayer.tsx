@@ -22,6 +22,7 @@ interface AudioPlayerProps {
   onDemoAction?: (feature: DemoFeatureKey) => void;
   demoFooterContent?: React.ReactNode;
   showLabelPromoStrip?: boolean;
+  isStripeVerified?: boolean;
 }
 
 const FALLBACK_COVER_ART =
@@ -44,6 +45,7 @@ export default function AudioPlayer({
   onDemoAction,
   demoFooterContent,
   showLabelPromoStrip = false,
+  isStripeVerified = true,
 }: AudioPlayerProps) {
   const triggerDemoFeature = (key: DemoFeatureKey): boolean => {
     if (demoMode && onDemoAction) {
@@ -1055,6 +1057,7 @@ export default function AudioPlayer({
   function handleBuyClick(track: any) {
     if (!track || !track.id) return;
     if (triggerDemoFeature('buy_checkout')) return;
+    if (!demoMode && !isStripeVerified) return;
     setTrackToBuy(track);
     setSubscribeBoxOpen(false);
 
@@ -1377,7 +1380,7 @@ export default function AudioPlayer({
                 </button>
               )}
 
-            {Number(currentTrack?.price) > 0 && (
+            {Number(currentTrack?.price) > 0 && (demoMode || isStripeVerified) && (
               <button
                 type="button"
                 className="buy-trigger-btn bg-[#1b3a2b] text-[#2ecc71] border border-[#27ae60] p-[8px_12px] font-bold rounded-[10px] flex-1 text-[12px] flex items-center justify-center gap-[6px] cursor-pointer hover:border-[#2ecc71] overflow-hidden relative"
