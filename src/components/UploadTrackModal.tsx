@@ -54,7 +54,8 @@ export default function UploadTrackModal({
   const [price, setPrice] = useState('1.29');
   const [acknowledgedLowPrice, setAcknowledgedLowPrice] = useState(false);
 
-  // Schedule release state (Artist & Label tiers)
+  // Visibility & schedule release state (Artist & Label tiers)
+  const [isPublic, setIsPublic] = useState(true);
   const [scheduleRelease, setScheduleRelease] = useState(false);
   const [releaseDateTime, setReleaseDateTime] = useState(getDefaultScheduleInputValue);
 
@@ -255,6 +256,7 @@ export default function UploadTrackModal({
       setErrorMsg(null);
       setUploadProgressText(null);
       setAcknowledgedLowPrice(false);
+      setIsPublic(true);
       if (userTier === 'free') {
         setUploadMode('single');
         setBatchItems([]);
@@ -320,7 +322,7 @@ export default function UploadTrackModal({
     }
 
     let scheduledIso: string | null = null;
-    const isScheduledDrop = canScheduleRelease && scheduleRelease;
+    const isScheduledDrop = canScheduleRelease && isPublic && scheduleRelease;
 
     if (isScheduledDrop) {
       if (!releaseDateTime) {
@@ -494,6 +496,7 @@ export default function UploadTrackModal({
           artist_handle: resolvedHandle,
           user_id: userId,
           copyright_warranted: true,
+          is_public: isPublic,
           is_scheduled: isScheduledDrop,
           release_at: scheduledIso,
           created_at: new Date().toISOString(),
@@ -556,6 +559,7 @@ export default function UploadTrackModal({
       setGenre('Hip-Hop');
       setPrice('1.29');
       setAcknowledgedLowPrice(false);
+      setIsPublic(true);
       setScheduleRelease(false);
       setReleaseDateTime(getDefaultScheduleInputValue());
       setAlbumMode('none');
@@ -817,8 +821,46 @@ export default function UploadTrackModal({
             );
           })()}
 
+          {/* Visibility Toggle (Public / Private) */}
+          <div className="p-3.5 bg-neutral-950 border border-neutral-800 rounded-xl flex items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-bold text-white block">
+                Visibility: {isPublic ? 'Public' : 'Private'}
+              </span>
+              {!isPublic && (
+                <span className="text-[11px] text-neutral-400">
+                  Hidden from the public catalog and vault until switched back to Public.
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isPublic}
+              onClick={() => {
+                setErrorMsg(null);
+                setIsPublic((prev) => {
+                  const next = !prev;
+                  if (!next) {
+                    setScheduleRelease(false);
+                  }
+                  return next;
+                });
+              }}
+              className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+                isPublic ? 'bg-[#ff8c00]' : 'bg-neutral-700'
+              }`}
+            >
+              <span
+                className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-neutral-950 shadow transition ${
+                  isPublic ? 'translate-x-5' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
+
           {/* Schedule Release Toggle & Date/Time Picker */}
-          {canScheduleRelease ? (
+          {canScheduleRelease && isPublic ? (
             <div className="p-3.5 bg-neutral-950 border border-neutral-800 rounded-xl space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
