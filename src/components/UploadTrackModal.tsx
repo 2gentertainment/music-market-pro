@@ -1199,16 +1199,18 @@ export default function UploadTrackModal({
               className="flex-1 bg-[#ff8c00] hover:bg-[#e07b00] text-neutral-950 font-extrabold py-2.5 rounded-xl text-xs cursor-pointer disabled:opacity-50"
             >
               {uploading
-                ? scheduleRelease && canScheduleRelease
+                ? isPublic && scheduleRelease && canScheduleRelease
                   ? 'Scheduling...'
                   : 'Uploading...'
-                : scheduleRelease && canScheduleRelease
+                : isPublic && scheduleRelease && canScheduleRelease
                 ? (userTier === 'artist' || userTier === 'label') && uploadMode === 'batch'
                   ? `Schedule ${batchItems.length > 0 ? `${batchItems.length} Tracks` : 'Batch'}`
                   : 'Schedule Release'
                 : (userTier === 'artist' || userTier === 'label') && uploadMode === 'batch'
                 ? `Publish ${batchItems.length > 0 ? `${batchItems.length} Tracks` : 'Batch'}`
-                : 'Publish Track'}
+                : isPublic
+                ? 'Publish Track'
+                : 'Save Private Track'}
             </button>
           </div>
         </form>
