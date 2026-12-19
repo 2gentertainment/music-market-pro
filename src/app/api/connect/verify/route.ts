@@ -49,50 +49,25 @@ export async function POST(req: Request) {
         ? account.metadata?.supabaseUserId
         : null);
 
-    if (!isVerified) {
-      if (targetProfileId) {
-        await supabase
-          .from('profiles')
-          .update({
-            stripe_account_id: pendingAccountId,
-            stripe_payouts_verified: false,
-            updated_at: new Date().toISOString(),
-          })
-          .eq('id', targetProfileId);
-      } else if (handle) {
-        await supabase
-          .from('profiles')
-          .update({
-            stripe_account_id: pendingAccountId,
-            stripe_payouts_verified: false,
-            updated_at: new Date().toISOString(),
-          })
-          .ilike('handle', String(handle).trim());
-      }
-
-      return NextResponse.json({
-        verified: false,
-        status: currentlyDue || 'incomplete',
-        message: 'Stripe onboarding is still incomplete.',
-      });
-    }
+    const nowIso = new Date().toISOString();
+    const updatePayload = {
+      stripe_account_id: pendingAccountId,
+      stripe_payouts_verified: isVerified,
+      updated_at: nowIso,
+    };
 
     let updatedProfile = null;
 
     if (targetProfileId) {
       const { data, error } = await supabase
         .from('profiles')
-        .update({
-          stripe_account_id: pendingAccountId,
-          stripe_payouts_verified: true,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updatePayload)
         .eq('id', targetProfileId)
         .select()
         .maybeSingle();
 
       if (error) {
-        console.error('Failed updating verified stripe_account_id by id:', error.message);
+        console.error('Failed updating stripe verification by id:', error.message);
       } else {
         updatedProfile = data;
       }
@@ -101,29 +76,39 @@ export async function POST(req: Request) {
     if (!updatedProfile && handle) {
       const { data, error } = await supabase
         .from('profiles')
-        .update({
-          stripe_account_id: pendingAccountId,
-          stripe_payouts_verified: true,
-          updated_at: new Date().toISOString(),
-        })
+        .update(updatePayload)
         .ilike('handle', String(handle).trim())
         .select()
         .maybeSingle();
 
       if (error) {
-        console.error('Failed updating verified stripe_account_id by handle:', error.message);
+        console.error('Failed updating stripe verification by handle:', error.message);
       } else {
         updatedProfile = data;
       }
     }
 
-    // Mark metadata as verified on Stripe
-    await stripe.v2.core.accounts.update(pendingAccountId, {
-      metadata: {
-        ...account.metadata,
-        payoutVerified: 'true',
-      },
-    });
+    if (!isVerified) {
+      return NextResponse.json({
+        verified: false,
+        status: currentlyDue || 'incomplete',
+        profile: updatedProfile,
+        message: 'Stripe onboarding is still incomplete.',
+      });
+    }
+
+    // Mark metadata as verified on Stripe without failing an already-persisted DB state
+    try {
+      await stripe.v2.core.accounts.update(pendingAccountId, {
+        metadata: {
+          ...account.metadata,
+          payoutVerified: 'true',
+          storefrontUrl: 'https://musicmarket.app',
+        },
+      });
+    } catch (metaErr) {
+      console.error('Failed updating Stripe account metadata:', metaErr);
+    }
 
     return NextResponse.json({
       verified: true,
