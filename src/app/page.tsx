@@ -47,7 +47,6 @@ export default function HomePage() {
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [handleName, setHandleName] = useState('');
-  const [promoCode, setPromoCode] = useState('');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [formError, setFormError] = useState('');
   const [submittingSignup, setSubmittingSignup] = useState(false);
@@ -281,7 +280,6 @@ export default function HomePage() {
               phoneNumber,
               userId,
               commissionRate: selectedTier === 'label' ? 0.05 : 0.1,
-              ...(promoCode.trim() ? { promoCode: promoCode.trim() } : {}),
             };
 
       const res = await fetch(endpoint, {
@@ -738,22 +736,6 @@ export default function HomePage() {
                   </div>
                   {passwordsMismatch && (
                     <p className="text-[11px] text-red-400">Passwords do not match yet.</p>
-                  )}
-
-                  {selectedTier !== 'free' && (
-                    <div>
-                      <label className="block text-[12px] text-[#aaa] font-bold mb-1">
-                        Promo / Flyer Code <span className="text-[#666] font-normal">(Optional)</span>
-                      </label>
-                      <input
-                        type="text"
-                        name="promoCode"
-                        placeholder="Enter flyer coupon code"
-                        value={promoCode}
-                        onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                        className="w-full bg-[#111] border border-[#2e2e2e] focus:border-[#ff8c00] px-4 py-2.5 rounded-[10px] text-base sm:text-[14px] text-white uppercase outline-none"
-                      />
-                    </div>
                   )}
 
                   <div className="flex items-start gap-3 mt-1 text-left">
