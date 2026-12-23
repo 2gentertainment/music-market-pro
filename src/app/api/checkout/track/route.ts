@@ -151,16 +151,29 @@ export async function POST(req: Request) {
         let connectedStripeAccountId: string | null = null;
     let commissionRate = TIER_COMMISSION_RATES.free; // Default to 15% free tier if unmapped
 
-          if (artistHandle) {
+              if (artistHandle) {
       const { data: artistProfile } = await supabase
         .from('profiles')
-        .select('tier, stripe_account_id')
+        .select('tier, stripe_account_id, parent_label_id')
         .or(`handle.eq.${artistHandle},artist_handle.eq.${artistHandle}`)
         .maybeSingle();
 
       if (artistProfile) {
         connectedStripeAccountId = artistProfile.stripe_account_id || null;
         commissionRate = getTierCommissionRate(artistProfile.tier);
+
+        if (!connectedStripeAccountId && artistProfile.parent_label_id) {
+          const { data: parentLabel } = await supabase
+            .from('profiles')
+            .select('tier, stripe_account_id')
+            .eq('id', artistProfile.parent_label_id)
+            .maybeSingle();
+
+          if (parentLabel?.stripe_account_id) {
+            connectedStripeAccountId = parentLabel.stripe_account_id;
+            commissionRate = getTierCommissionRate(parentLabel.tier || 'label');
+          }
+        }
       }
     }
 
