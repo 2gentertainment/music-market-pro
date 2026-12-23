@@ -79,6 +79,7 @@ function DashboardContent() {
 
     // Search & Filtering state
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isRosterCollapsed, setIsRosterCollapsed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isAlbumSearchOpen, setIsAlbumSearchOpen] = useState(false);
   const [albumSearchQuery, setAlbumSearchQuery] = useState('');
@@ -1287,6 +1288,9 @@ function DashboardContent() {
       if (localStorage.getItem('mm_dashboard_welcome_dismissed') === 'true') {
         setIsWelcomeBannerDismissed(true);
       }
+      if (localStorage.getItem('mm_dashboard_roster_collapsed') === 'true') {
+        setIsRosterCollapsed(true);
+      }
     } catch {
       // Ignore storage access restrictions
     }
@@ -1791,13 +1795,44 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
 
       {/* Active Artist Roster Section (Label Tier Only) */}
       {userTier === 'label' && (
-        <div className="bg-neutral-900 border border-neutral-800 rounded-2xl p-6 text-left space-y-6">
+        <div className={`bg-neutral-900 border border-neutral-800 rounded-2xl p-6 text-left ${isRosterCollapsed ? 'space-y-0' : 'space-y-6'}`}>
           <div className="flex justify-between items-center flex-wrap gap-3">
             <div>
-              <h3 className="font-semibold text-lg text-[#ff8c00]">Active Artist Roster</h3>
+              <h3 className="font-semibold text-lg text-[#ff8c00] flex items-center gap-2">
+                <span>Active Artist Roster</span>
+                <span className="text-[11px] font-bold text-neutral-400 bg-neutral-950 border border-neutral-800 px-2 py-0.5 rounded-full">
+                  {rosterCount}/4
+                </span>
+              </h3>
               <p className="text-sm text-neutral-400">Manage artists signed under your Label.</p>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                aria-expanded={!isRosterCollapsed}
+                onClick={() => {
+                  const nextCollapsed = !isRosterCollapsed;
+                  setIsRosterCollapsed(nextCollapsed);
+                  try {
+                    localStorage.setItem('mm_dashboard_roster_collapsed', String(nextCollapsed));
+                  } catch {
+                    // Ignore storage access restrictions
+                  }
+                }}
+                className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-3.5 py-2 rounded-xl text-xs border border-neutral-700 cursor-pointer flex items-center gap-1.5"
+              >
+                <span>{isRosterCollapsed ? 'Expand' : 'Collapse'}</span>
+                <svg
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${isRosterCollapsed ? '' : 'rotate-180'}`}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
               <button 
                 onClick={() => {
                   if (rosterCount >= 4) {
@@ -1813,185 +1848,185 @@ const displayedAlbums = showAllAlbums ? filteredAlbums : filteredAlbums.slice(0,
             </div>
           </div>
 
-                    <div className="bg-neutral-950/80 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-[11px] text-neutral-400">
-            <span className="text-[#ff8c00] font-bold">Main Artist & Downgrade Rule:</span>{' '}
-            Designate which artist is your <span className="text-white font-semibold">Main</span> artist. If you downgrade below Label tier, only the designated Main artist remains active while other roster artists stay saved until you upgrade again.
-          </div>
+          {!isRosterCollapsed && (
+            <>
+              <div className="bg-neutral-950/80 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-[11px] text-neutral-400">
+                <span className="text-[#ff8c00] font-bold">Main Artist & Downgrade Rule:</span>{' '}
+                Designate which artist is your <span className="text-white font-semibold">Main</span> artist. If you downgrade below Label tier, only the designated Main artist remains active while other roster artists stay saved until you upgrade again.
+              </div>
 
-          {rosterArtistsList.length === 0 ? (
-            <div className="text-neutral-500 text-xs py-6 text-center bg-neutral-950 rounded-xl border border-neutral-800">
-              No artists added to your roster yet. Click "+ Add Artist" to register your first talent!
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {rosterArtistsList.map((artist) => {
-                const isSelf = artist.id === userProfileId;
-                const activeMainId = mainArtistProfileId || userProfileId;
-                const isMainArtist = artist.id === activeMainId;
-                const targetHandle = artist.artist_handle || artist.handle || 'lakim';
+              {rosterArtistsList.length === 0 ? (
+                <div className="text-neutral-500 text-xs py-6 text-center bg-neutral-950 rounded-xl border border-neutral-800">
+                  No artists added to your roster yet. Click "+ Add Artist" to register your first talent!
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {rosterArtistsList.map((artist) => {
+                    const isSelf = artist.id === userProfileId;
+                    const activeMainId = mainArtistProfileId || userProfileId;
+                    const isMainArtist = artist.id === activeMainId;
+                    const targetHandle = artist.artist_handle || artist.handle || 'lakim';
 
-                const formattedArtistName = artist.artist_handle
-                  ?.trim()
-                  .replace(/[-_]+/g, ' ')
-                  .replace(/\b\w/g, (ch: string) => ch.toUpperCase());
+                    const formattedArtistName = artist.artist_handle
+                      ?.trim()
+                      .replace(/[-_]+/g, ' ')
+                      .replace(/\b\w/g, (ch: string) => ch.toUpperCase());
 
-                const displayName =
-                  artist.stage_name?.trim() ||
-                  formattedArtistName ||
-                  artist.name?.trim() ||
-                  artist.handle?.trim() ||
-                  'Artist';
+                    const displayName =
+                      artist.stage_name?.trim() ||
+                      formattedArtistName ||
+                      artist.name?.trim() ||
+                      artist.handle?.trim() ||
+                      'Artist';
 
+                    return (
+                      <div key={artist.id} className="bg-neutral-950 p-3 rounded-xl border border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
+                        <div className="min-w-0">
+                          <div className="text-xs font-bold text-white truncate">
+                            {displayName}{' '}
+                            {isMainArtist && (
+                              <span className="text-[9px] bg-[#ff8c00]/20 text-[#ff8c00] px-1.5 py-0.5 rounded-full ml-1">
+                                Main
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-[#ff8c00] truncate">@{targetHandle} (Audio Player)</div>
+                        </div>
+                        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 flex-wrap justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-900">
+                          {!isMainArtist && (
+                            <button
+                              type="button"
+                              disabled={settingMainArtistId === artist.id}
+                              onClick={() => handleSetMainArtist(artist)}
+                              className="bg-[#ff8c00]/15 hover:bg-[#ff8c00]/25 text-[#ff8c00] font-bold px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer border border-[#ff8c00]/40 disabled:opacity-50"
+                            >
+                              {settingMainArtistId === artist.id ? 'Setting...' : 'Set as Main'}
+                            </button>
+                          )}
 
-                              return (
-                  <div key={artist.id} className="bg-neutral-950 p-3 rounded-xl border border-neutral-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold text-white truncate">
-                        {displayName}{' '}
-                        {isMainArtist && (
-                          <span className="text-[9px] bg-[#ff8c00]/20 text-[#ff8c00] px-1.5 py-0.5 rounded-full ml-1">
-                            Main
-                          </span>
-                        )}
+                          <button
+                            type="button"
+                            onClick={() => setSelectedArtistForEdit(artist)}
+                            className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer border border-neutral-700"
+                          >
+                            Edit
+                          </button>
+
+                          {!isSelf ? (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const handleLabel = artist.artist_handle || artist.handle || 'this artist';
+                                if (
+                                  !confirm(
+                                    `Remove @${handleLabel} from your roster and move their tracks into a 30-day recovery window before permanent deletion?`
+                                  )
+                                ) {
+                                  return;
+                                }
+                                try {
+                                  await softDeleteTracksMatchingHandles([
+                                    artist.artist_handle,
+                                    artist.handle,
+                                  ]);
+
+                                  if (mainArtistProfileId === artist.id) {
+                                    await _supabase
+                                      .from('profiles')
+                                      .update({ main_artist_profile_id: null, updated_at: new Date().toISOString() })
+                                      .eq('id', userProfileId);
+                                    setMainArtistProfileId(null);
+                                  }
+
+                                  const { error } = await _supabase
+                                    .from('profiles')
+                                    .update({ parent_label_id: null, updated_at: new Date().toISOString() })
+                                    .eq('id', artist.id);
+
+                                  if (error) {
+                                    alert(`Failed to remove artist from roster: ${error.message}`);
+                                    return;
+                                  }
+                                  verifyAndLoadWorkspace();
+                                } catch (err: any) {
+                                  alert(`Failed to remove artist: ${err?.message || 'Unknown error'}`);
+                                }
+                              }}
+                              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 cursor-pointer text-xs"
+                            >
+                              Remove
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                const ownerArtistHandle = artist.artist_handle?.trim();
+                                if (!ownerArtistHandle && !artist.name) {
+                                  alert('No artist metadata is currently assigned to your main account slot.');
+                                  return;
+                                }
+
+                                const otherRosterExists = rosterArtistsList.some(
+                                  (a) => a.id !== userProfileId
+                                );
+                                if (!otherRosterExists) {
+                                  alert(
+                                    'Add another artist to your roster first before clearing your primary account artist slot so your workspace always has an active artist.'
+                                  );
+                                  return;
+                                }
+
+                                if (
+                                  !confirm(
+                                    `Clear artist metadata (${ownerArtistHandle ? `@${ownerArtistHandle}` : artist.name}) from your main account row and move tracks under @${ownerArtistHandle || 'this slot'} into a 30-day recovery window? Your Label account itself stays intact.`
+                                  )
+                                ) {
+                                  return;
+                                }
+
+                                try {
+                                  if (ownerArtistHandle) {
+                                    await softDeleteTracksMatchingHandles([ownerArtistHandle]);
+                                  }
+
+                                  const nextMainId =
+                                    mainArtistProfileId && mainArtistProfileId !== userProfileId
+                                      ? mainArtistProfileId
+                                      : rosterArtistsList.find((a) => a.id !== userProfileId)?.id || null;
+
+                                  const { error } = await _supabase
+                                    .from('profiles')
+                                    .update({
+                                      name: null,
+                                      artist_handle: null,
+                                      main_artist_profile_id: nextMainId,
+                                      updated_at: new Date().toISOString(),
+                                    })
+                                    .eq('id', userProfileId);
+
+                                  if (error) {
+                                    alert(`Failed to clear main artist slot: ${error.message}`);
+                                    return;
+                                  }
+
+                                  setMainArtistProfileId(nextMainId);
+                                  verifyAndLoadWorkspace();
+                                } catch (err: any) {
+                                  alert(`Failed to clear main artist slot: ${err?.message || 'Unknown error'}`);
+                                }
+                              }}
+                              className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 cursor-pointer text-xs"
+                            >
+                              Clear Slot
+                            </button>
+                          )}
+                        </div>
                       </div>
-                      <div className="text-[10px] text-[#ff8c00] truncate">@{targetHandle} (Audio Player)</div>
-                    </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0 flex-wrap justify-end pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-900">
-
-                      {!isMainArtist && (
-                        <button
-                          type="button"
-                          disabled={settingMainArtistId === artist.id}
-                          onClick={() => handleSetMainArtist(artist)}
-                          className="bg-[#ff8c00]/15 hover:bg-[#ff8c00]/25 text-[#ff8c00] font-bold px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer border border-[#ff8c00]/40 disabled:opacity-50"
-                        >
-                          {settingMainArtistId === artist.id ? 'Setting...' : 'Set as Main'}
-                        </button>
-                      )}
-
-
-
-                                           <button
-                        type="button"
-                        onClick={() => setSelectedArtistForEdit(artist)}
-                        className="bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer border border-neutral-700"
-                      >
-                        Edit
-                      </button>
-
-                      {!isSelf ? (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const handleLabel = artist.artist_handle || artist.handle || 'this artist';
-                            if (
-                              !confirm(
-                                `Remove @${handleLabel} from your roster and move their tracks into a 30-day recovery window before permanent deletion?`
-                              )
-                            ) {
-                              return;
-                            }
-                            try {
-                              await softDeleteTracksMatchingHandles([
-                                artist.artist_handle,
-                                artist.handle,
-                              ]);
-
-                              if (mainArtistProfileId === artist.id) {
-                                await _supabase
-                                  .from('profiles')
-                                  .update({ main_artist_profile_id: null, updated_at: new Date().toISOString() })
-                                  .eq('id', userProfileId);
-                                setMainArtistProfileId(null);
-                              }
-
-                              const { error } = await _supabase
-                                .from('profiles')
-                                .update({ parent_label_id: null, updated_at: new Date().toISOString() })
-                                .eq('id', artist.id);
-
-                              if (error) {
-                                alert(`Failed to remove artist from roster: ${error.message}`);
-                                return;
-                              }
-                              verifyAndLoadWorkspace();
-                            } catch (err: any) {
-                              alert(`Failed to remove artist: ${err?.message || 'Unknown error'}`);
-                            }
-                          }}
-                          className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 cursor-pointer text-xs"
-                        >
-                          Remove
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            const ownerArtistHandle = artist.artist_handle?.trim();
-                            if (!ownerArtistHandle && !artist.name) {
-                              alert('No artist metadata is currently assigned to your main account slot.');
-                              return;
-                            }
-
-                            const otherRosterExists = rosterArtistsList.some(
-                              (a) => a.id !== userProfileId
-                            );
-                            if (!otherRosterExists) {
-                              alert(
-                                'Add another artist to your roster first before clearing your primary account artist slot so your workspace always has an active artist.'
-                              );
-                              return;
-                            }
-
-                            if (
-                              !confirm(
-                                `Clear artist metadata (${ownerArtistHandle ? `@${ownerArtistHandle}` : artist.name}) from your main account row and move tracks under @${ownerArtistHandle || 'this slot'} into a 30-day recovery window? Your Label account itself stays intact.`
-                              )
-                            ) {
-                              return;
-                            }
-
-                            try {
-                              if (ownerArtistHandle) {
-                                await softDeleteTracksMatchingHandles([ownerArtistHandle]);
-                              }
-
-                              const nextMainId =
-                                mainArtistProfileId && mainArtistProfileId !== userProfileId
-                                  ? mainArtistProfileId
-                                  : rosterArtistsList.find((a) => a.id !== userProfileId)?.id || null;
-
-                              const { error } = await _supabase
-                                .from('profiles')
-                                .update({
-                                  name: null,
-                                  artist_handle: null,
-                                  main_artist_profile_id: nextMainId,
-                                  updated_at: new Date().toISOString(),
-                                })
-                                .eq('id', userProfileId);
-
-                              if (error) {
-                                alert(`Failed to clear main artist slot: ${error.message}`);
-                                return;
-                              }
-
-                              setMainArtistProfileId(nextMainId);
-                              verifyAndLoadWorkspace();
-                            } catch (err: any) {
-                              alert(`Failed to clear main artist slot: ${err?.message || 'Unknown error'}`);
-                            }
-                          }}
-                          className="p-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 cursor-pointer text-xs"
-                        >
-                          Clear Slot
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
