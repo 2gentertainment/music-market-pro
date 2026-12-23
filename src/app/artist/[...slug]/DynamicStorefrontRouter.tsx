@@ -53,6 +53,7 @@ interface Profile {
   email?: string | null;
   is_super_admin?: boolean;
   tier: 'free' | 'artist' | 'label';
+  parent_label_id?: string | null;
   stripe_account_id?: string;
   stripe_payouts_verified?: boolean;
 }
@@ -90,6 +91,7 @@ export default function DynamicStorefrontRouter() {
   }, [isWorkspaceNested, primarySlug, secondarySlug]);
 
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [parentLabelStripeVerified, setParentLabelStripeVerified] = useState<boolean>(false);
   const [tracks, setTracks] = useState<Track[]>([]);
   const [loading, setLoading] = useState<boolean>(!dropTrackId);
 
@@ -159,8 +161,26 @@ export default function DynamicStorefrontRouter() {
         }
 
 
+                let parentVerified = false;
+        const ownStripeVerified = Boolean(
+          activeProfile.stripe_account_id && activeProfile.stripe_payouts_verified
+        );
+
+        if (!ownStripeVerified && activeProfile.parent_label_id) {
+          const { data: parentLabel } = await _supabase
+            .from('profiles')
+            .select('stripe_account_id, stripe_payouts_verified')
+            .eq('id', activeProfile.parent_label_id)
+            .maybeSingle();
+
+          parentVerified = Boolean(
+            parentLabel?.stripe_account_id && parentLabel?.stripe_payouts_verified
+          );
+        }
+
         if (cancelled) return;
         setProfile(activeProfile);
+        setParentLabelStripeVerified(parentVerified);
 
                 const normTarget = normalizeHandle(targetArtistHandle);
         const normProfileHandle = normalizeHandle(activeProfile.handle);
@@ -393,8 +413,9 @@ export default function DynamicStorefrontRouter() {
     (profile?.tier === 'label' ||
       (!targetArtistHandle && Boolean(primarySlug)));
 
-  const isStripeVerified = Boolean(
-    profile?.stripe_account_id && profile?.stripe_payouts_verified
+    const isStripeVerified = Boolean(
+    (profile?.stripe_account_id && profile?.stripe_payouts_verified) ||
+      parentLabelStripeVerified
   );
 
   if (isLabelStorefront) {
